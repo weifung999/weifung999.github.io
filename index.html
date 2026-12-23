@@ -1,0 +1,1270 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>羽球場次紀錄</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #dfe9df;
+        --surface: #fafaf7;
+        --text: #1c2420;
+        --dim: #5b6b60;
+        --border: #c3d2c4;
+        --accent: #166534;
+        --on-accent: #ffffff;
+        --court: #166534;
+        --court-dark: #0f4a26;
+        --amber: #f59e0b;
+        --amber-text: #231300;
+        --card: #fafaf7;
+        --card-text: #1c2420;
+        --danger: #b91c1c;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c2e1d;
+          --surface: #123524;
+          --text: #eef5ee;
+          --dim: #9db8a6;
+          --border: #24513a;
+          --accent: #f59e0b;
+          --on-accent: #231300;
+          --danger: #fca5a5;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      button { font: inherit; cursor: pointer; }
+      button:disabled { cursor: default; opacity: .45; }
+      .wrap { max-width: 64rem; margin: 0 auto; padding: 0 .5rem .75rem; }
+      @media (min-width: 640px) { .wrap { padding: 0 1rem 1rem; } }
+      h1 { font-size: 1.25rem; font-weight: 900; letter-spacing: .04em; margin: 0; padding-top: .5rem; }
+      .headrow { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+      .status {
+        margin-left: auto; display: inline-flex; align-items: center; gap: .35rem;
+        font-size: .78rem; font-weight: 700; padding: .28rem .6rem; border-radius: 999px;
+        background: var(--surface); border: 1px solid var(--border); color: var(--dim);
+        white-space: nowrap;
+      }
+      .status .dot { width: .55rem; height: .55rem; border-radius: 50%; background: #9ca3af; flex: none; }
+      .status.online { color: var(--text); }
+      .status.online .dot { background: #22c55e; }
+      .status.connecting .dot { background: var(--amber); animation: pulse 1s infinite; }
+      .status.offline .dot { background: #ef4444; }
+      @keyframes pulse { 50% { opacity: .35; } }
+      @media (prefers-reduced-motion: reduce) { .status.connecting .dot, .timing-dot { animation: none !important; } }
+      .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .35rem 0 .5rem; }
+      .toolbar .summary { margin-right: auto; font-size: .82rem; font-weight: 600; color: var(--dim); }
+      .pill {
+        border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+        color: var(--text); padding: .3rem .65rem; font-size: .82rem; font-weight: 600;
+      }
+      .pill.danger { color: var(--danger); }
+      .pill.solid-danger { background: #dc2626; border-color: #dc2626; color: #fff; font-weight: 800; }
+      .notice { font-size: .82rem; font-weight: 600; color: var(--dim); padding-bottom: .4rem; min-height: 1.1em; }
+      .notice:empty { display: none; }
+      .notice.strong { color: var(--text); }
+      .courts { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+      .court { border-radius: 1rem; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,.18); min-width: 0; }
+      .court-body { background: var(--court); padding: .5rem; transition: background .2s; }
+      .court-body.hover { background: #1a7a3e; }
+      .court-body.flash { background: #1f8a46; }
+      .court-head { display: flex; align-items: baseline; justify-content: space-between; gap: .25rem; padding: 0 .15rem .4rem; color: #fff; }
+      .court-head h2 { font-size: 1rem; font-weight: 900; letter-spacing: .04em; margin: 0; white-space: nowrap; }
+      .court-meta { font-size: .75rem; font-weight: 600; color: rgba(255,255,255,.78); white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .clock { margin-left: .35rem; background: var(--amber); color: var(--amber-text); font-weight: 900; border-radius: 999px; padding: .1rem .4rem; }
+      .court-grid {
+        position: relative; border: 2px solid rgba(255,255,255,.7); border-radius: .5rem; padding: .4rem;
+        display: grid; grid-template-columns: 1fr 1fr; gap: .4rem;
+      }
+      .court-grid::after {
+        content: ""; position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%);
+        border-top: 2px dashed rgba(255,255,255,.8); pointer-events: none;
+      }
+      .slot { height: 3.5rem; min-width: 0; display: flex; align-items: center; justify-content: center; border-radius: .5rem; }
+      @media (min-width: 640px) { .slot { height: 4rem; } }
+      .slot.empty { border: 2px dashed rgba(255,255,255,.4); color: rgba(255,255,255,.6); font-size: .75rem; font-weight: 600; }
+      .slot.hover { background: rgba(251,191,36,.5); outline: 2px solid #fcd34d; }
+      .court-actions { display: flex; gap: .4rem; background: var(--court-dark); padding: .5rem; }
+      .court-actions button {
+        flex: 1; min-width: 0; border: 0; border-radius: .5rem; padding: .65rem .25rem;
+        font-size: .95rem; font-weight: 900; white-space: nowrap;
+      }
+      @media (min-width: 640px) { .court-actions button { font-size: 1rem; } }
+      .btn-start { background: var(--amber); color: var(--amber-text); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+      .btn-clear { background: rgba(255,255,255,.1); color: #fff; outline: 1px solid rgba(255,255,255,.4); }
+      .card {
+        background: var(--card); color: var(--card-text); font-weight: 700;
+        box-shadow: 0 1px 4px rgba(0,0,0,.18); outline: 1px solid rgba(0,0,0,.1);
+        touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+      }
+      .card.selected { outline: 3px solid var(--amber); }
+      .card.highlight { outline: 2px solid #fbbf24; }
+      .card.dragging { opacity: .4; }
+      .card.court-card {
+        width: 100%; max-width: 100%; display: flex; flex-direction: column; align-items: center;
+        gap: .25rem; border-radius: .5rem; padding: .4rem .25rem;
+      }
+      .card.bench-card { display: inline-flex; align-items: center; gap: .4rem; border-radius: .75rem; padding: .5rem .65rem; }
+      .card .name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .court-card .name { font-size: .88rem; line-height: 1.15; }
+      @media (min-width: 640px) { .court-card .name { font-size: 1rem; } }
+      .bench-card .name { max-width: 6rem; }
+      .card .meta { display: inline-flex; align-items: center; gap: .25rem; }
+      .badge {
+        display: inline-flex; align-items: center; justify-content: center; background: var(--amber);
+        color: var(--amber-text); font-weight: 900; border-radius: 999px; font-variant-numeric: tabular-nums;
+        min-width: 1.5rem; padding: .1rem .4rem; font-size: .82rem;
+      }
+      .badge.small { min-width: 1.25rem; padding: 0 .3rem; font-size: .7rem; }
+      .minutes { font-size: .82rem; font-weight: 600; color: #737373; white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .court-card .minutes { font-size: .7rem; line-height: 1; }
+      .timing-dot { width: .4rem; height: .4rem; border-radius: 50%; background: var(--amber); flex: none; animation: pulse 1.2s infinite; }
+      .panel {
+        margin-top: .5rem; border: 2px solid var(--border); border-radius: 1rem;
+        background: color-mix(in srgb, var(--surface) 65%, transparent); padding: .65rem;
+      }
+      .panel.hover { border-color: var(--amber); background: rgba(251,191,36,.16); }
+      .panel-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem; padding: 0 .15rem .4rem; }
+      .panel-head h2 { font-size: 1rem; font-weight: 800; margin: 0; }
+      .panel-head p { margin: 0; font-size: .75rem; color: var(--dim); font-variant-numeric: tabular-nums; }
+      .bench-cards { display: flex; flex-wrap: wrap; gap: .4rem; }
+      .empty-text { padding: .5rem .15rem; font-size: .9rem; color: var(--dim); margin: 0; }
+      .hint { padding: .5rem .15rem 0; font-size: .7rem; line-height: 1.5; color: var(--dim); margin: 0; }
+      .never-list { list-style: none; margin: 0; padding: 0; }
+      .never-list li { display: flex; align-items: baseline; gap: .5rem; padding: .4rem .15rem; border-top: 1px solid var(--border); }
+      .never-list li:first-child { border-top: 0; }
+      .never-name {
+        flex: none; border: 0; border-radius: .5rem; padding: .15rem .5rem; font-size: .9rem; font-weight: 900;
+        background: var(--surface); color: var(--text); outline: 1px solid var(--border); min-height: 2rem;
+      }
+      .never-name.selected { background: var(--amber); color: var(--amber-text); outline-color: var(--amber); }
+      .never-list p { margin: 0; min-width: 0; font-size: .9rem; line-height: 1.45; }
+      .never-list .dim { color: var(--dim); }
+      .manage {
+        margin-bottom: .5rem; border: 1px solid var(--border); border-radius: 1rem;
+        background: var(--surface); padding: .8rem;
+      }
+      .manage h2, .manage h3 { font-size: 1rem; font-weight: 800; margin: 0; }
+      .manage h3 { padding-top: 1.1rem; }
+      .manage .sub { padding-top: .25rem; font-size: .9rem; color: var(--dim); margin: 0; }
+      .manage textarea {
+        width: 100%; margin-top: .7rem; border-radius: .75rem; border: 1px solid var(--border);
+        background: var(--bg); color: var(--text); padding: .55rem .7rem; font: inherit; font-size: 1rem;
+      }
+      .manage .error { color: var(--danger); font-size: .9rem; font-weight: 600; padding-top: .3rem; margin: 0; }
+      .btn-add {
+        margin-top: .5rem; width: 100%; border: 0; border-radius: .75rem; padding: .75rem 1rem;
+        background: var(--accent); color: var(--on-accent); font-weight: 900;
+      }
+      @media (min-width: 640px) { .btn-add { width: auto; padding-left: 2rem; padding-right: 2rem; } }
+      .roster { list-style: none; margin: 0; padding: 0; }
+      .roster li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .5rem 0; border-top: 1px solid var(--border); }
+      .roster li:first-child { border-top: 0; }
+      .roster input[type="text"] {
+        flex: 1; min-width: 6rem; border-radius: .5rem; border: 1px solid var(--border);
+        background: var(--bg); color: var(--text); padding: .4rem .6rem; font: inherit; font-weight: 600;
+      }
+      .stepper { display: inline-flex; align-items: center; gap: .25rem; }
+      .stepper button {
+        width: 2.25rem; height: 2.25rem; border-radius: 50%; border: 1px solid var(--border);
+        background: transparent; color: var(--text); font-weight: 900;
+      }
+      .stepper .val { min-width: 2.6rem; text-align: center; font-weight: 900; font-variant-numeric: tabular-nums; }
+      .ghost {
+        position: fixed; z-index: 50; pointer-events: none; transform: translate(-50%,-50%);
+        display: flex; align-items: center; gap: .4rem; background: var(--card); color: var(--card-text);
+        border-radius: .75rem; padding: .5rem .75rem; font-weight: 800;
+        box-shadow: 0 12px 32px rgba(0,0,0,.35); outline: 2px solid var(--amber);
+      }
+      .sync-note { font-size: .75rem; color: var(--dim); line-height: 1.55; padding: .6rem .15rem 0; margin: 0; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap" id="app">
+      <div class="headrow">
+        <h1>羽球場次紀錄</h1>
+        <span class="status connecting" id="status" role="status"><span class="dot"></span><span id="statusText">連線中…</span></span>
+      </div>
+      <div class="toolbar" id="toolbar"></div>
+      <p class="notice" id="notice" role="status"></p>
+      <p class="notice strong" id="selectedHint" role="status"></p>
+      <div id="manageSlot"></div>
+      <div class="courts" id="courts"></div>
+      <div id="benchSlot"></div>
+      <div id="neverSlot"></div>
+      <p class="sync-note">多人同步版：朋友開同一個連結就能一起操作，誰改了其他人馬上看到，不用登入。離線時先不能操作，連上後會自動同步最新狀態，才不會把別人的變更蓋掉。換新的一天打球，按「重置場次」歸零即可，名單會保留。</p>
+    </main>
+    <div id="ghostSlot"></div>
+
+    <script>
+      "use strict";
+      // ---- Sync configuration -------------------------------------------------
+      // Shared state lives on a public MQTT broker (secure WebSocket), under a
+      // random unguessable topic. The full state snapshot is a retained
+      // message, so late joiners get the latest state on subscribe.
+      var BROKER_URL = "wss://broker.emqx.io:8084/mqtt";
+      var TOPIC_BASE = "muse-badminton/68fe4341daf7f5998309380382aff6f8/";
+      var STATE_TOPIC = TOPIC_BASE + "state";
+      var PRESENCE_PREFIX = TOPIC_BASE + "presence/";
+      var BACKUP_KEY = "badminton-sync-backup-v1";
+      var DUPLICATE_WINDOW_MS = 2 * 60 * 1000;
+      var COURT_LABEL = { 1: "場地一", 2: "場地二" };
+      var SEED_NAMES = ["舫", "perry", "robert", "小周", "海棠", "kevin", "耀賢a", "耀賢b", "frank b", "frank a", "jet", "afra"];
+
+      function randId(prefix) {
+        var s = "";
+        var bytes = new Uint8Array(8);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+        else for (var i = 0; i < 8; i++) bytes[i] = Math.floor(Math.random() * 256);
+        for (var j = 0; j < bytes.length; j++) s += ("0" + bytes[j].toString(16)).slice(-2);
+        return prefix + s;
+      }
+      var CLIENT_ID = randId("c");
+
+      // ---- State --------------------------------------------------------------
+      function seedState() {
+        return {
+          v: 1, rev: 1, updatedAt: Date.now(), origin: "seed", opId: "seed-" + CLIENT_ID,
+          history: [],
+          nextPlayerId: SEED_NAMES.length + 1, nextEventId: 1,
+          players: SEED_NAMES.map(function (name, i) {
+            return { id: i + 1, name: name, games: 0, totalSeconds: 0, timerStartedAt: null, court: null, slot: null, order: i + 1 };
+          }),
+          events: []
+        };
+      }
+      function clone(o) { return JSON.parse(JSON.stringify(o)); }
+      function isValidState(s) {
+        return !!s && s.v === 1 && typeof s.rev === "number" && Array.isArray(s.players) && Array.isArray(s.events);
+      }
+      // Deterministic cleanup so every client shows the same thing even if a
+      // snapshot somehow contains a ghost timer or a duplicated slot.
+      function sanitize(s) {
+        var seenIds = {}, seenSlots = {};
+        s.players = s.players.filter(function (p) {
+          if (!p || typeof p.id !== "number" || typeof p.name !== "string" || seenIds[p.id]) return false;
+          seenIds[p.id] = true;
+          p.games = Math.max(0, Math.floor(p.games || 0));
+          p.totalSeconds = Math.max(0, Math.floor(p.totalSeconds || 0));
+          if (p.court !== 1 && p.court !== 2) { p.court = null; p.slot = null; }
+          if (p.court !== null) {
+            if (!(p.slot >= 0 && p.slot <= 3)) { p.court = null; p.slot = null; }
+            else {
+              var key = p.court + ":" + p.slot;
+              if (seenSlots[key]) { p.court = null; p.slot = null; }
+              else seenSlots[key] = true;
+            }
+          }
+          if (typeof p.timerStartedAt !== "number") p.timerStartedAt = null;
+          if (typeof p.order !== "number") p.order = p.id;
+          return true;
+        });
+        var counts = { 1: 0, 2: 0 };
+        s.players.forEach(function (p) { if (p.court) counts[p.court]++; });
+        s.players.forEach(function (p) {
+          if (p.timerStartedAt === null) return;
+          if (p.court === null) { p.timerStartedAt = null; return; } // bench ghost: no credit
+          if (counts[p.court] !== 4) {
+            var secs = Math.max(0, Math.floor(((s.updatedAt || 0) - p.timerStartedAt) / 1000));
+            p.totalSeconds += secs;
+            p.timerStartedAt = null;
+          }
+        });
+        s.events = s.events.filter(function (e) { return e && typeof e.id === "number" && Array.isArray(e.playerIds); }).slice(-300);
+        if (typeof s.nextPlayerId !== "number") s.nextPlayerId = s.players.reduce(function (m, p) { return Math.max(m, p.id); }, 0) + 1;
+        if (typeof s.nextEventId !== "number") s.nextEventId = s.events.reduce(function (m, e) { return Math.max(m, e.id); }, 0) + 1;
+        if (!Array.isArray(s.history)) s.history = [];
+        return s;
+      }
+      function orderKey(s) { return [s.rev || 0, s.updatedAt || 0, String(s.origin || "")]; }
+      function compareState(a, b) {
+        var ka = orderKey(a), kb = orderKey(b);
+        if (ka[0] !== kb[0]) return ka[0] - kb[0];
+        if (ka[1] !== kb[1]) return ka[1] - kb[1];
+        return ka[2] < kb[2] ? -1 : ka[2] > kb[2] ? 1 : 0;
+      }
+
+      function loadBackup() {
+        try {
+          var raw = localStorage.getItem(BACKUP_KEY);
+          if (!raw) return null;
+          var s = JSON.parse(raw);
+          if (!isValidState(s)) return null;
+          // A backup older than a day is last session's leftovers, not a
+          // snapshot worth resurrecting over a fresh start.
+          if (Date.now() - (s.updatedAt || 0) > 24 * 3600 * 1000) return null;
+          return sanitize(s);
+        } catch (e) { return null; }
+      }
+      function saveBackup() {
+        try { localStorage.setItem(BACKUP_KEY, JSON.stringify(current)); } catch (e) { /* private mode */ }
+      }
+
+      var current = loadBackup() || seedState();
+      var status = "connecting"; // connecting | syncing | online | offline
+      var presence = {}; // clientId -> true
+      var selectedId = null;
+      var manageOpen = false;
+      var confirmReset = false;
+      var confirmDeleteId = null;
+      var manageText = "";
+      var manageError = "";
+      var flashCourt = null;
+      var lastOwnOp = null; // {opId, rev, at}
+      var publishedSinceSubscribe = false;
+      var healTimer = null;
+      var lastHealForOp = null;
+
+      // ---- Formatting ---------------------------------------------------------
+      function formatMinutes(totalSeconds) {
+        var minutes = Math.round((totalSeconds / 60) * 10) / 10;
+        return Number.isInteger(minutes) ? String(minutes) : minutes.toFixed(1);
+      }
+      function formatClock(elapsedMs) {
+        var totalSeconds = Math.max(0, Math.floor(elapsedMs / 1000));
+        var m = Math.floor(totalSeconds / 60), sec = totalSeconds % 60;
+        return (m < 10 ? "0" : "") + m + ":" + (sec < 10 ? "0" : "") + sec;
+      }
+      function settledText(settled) {
+        if (!settled.length) return "";
+        var first = settled[0];
+        if (settled.length > 1 && settled.every(function (x) { return x.seconds === first.seconds; })) {
+          return settled.map(function (x) { return x.name; }).join("、") + " 各 +" + formatMinutes(first.seconds) + "分";
+        }
+        return settled.map(function (x) { return x.name + " +" + formatMinutes(x.seconds) + "分"; }).join("、");
+      }
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function players() { return current.players.slice().sort(function (a, b) { return a.order - b.order || a.id - b.id; }); }
+      function byId(id) { return current.players.find(function (p) { return p.id === id; }); }
+      function elapsedSeconds(p, now) {
+        if (!p.timerStartedAt) return 0;
+        return Math.max(0, Math.floor((now - p.timerStartedAt) / 1000));
+      }
+
+      // ---- Operations (shared-state guards live here) --------------------------
+      // Each op receives a cloned state and returns {changed, notice} or
+      // {changed:false, notice} when a guard rejects it. Guards evaluate
+      // against the latest synced state, not against button states.
+      var ops = {
+        move: function (s, now, args) {
+          var mover = s.players.find(function (p) { return p.id === args.id; });
+          if (!mover) return { changed: false, notice: "找不到這位球員" };
+          var positions = {};
+          if (args.court === null) {
+            positions[mover.id] = { court: null, slot: null };
+          } else {
+            var onCourt = s.players.filter(function (p) { return p.court === args.court && p.id !== mover.id; });
+            var targetSlot = args.slot;
+            if (targetSlot === null) {
+              var taken = {};
+              onCourt.forEach(function (p) { taken[p.slot] = true; });
+              targetSlot = [0, 1, 2, 3].find(function (slot) { return !taken[slot]; });
+              if (targetSlot === undefined) {
+                return { changed: false, notice: "這個球場已經滿了（4 人），這次沒有移動" };
+              }
+            }
+            var occupant = onCourt.find(function (p) { return p.slot === targetSlot; });
+            positions[mover.id] = { court: args.court, slot: targetSlot };
+            if (occupant) positions[occupant.id] = { court: mover.court, slot: mover.slot };
+          }
+          var affected = {};
+          if (mover.court) affected[mover.court] = true;
+          if (args.court) affected[args.court] = true;
+          function postCourt(p) { return positions[p.id] ? positions[p.id].court : p.court; }
+          var counts = {};
+          s.players.forEach(function (p) {
+            var c = postCourt(p);
+            if (c) counts[c] = (counts[c] || 0) + 1;
+          });
+          var settled = [], stopped = {}, started = {};
+          s.players.forEach(function (p) {
+            if (positions[p.id]) { p.court = positions[p.id].court; p.slot = positions[p.id].slot; }
+          });
+          s.players.forEach(function (p) {
+            if (!p.timerStartedAt) return;
+            var landedBench = p.court === null && !!positions[p.id];
+            if (p.court === null && !landedBench) { p.timerStartedAt = null; return; }
+            var notFour = p.court !== null && affected[p.court] && counts[p.court] !== 4;
+            if (!landedBench && !notFour) return;
+            var secs = elapsedSeconds(p, now);
+            if (secs > 0) settled.push({ name: p.name, seconds: secs });
+            if (notFour) stopped[p.court] = true;
+            p.totalSeconds += secs;
+            p.timerStartedAt = null;
+          });
+          s.players.forEach(function (p) {
+            if (!p.court || !affected[p.court] || counts[p.court] !== 4 || p.timerStartedAt) return;
+            p.timerStartedAt = now;
+            started[p.court] = true;
+          });
+          var parts = [];
+          var startedList = Object.keys(started).map(Number);
+          var stoppedList = Object.keys(stopped).map(Number);
+          if (startedList.length) parts.push(startedList.map(function (c) { return COURT_LABEL[c]; }).join("、") + "滿 4 人，已自動開始計時");
+          if (stoppedList.length) parts.push(stoppedList.map(function (c) { return COURT_LABEL[c]; }).join("、") + "不足 4 人，計時已停止");
+          if (settled.length) parts.push(settledText(settled) + "，上場時間已加到名牌");
+          return { changed: true, notice: parts.join("；") };
+        },
+
+        start: function (s, now, args) {
+          var onCourt = s.players.filter(function (p) { return p.court === args.court; });
+          if (!onCourt.length) return { changed: false, notice: "" };
+          var ids = onCourt.map(function (p) { return p.id; }).sort(function (a, b) { return a - b; });
+          var key = JSON.stringify(ids);
+          for (var i = s.events.length - 1; i >= 0; i--) {
+            var e = s.events[i];
+            if (e.court !== args.court) continue;
+            if (now - e.createdAt >= DUPLICATE_WINDOW_MS) break;
+            var eids = e.playerIds.slice().sort(function (a, b) { return a - b; });
+            if (JSON.stringify(eids) === key) {
+              return { changed: false, notice: COURT_LABEL[args.court] + "剛剛已計過了（同一組人 2 分鐘內只計一次），這次沒有重複計算" };
+            }
+          }
+          var timing = onCourt.length === 4;
+          var details = onCourt.map(function (p) {
+            return { id: p.id, settledSeconds: elapsedSeconds(p, now), prevTimerStartedAt: p.timerStartedAt };
+          });
+          var settled = [];
+          onCourt.forEach(function (p, idx) {
+            var secs = details[idx].settledSeconds;
+            if (secs > 0) settled.push({ name: p.name, seconds: secs });
+            p.games += 1;
+            p.totalSeconds += secs;
+            p.timerStartedAt = timing ? now : null;
+          });
+          s.events.push({ id: s.nextEventId++, court: args.court, playerIds: ids, createdAt: now, details: details });
+          var notice = "";
+          if (!timing) {
+            notice = COURT_LABEL[args.court] + "不足 4 人，這場只計場次、不計時" +
+              (settled.length ? "；上一段 " + settledText(settled) + " 已加到名牌" : "");
+          } else if (settled.length) {
+            notice = COURT_LABEL[args.court] + "重新開始計時；上一段 " + settledText(settled) + " 已加到名牌";
+          }
+          return { changed: true, notice: notice, flash: args.court };
+        },
+
+        clear: function (s, now, args) {
+          var onCourt = s.players.filter(function (p) { return p.court === args.court; });
+          if (!onCourt.length) return { changed: false, notice: "" };
+          var settled = [];
+          onCourt.forEach(function (p) {
+            var secs = elapsedSeconds(p, now);
+            if (secs > 0) settled.push({ name: p.name, seconds: secs });
+            p.totalSeconds += secs;
+            p.timerStartedAt = null;
+            p.court = null;
+            p.slot = null;
+          });
+          return {
+            changed: true,
+            notice: settled.length ? COURT_LABEL[args.court] + "已清空；" + settledText(settled) + "，已加到名牌" : ""
+          };
+        },
+
+        undo: function (s, now, args) {
+          var last = s.events[s.events.length - 1];
+          // Bound to the event the presser saw: if someone else already
+          // undid it (or a newer game started), this press does nothing.
+          if (!last || last.id !== args.expectedEventId) {
+            return { changed: false, notice: "上一場剛剛已有人復原了，這次沒有再復原" };
+          }
+          var detailById = {};
+          (last.details || []).forEach(function (d) { detailById[d.id] = d; });
+          var counts = {};
+          s.players.forEach(function (p) { if (p.court) counts[p.court] = (counts[p.court] || 0) + 1; });
+          s.players.forEach(function (p) {
+            if (last.playerIds.indexOf(p.id) === -1) return;
+            var detail = detailById[p.id] || { settledSeconds: 0, prevTimerStartedAt: null };
+            var extra = 0;
+            var timerFromThisPress = p.court === last.court && p.timerStartedAt === last.createdAt;
+            if (timerFromThisPress) {
+              p.timerStartedAt = counts[last.court] === 4 && detail.prevTimerStartedAt ? detail.prevTimerStartedAt : null;
+            } else if (p.timerStartedAt && p.court === null) {
+              p.timerStartedAt = null;
+            } else if (p.timerStartedAt && p.court !== null && counts[p.court] !== 4) {
+              extra = elapsedSeconds(p, now);
+              p.timerStartedAt = null;
+            }
+            p.games = Math.max(0, p.games - 1);
+            p.totalSeconds = Math.max(0, p.totalSeconds - (detail.settledSeconds || 0) + extra);
+          });
+          s.events.pop();
+          return { changed: true, notice: "已復原" + COURT_LABEL[last.court] + "上一場的計數" };
+        },
+
+        reset: function (s) {
+          s.players.forEach(function (p) {
+            p.games = 0; p.totalSeconds = 0; p.timerStartedAt = null; p.court = null; p.slot = null;
+          });
+          s.events = [];
+          return { changed: true, notice: "已重置：場次與上場時間歸零，兩面場地清空" };
+        },
+
+        addPlayers: function (s, now, args) {
+          var names = args.text.split(/[\n\r,，、;；]+/).map(function (n) { return n.trim(); }).filter(Boolean).slice(0, 40);
+          var existing = {};
+          s.players.forEach(function (p) { existing[p.name] = true; });
+          var maxOrder = s.players.reduce(function (m, p) { return Math.max(m, p.order); }, 0);
+          var added = 0, skipped = [];
+          names.forEach(function (name) {
+            if (existing[name]) { skipped.push(name); return; }
+            existing[name] = true;
+            s.players.push({
+              id: s.nextPlayerId++, name: name.slice(0, 30), games: 0, totalSeconds: 0,
+              timerStartedAt: null, court: null, slot: null, order: ++maxOrder
+            });
+            added++;
+          });
+          return {
+            changed: added > 0,
+            notice: "已加入 " + added + " 張名牌" + (skipped.length ? "；略過重複的：" + skipped.join("、") : "")
+          };
+        },
+
+        rename: function (s, now, args) {
+          var p = s.players.find(function (x) { return x.id === args.id; });
+          if (!p || !args.name) return { changed: false, notice: "" };
+          p.name = args.name.slice(0, 30);
+          return { changed: true, notice: "" };
+        },
+
+        remove: function (s, now, args) {
+          var target = s.players.find(function (p) { return p.id === args.id; });
+          if (!target) return { changed: false, notice: "" };
+          var court = target.court;
+          s.players = s.players.filter(function (p) { return p.id !== args.id; });
+          if (court) {
+            var remaining = s.players.filter(function (p) { return p.court === court; });
+            remaining.forEach(function (p) {
+              if (remaining.length === 4) {
+                if (!p.timerStartedAt) p.timerStartedAt = now;
+              } else if (p.timerStartedAt) {
+                p.totalSeconds += elapsedSeconds(p, now);
+                p.timerStartedAt = null;
+              }
+            });
+          }
+          return { changed: true, notice: "已刪除「" + target.name + "」" };
+        },
+
+        adjustGames: function (s, now, args) {
+          var p = s.players.find(function (x) { return x.id === args.id; });
+          if (!p) return { changed: false, notice: "" };
+          p.games = Math.max(0, p.games + args.delta);
+          return { changed: true, notice: "" };
+        },
+
+        adjustMinutes: function (s, now, args) {
+          var p = s.players.find(function (x) { return x.id === args.id; });
+          if (!p) return { changed: false, notice: "" };
+          p.totalSeconds = Math.max(0, p.totalSeconds + args.delta * 60);
+          return { changed: true, notice: "" };
+        }
+      };
+
+      function canMutate() { return status === "online"; }
+      function mutate(opName, args) {
+        if (!canMutate()) {
+          setNotice(status === "offline"
+            ? "目前離線，先不能操作；連上後會自動同步最新狀態"
+            : "還在連線同步中，等狀態載入完再操作");
+          return false;
+        }
+        var now = Date.now();
+        var draft = sanitize(clone(current));
+        var result = ops[opName](draft, now, args || {});
+        if (!result.changed) {
+          if (result.notice) setNotice(result.notice);
+          return false;
+        }
+        draft.rev = (current.rev || 0) + 1;
+        draft.updatedAt = now;
+        draft.origin = CLIENT_ID;
+        draft.opId = randId("op");
+        draft.history = (current.history || []).concat([draft.opId]).slice(-30);
+        current = sanitize(draft);
+        lastOwnOp = { opId: current.opId, rev: current.rev, at: now };
+        saveBackup();
+        publishState();
+        if (result.flash) {
+          flashCourt = result.flash;
+          setTimeout(function () { flashCourt = null; renderCourts(); }, 900);
+        }
+        setNotice(result.notice || "");
+        renderAll();
+        return true;
+      }
+
+      // Adopting a remote snapshot. Returns true when it replaced ours.
+      function adoptRemote(remote, retainFlag) {
+        if (!isValidState(remote)) return false;
+        remote = sanitize(clone(remote));
+        if (remote.opId && remote.opId === current.opId) return false;
+        // A fresh seed always yields to whatever the broker already holds.
+        var cmp = current.origin === "seed" ? 1 : compareState(remote, current);
+        if (cmp > 0) {
+          var lostOwn = lastOwnOp && Date.now() - lastOwnOp.at < 15000 &&
+            remote.rev >= lastOwnOp.rev &&
+            (remote.history || []).indexOf(lastOwnOp.opId) === -1 &&
+            remote.origin !== CLIENT_ID;
+          current = remote;
+          if (selectedId !== null && !byId(selectedId)) selectedId = null;
+          saveBackup();
+          renderAll();
+          if (lostOwn) {
+            setNotice("剛剛有人同時操作，已同步最新狀態，你剛才那一下沒有生效，請確認畫面");
+          }
+          // If we had already published (e.g. seeded) before this retained
+          // snapshot arrived, the broker now holds our older state: heal it.
+          if (retainFlag && publishedSinceSubscribe) scheduleHeal(remote.opId);
+          return true;
+        }
+        if (cmp < 0) {
+          // Broker (or a stale peer) holds an older snapshot than ours:
+          // republish ours so the retained copy heals. Throttled per op.
+          scheduleHeal(remote.opId || "old");
+        }
+        return false;
+      }
+      function scheduleHeal(forOp) {
+        if (status !== "online" && status !== "syncing") return;
+        if (lastHealForOp === forOp && healTimer) return;
+        lastHealForOp = forOp;
+        if (healTimer) clearTimeout(healTimer);
+        healTimer = setTimeout(function () {
+          healTimer = null;
+          if (status === "online" || status === "syncing") publishState();
+        }, 250 + Math.random() * 600);
+      }
+
+      // ---- Minimal MQTT 3.1.1 client over secure WebSocket --------------------
+      var enc = new TextEncoder(), dec = new TextDecoder();
+      function rlBytes(n) {
+        var o = [];
+        do { var b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 0x80; o.push(b); } while (n > 0);
+        return o;
+      }
+      function strBytes(s) {
+        var b = enc.encode(s), o = [b.length >> 8, b.length & 255];
+        for (var i = 0; i < b.length; i++) o.push(b[i]);
+        return o;
+      }
+      function mqttPacket(type, body) {
+        var head = [type].concat(rlBytes(body.length));
+        var out = new Uint8Array(head.length + body.length);
+        out.set(head, 0); out.set(body, head.length);
+        return out;
+      }
+      var ws = null, wsBuf = new Uint8Array(0), packetId = 1;
+      var reconnectDelay = 1000, reconnectTimer = null, pingTimer = null, syncTimer = null;
+      var intentionalClose = false;
+
+      function wsSend(bytes) {
+        if (ws && ws.readyState === WebSocket.OPEN) ws.send(bytes);
+      }
+      function mqttPublish(topic, payload, retain) {
+        var id = packetId = (packetId % 60000) + 1;
+        var body = strBytes(topic).concat([id >> 8, id & 255]);
+        var head = mqttPacket(retain ? 0x33 : 0x32, body.concat(Array.from(enc.encode(payload))));
+        wsSend(head);
+      }
+      function publishState() {
+        publishedSinceSubscribe = true;
+        mqttPublish(STATE_TOPIC, JSON.stringify(current), true);
+      }
+      function mqttSubscribe(topic) {
+        var id = packetId = (packetId % 60000) + 1;
+        wsSend(mqttPacket(0x82, [id >> 8, id & 255].concat(strBytes(topic), [1])));
+      }
+      function setStatus(next) {
+        status = next;
+        renderStatus();
+        renderToolbar();
+        renderCourts();
+      }
+      function renderStatus() {
+        var el = document.getElementById("status");
+        var text = document.getElementById("statusText");
+        var onlineCount = Object.keys(presence).length;
+        el.className = "status " + (status === "online" ? "online" : status === "offline" ? "offline" : "connecting");
+        if (status === "online") text.textContent = "已連線同步中" + (onlineCount > 0 ? " · " + onlineCount + " 人在線" : "");
+        else if (status === "syncing") text.textContent = "同步最新狀態中…";
+        else if (status === "offline") text.textContent = "離線，重連中…";
+        else text.textContent = "連線中…";
+      }
+
+      function onMqttMessage(topic, payload, retainFlag) {
+        if (topic === STATE_TOPIC) {
+          if (!payload) return;
+          var remote = null;
+          try { remote = JSON.parse(payload); } catch (e) { return; }
+          var wasSyncing = status === "syncing";
+          // Initial-sync special case: our local backup has a higher rev but
+          // is much older than the retained snapshot — that means the broker
+          // was reset and a new session started since. Trust the retained.
+          if (wasSyncing && retainFlag && isValidState(remote) &&
+              (remote.rev || 0) < (current.rev || 0) &&
+              (remote.updatedAt || 0) > (current.updatedAt || 0) + 60000) {
+            current = sanitize(clone(remote));
+            saveBackup();
+            renderAll();
+          } else {
+            adoptRemote(remote, retainFlag);
+          }
+          if (wasSyncing) finishSync();
+        } else if (topic.indexOf(PRESENCE_PREFIX) === 0) {
+          var cid = topic.slice(PRESENCE_PREFIX.length);
+          if (payload) presence[cid] = true; else delete presence[cid];
+          renderStatus();
+        }
+      }
+      function finishSync() {
+        if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+        if (status === "syncing") setStatus("online");
+      }
+      function onPacket(type, body) {
+        var kind = type >> 4;
+        if (kind === 2) { // CONNACK
+          if (body[1] !== 0) { try { ws.close(); } catch (e) {} return; }
+          reconnectDelay = 1000;
+          publishedSinceSubscribe = false;
+          presence = {};
+          presence[CLIENT_ID] = true;
+          setStatus("syncing");
+          mqttSubscribe(STATE_TOPIC);
+          mqttSubscribe(PRESENCE_PREFIX + "+");
+          mqttPublish(PRESENCE_PREFIX + CLIENT_ID, "1", true);
+          // Wait briefly for the retained snapshot. If none arrives, the
+          // broker lost it (or this is the first ever visit): publish our
+          // backup/seed so everyone converges on it.
+          if (syncTimer) clearTimeout(syncTimer);
+          syncTimer = setTimeout(function () {
+            syncTimer = null;
+            if (status !== "syncing") return;
+            publishState();
+            setStatus("online");
+          }, 1600);
+          if (pingTimer) clearInterval(pingTimer);
+          pingTimer = setInterval(function () { wsSend(mqttPacket(0xc0, [])); }, 20000);
+        } else if (kind === 3) { // PUBLISH
+          var qos = (type >> 1) & 3, retainFlag = !!(type & 1);
+          var tlen = (body[0] << 8) | body[1];
+          var topic = dec.decode(body.subarray(2, 2 + tlen));
+          var off = 2 + tlen;
+          if (qos > 0) { wsSend(mqttPacket(0x40, [body[off], body[off + 1]])); off += 2; }
+          onMqttMessage(topic, dec.decode(body.subarray(off)), retainFlag);
+        }
+        // SUBACK / PUBACK / PINGRESP need no handling.
+      }
+      function onWsData(data) {
+        var merged = new Uint8Array(wsBuf.length + data.length);
+        merged.set(wsBuf); merged.set(data, wsBuf.length);
+        wsBuf = merged;
+        while (true) {
+          if (wsBuf.length < 2) return;
+          var mult = 1, len = 0, idx = 1;
+          while (true) {
+            if (idx >= wsBuf.length) return;
+            var b = wsBuf[idx++];
+            len += (b & 127) * mult;
+            if (!(b & 128)) break;
+            mult *= 128;
+          }
+          if (wsBuf.length < idx + len) return;
+          var type = wsBuf[0], body = wsBuf.subarray(idx, idx + len);
+          wsBuf = wsBuf.subarray(idx + len);
+          onPacket(type, body);
+        }
+      }
+      function connect() {
+        if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+        intentionalClose = false;
+        if (status !== "online") setStatus(status === "offline" ? "offline" : "connecting");
+        var socket;
+        try { socket = new WebSocket(BROKER_URL, "mqtt"); }
+        catch (e) { scheduleReconnect(); return; }
+        ws = socket;
+        socket.binaryType = "arraybuffer";
+        socket.onopen = function () {
+          if (ws !== socket) return;
+          var flags = 0x02 | 0x04 | 0x08 | 0x20; // clean, will, will QoS1, will retain
+          var body = strBytes("MQTT").concat([4, flags, 0, 30],
+            strBytes("badminton-" + CLIENT_ID),
+            strBytes(PRESENCE_PREFIX + CLIENT_ID),
+            strBytes(""));
+          socket.send(mqttPacket(0x10, body));
+        };
+        socket.onmessage = function (e) { if (ws === socket) onWsData(new Uint8Array(e.data)); };
+        socket.onclose = function () {
+          if (ws !== socket) return;
+          ws = null;
+          if (pingTimer) { clearInterval(pingTimer); pingTimer = null; }
+          if (syncTimer) { clearTimeout(syncTimer); syncTimer = null; }
+          presence = {};
+          if (!intentionalClose) {
+            setStatus("offline");
+            scheduleReconnect();
+          }
+        };
+        socket.onerror = function () { try { socket.close(); } catch (e) {} };
+      }
+      function scheduleReconnect() {
+        if (reconnectTimer) return;
+        var delay = reconnectDelay + Math.random() * 500;
+        reconnectDelay = Math.min(reconnectDelay * 2, 10000);
+        reconnectTimer = setTimeout(function () { reconnectTimer = null; connect(); }, delay);
+      }
+      function forceReconnect() {
+        if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+        reconnectDelay = 1000;
+        if (ws) {
+          intentionalClose = true;
+          var old = ws; ws = null;
+          try { old.close(); } catch (e) {}
+        }
+        setStatus("connecting");
+        connect();
+      }
+      var hiddenAt = null;
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) { hiddenAt = Date.now(); return; }
+        // Phones drop WebSockets in the background; after a while away,
+        // resubscribe and pull the retained snapshot before allowing edits.
+        if (hiddenAt && Date.now() - hiddenAt > 15000) forceReconnect();
+        else if (!ws) connect();
+        else wsSend(mqttPacket(0xc0, []));
+        hiddenAt = null;
+      });
+      window.addEventListener("online", function () { if (!ws) { reconnectDelay = 1000; connect(); } });
+
+      // ---- Rendering ------------------------------------------------------------
+      var noticeEl = document.getElementById("notice");
+      var hintEl = document.getElementById("selectedHint");
+      function setNotice(msg) { noticeEl.textContent = msg || ""; }
+      function badge(games, small) {
+        return '<span class="badge' + (small ? " small" : "") + '">' + games + "</span>";
+      }
+      function cardHtml(p, variant, highlight) {
+        var timing = p.timerStartedAt !== null;
+        var cls = "card " + (variant === "court" ? "court-card" : "bench-card") +
+          (selectedId === p.id ? " selected" : "") + (highlight ? " highlight" : "") +
+          (drag && drag.id === p.id ? " dragging" : "");
+        var label = p.name + "，已打 " + p.games + " 場，上場 " + formatMinutes(p.totalSeconds) + " 分鐘" +
+          (timing ? "，計時中" : "") + (p.court ? "，在" + COURT_LABEL[p.court] : "，在休息區");
+        return '<div class="' + cls + '" data-card="' + p.id + '" role="button" tabindex="0" aria-pressed="' +
+          (selectedId === p.id) + '" aria-label="' + esc(label) + '">' +
+          '<span class="name">' + esc(p.name) + "</span>" +
+          '<span class="meta">' + badge(p.games, variant === "court") +
+          '<span class="minutes">' + formatMinutes(p.totalSeconds) + "分</span>" +
+          (timing ? '<span class="timing-dot" aria-hidden="true"></span>' : "") +
+          "</span></div>";
+      }
+      function courtClockStart(courtPlayers) {
+        var starts = courtPlayers.map(function (p) { return p.timerStartedAt; }).filter(function (t) { return t !== null; });
+        var best = null, bestCount = 0;
+        starts.forEach(function (t) {
+          var c = starts.filter(function (x) { return x === t; }).length;
+          if (c > bestCount) { best = t; bestCount = c; }
+        });
+        return best;
+      }
+      function renderToolbar() {
+        var ps = players();
+        var totalGames = ps.reduce(function (s, p) { return s + p.games; }, 0);
+        var totalSeconds = ps.reduce(function (s, p) { return s + p.totalSeconds; }, 0);
+        var last = current.events[current.events.length - 1];
+        var html = '<p class="summary">' + (ps.length
+          ? ps.length + " 人 · " + totalGames + " 人次 · 總上場 " + formatMinutes(totalSeconds) + " 分"
+          : "先把打球的人名加進來") + "</p>";
+        if (last) {
+          html += '<button type="button" class="pill" data-action="undo" data-event="' + last.id + '"' +
+            (canMutate() ? "" : " disabled") + ">復原上一場（" + COURT_LABEL[last.court] + "）</button>";
+        }
+        html += '<button type="button" class="pill" data-action="toggle-manage" aria-expanded="' +
+          (manageOpen || ps.length === 0) + '">名單管理</button>';
+        if (ps.length) {
+          if (confirmReset) {
+            html += '<button type="button" class="pill solid-danger" data-action="reset-confirm"' +
+              (canMutate() ? "" : " disabled") + ">確定重置</button>" +
+              '<button type="button" class="pill" data-action="reset-cancel">取消</button>';
+          } else {
+            html += '<button type="button" class="pill danger" data-action="reset">重置場次</button>';
+          }
+        }
+        document.getElementById("toolbar").innerHTML = html;
+      }
+      function renderCourts() {
+        var now = Date.now();
+        var html = [1, 2].map(function (court) {
+          var onCourt = players().filter(function (p) { return p.court === court; });
+          var bySlot = {};
+          onCourt.forEach(function (p) { bySlot[p.slot] = p; });
+          var startedAt = courtClockStart(onCourt);
+          var meta = onCourt.length + "/4";
+          if (startedAt === null && onCourt.length > 0) {
+            meta += '<span style="margin-left:.35rem;font-size:.7rem">' + (onCourt.length < 4 ? "不足4人·未計時" : "未計時") + "</span>";
+          }
+          if (startedAt !== null) {
+            meta += '<span class="clock" data-clock="' + court + '" data-started="' + startedAt + '">⏱ ' + formatClock(now - startedAt) + "</span>";
+          }
+          var slots = [0, 1, 2, 3].map(function (slot) {
+            var p = bySlot[slot];
+            var key = "slot:" + court + ":" + slot;
+            if (p) {
+              return '<div class="slot' + (hoverKey === key ? " hover" : "") + '" data-slot data-drop-key="' + key + '">' +
+                cardHtml(p, "court", false) + "</div>";
+            }
+            return '<div class="slot empty' + (hoverKey === key ? " hover" : "") + '" data-slot data-drop-key="' + key +
+              '" role="button" tabindex="0" aria-label="' + COURT_LABEL[court] + "空位 " + (slot + 1) + '，把已選的球員放上來">空位</div>';
+          }).join("");
+          var dis = canMutate() ? "" : " disabled";
+          return '<section class="court" aria-label="' + COURT_LABEL[court] + '">' +
+            '<div class="court-body' + (hoverKey === "court:" + court ? " hover" : "") +
+            (flashCourt === court ? " flash" : "") + '" data-drop-key="court:' + court + '">' +
+            '<div class="court-head"><h2>' + COURT_LABEL[court] + '</h2><p class="court-meta">' + meta + "</p></div>" +
+            '<div class="court-grid">' + slots + "</div></div>" +
+            '<div class="court-actions">' +
+            '<button type="button" class="btn-start" data-action="start" data-court="' + court + '"' +
+            (onCourt.length && canMutate() ? "" : " disabled") +
+            ' aria-label="' + COURT_LABEL[court] + '開始，場上的人各加一場">▶ 開始 +1</button>' +
+            '<button type="button" class="btn-clear" data-action="clear" data-court="' + court + '"' +
+            (onCourt.length && canMutate() ? "" : " disabled") +
+            ' aria-label="' + COURT_LABEL[court] + '清空，全員回休息區並結算上場時間">清空</button>' +
+            "</div></section>";
+        }).join("");
+        document.getElementById("courts").innerHTML = html;
+      }
+      function renderBench() {
+        var ps = players();
+        var bench = ps.filter(function (p) { return p.court === null; })
+          .sort(function (a, b) { return a.games - b.games || a.totalSeconds - b.totalSeconds; });
+        var totalGames = ps.reduce(function (s, p) { return s + p.games; }, 0);
+        var minGames = bench.length ? Math.min.apply(null, bench.map(function (p) { return p.games; })) : null;
+        var inner;
+        if (!bench.length) {
+          inner = '<p class="empty-text">' + (ps.length === 0
+            ? "還沒有名牌，先在上方名單管理加入人名。"
+            : "所有人都在場上。") + "</p>";
+        } else {
+          inner = '<div class="bench-cards">' + bench.map(function (p) {
+            return cardHtml(p, "bench", totalGames > 0 && p.games === minGames);
+          }).join("") + "</div>";
+        }
+        document.getElementById("benchSlot").innerHTML =
+          '<section class="panel' + (hoverKey === "bench" ? " hover" : "") +
+          '" aria-label="休息區" data-drop-key="bench" id="benchPanel">' +
+          '<div class="panel-head"><h2>休息區</h2><p>' + bench.length + " 人 · 依場次、上場時間少到多排列</p></div>" +
+          inner +
+          '<p class="hint">名牌後面是已打場數與上場分鐘數。拖曳或點選名牌移動；場地滿 4 人就自動開始計時，不足 4 人時停止並把這段時間加到名牌上；「開始 +1」負責計場次，滿場時按下會結算上一段並重新計時；同一場地同一組人 2 分鐘內重複按開始只會計算一次；「復原上一場」多人同時按也只復原一次，場地滿 4 人後後到的人會被擋下留在原地。</p>' +
+          "</section>";
+      }
+      function renderNever() {
+        var ps = players();
+        var slot = document.getElementById("neverSlot");
+        if (ps.length < 2) { slot.innerHTML = ""; return; }
+        var ids = {};
+        ps.forEach(function (p) { ids[p.id] = true; });
+        var played = {};
+        current.events.forEach(function (e) {
+          var list = e.playerIds.filter(function (id) { return ids[id]; });
+          for (var i = 0; i < list.length; i++) {
+            for (var j = i + 1; j < list.length; j++) {
+              var a = Math.min(list[i], list[j]), b = Math.max(list[i], list[j]);
+              if (a !== b) played[a + "-" + b] = true;
+            }
+          }
+        });
+        var playedCount = Object.keys(played).length;
+        var totalPairs = ps.length * (ps.length - 1) / 2;
+        var rows = ps.map(function (p) {
+          return {
+            player: p,
+            missing: ps.filter(function (o) {
+              return o.id !== p.id && !played[Math.min(p.id, o.id) + "-" + Math.max(p.id, o.id)];
+            })
+          };
+        }).filter(function (r) { return r.missing.length > 0; })
+          .sort(function (a, b) { return b.missing.length - a.missing.length || a.player.games - b.player.games; });
+        var body;
+        if (current.events.length === 0) {
+          body = '<p class="empty-text">還沒有開始紀錄。按下任一場地的「開始」後，這裡會提示誰和誰還沒在同一場打過，方便安排下一場組合。</p>';
+        } else if (!rows.length) {
+          body = '<p class="empty-text" style="color:var(--text);font-weight:700">每個人都和所有人同場打過了，組合全制霸！</p>';
+        } else {
+          body = '<ul class="never-list">' + rows.map(function (r) {
+            return "<li>" +
+              '<button type="button" class="never-name' + (selectedId === r.player.id ? " selected" : "") +
+              '" data-action="select" data-id="' + r.player.id + '" aria-pressed="' + (selectedId === r.player.id) +
+              '" aria-label="選取' + esc(r.player.name) + '的名牌">' + esc(r.player.name) + "</button>" +
+              '<p><span class="dim">還沒跟 </span>' + r.missing.map(function (m) { return esc(m.name); }).join("、") +
+              '<span class="dim"> 同場（' + r.missing.length + " 人）</span></p></li>";
+          }).join("") + "</ul>" +
+          '<p class="hint">點左邊名字選取名牌，再點球場空位，就能把他和還沒同場的人排進同一場。</p>';
+        }
+        slot.innerHTML = '<section class="panel" aria-label="還沒同場打過">' +
+          '<div class="panel-head"><h2>還沒同場打過</h2><p>已同場 ' + playedCount + "/" + totalPairs + " 組 · 同一場不分隊友或對手</p></div>" +
+          body + "</section>";
+      }
+      function renderManage() {
+        var slot = document.getElementById("manageSlot");
+        var ps = players();
+        if (!manageOpen && ps.length > 0) { slot.innerHTML = ""; return; }
+        // Don't wipe what someone is typing when a remote change lands.
+        var active = document.activeElement;
+        if (slot.innerHTML && active && slot.contains(active) &&
+            (active.tagName === "TEXTAREA" || active.tagName === "INPUT")) return;
+        var dis = canMutate() ? "" : " disabled";
+        var roster = "";
+        if (ps.length) {
+          roster = "<h3>目前名單（" + ps.length + " 人）</h3>" +
+            '<ul class="roster">' + ps.map(function (p) {
+              var del = confirmDeleteId === p.id
+                ? '<button type="button" class="pill solid-danger" data-action="remove-confirm" data-id="' + p.id + '"' + dis + ">確定刪除</button>" +
+                  '<button type="button" class="pill" data-action="remove-cancel">取消</button>'
+                : '<button type="button" class="pill danger" data-action="remove" data-id="' + p.id +
+                  '" aria-label="刪除 ' + esc(p.name) + '"' + dis + ">刪除</button>";
+              return "<li>" +
+                '<input type="text" data-rename="' + p.id + '" value="' + esc(p.name) +
+                '" aria-label="' + esc(p.name) + ' 的名字" maxlength="30"' + dis + ">" +
+                '<span class="stepper" aria-label="' + esc(p.name) + ' 已打場次調整">' +
+                '<button type="button" data-action="adj-games" data-id="' + p.id + '" data-delta="-1" aria-label="' + esc(p.name) + ' 場次減一"' + dis + ">−</button>" +
+                '<span class="val">' + p.games + " 場</span>" +
+                '<button type="button" data-action="adj-games" data-id="' + p.id + '" data-delta="1" aria-label="' + esc(p.name) + ' 場次加一"' + dis + ">＋</button></span>" +
+                '<span class="stepper" aria-label="' + esc(p.name) + ' 上場時間調整">' +
+                '<button type="button" data-action="adj-minutes" data-id="' + p.id + '" data-delta="-1" aria-label="' + esc(p.name) + ' 上場時間減一分鐘"' + dis + ">−</button>" +
+                '<span class="val">' + formatMinutes(p.totalSeconds) + " 分</span>" +
+                '<button type="button" data-action="adj-minutes" data-id="' + p.id + '" data-delta="1" aria-label="' + esc(p.name) + ' 上場時間加一分鐘"' + dis + ">＋</button></span>" +
+                del + "</li>";
+            }).join("") + "</ul>" +
+            '<p class="hint">改名字直接編輯後點其他地方即可；場次與上場分鐘數的 −／＋ 用來手動修正。</p>';
+        }
+        slot.innerHTML = '<section class="manage" aria-label="名單管理">' +
+          "<h2>加入人名</h2>" +
+          '<p class="sub">一行一個名字，貼上整串名單一次加入（也可以用逗號或頓號分隔）。</p>' +
+          '<textarea id="manageText" rows="4" aria-label="人名清單，一行一個" placeholder="小明&#10;小華&#10;阿哲&#10;美玲">' +
+          esc(manageText) + "</textarea>" +
+          (manageError ? '<p class="error" role="alert">' + esc(manageError) + "</p>" : "") +
+          '<button type="button" class="btn-add" data-action="add-players"' + dis + ">加入名牌</button>" +
+          roster + "</section>";
+      }
+      function renderHint() {
+        var sel = selectedId !== null ? byId(selectedId) : null;
+        hintEl.textContent = sel && !drag
+          ? "已選「" + sel.name + "」——點球場空位上場、點場上的人互換、點休息區下場；再點一次名牌取消。"
+          : "";
+      }
+      function renderAll() {
+        renderStatus();
+        renderToolbar();
+        renderManage();
+        renderCourts();
+        renderBench();
+        renderNever();
+        renderHint();
+      }
+      // Court clocks tick without a full re-render (which would interrupt drags).
+      setInterval(function () {
+        var now = Date.now();
+        document.querySelectorAll("[data-clock]").forEach(function (el) {
+          el.textContent = "⏱ " + formatClock(now - Number(el.getAttribute("data-started")));
+        });
+      }, 1000);
+
+      // ---- Interaction ----------------------------------------------------------
+      var drag = null, dragStart = null, hoverKey = null;
+      function doMove(id, court, slot) {
+        selectedId = null;
+        setNotice("");
+        mutate("move", { id: id, court: court, slot: slot });
+        renderAll();
+      }
+      function tapCard(player) {
+        if (selectedId === null || selectedId === player.id) {
+          selectedId = selectedId === player.id ? null : player.id;
+          renderAll();
+          return;
+        }
+        var selected = byId(selectedId);
+        if (!selected) { selectedId = player.id; renderAll(); return; }
+        if (player.court !== null) doMove(selected.id, player.court, player.slot);
+        else if (selected.court !== null) doMove(player.id, selected.court, selected.slot);
+        else { selectedId = player.id; renderAll(); }
+      }
+      function dropKeyAt(x, y) {
+        var el = document.elementFromPoint(x, y);
+        var zone = el && el.closest ? el.closest("[data-drop-key]") : null;
+        return zone ? zone.getAttribute("data-drop-key") : null;
+      }
+      function renderGhost() {
+        var slot = document.getElementById("ghostSlot");
+        if (!drag) { slot.innerHTML = ""; return; }
+        var p = byId(drag.id);
+        if (!p) { slot.innerHTML = ""; return; }
+        slot.innerHTML = '<div class="ghost" style="left:' + drag.x + "px;top:" + drag.y + 'px">' +
+          esc(p.name) + badge(p.games, false) +
+          '<span class="minutes">' + formatMinutes(p.totalSeconds) + "分</span></div>";
+      }
+      var app = document.getElementById("app");
+      app.addEventListener("pointerdown", function (e) {
+        var card = e.target.closest ? e.target.closest("[data-card]") : null;
+        if (!card) return;
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        dragStart = { id: Number(card.getAttribute("data-card")), x: e.clientX, y: e.clientY, moved: false };
+        try { card.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      app.addEventListener("pointermove", function (e) {
+        if (!dragStart) return;
+        if (!dragStart.moved && Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y) < 9) return;
+        dragStart.moved = true;
+        drag = { id: dragStart.id, x: e.clientX, y: e.clientY };
+        var key = dropKeyAt(e.clientX, e.clientY);
+        if (key !== hoverKey) { hoverKey = key; renderCourts(); renderBench(); }
+        renderGhost();
+        renderHint();
+      });
+      function endDrag(e, cancelled) {
+        if (!dragStart) return;
+        var start = dragStart;
+        dragStart = null;
+        drag = null;
+        hoverKey = null;
+        renderGhost();
+        var player = byId(start.id);
+        if (!player) { renderAll(); return; }
+        if (cancelled) { renderAll(); return; }
+        if (!start.moved) { tapCard(player); return; }
+        var key = dropKeyAt(e.clientX, e.clientY);
+        if (!key) { renderAll(); return; }
+        if (key === "bench") {
+          if (player.court !== null) doMove(player.id, null, null);
+          else renderAll();
+          return;
+        }
+        var parts = key.split(":");
+        var court = Number(parts[1]);
+        if (parts[0] === "slot") {
+          var slot = Number(parts[2]);
+          if (player.court === court && player.slot === slot) { renderAll(); return; }
+          doMove(player.id, court, slot);
+        } else if (parts[0] === "court") {
+          if (player.court === court) { renderAll(); return; }
+          doMove(player.id, court, null);
+        }
+      }
+      app.addEventListener("pointerup", function (e) { endDrag(e, false); });
+      app.addEventListener("pointercancel", function (e) { endDrag(e, true); });
+      app.addEventListener("keydown", function (e) {
+        var card = e.target.closest ? e.target.closest("[data-card]") : null;
+        if (card && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          var p = byId(Number(card.getAttribute("data-card")));
+          if (p) tapCard(p);
+          return;
+        }
+        var slotEl = e.target.closest ? e.target.closest("[data-slot]") : null;
+        if (slotEl && (e.key === "Enter" || e.key === " ") && selectedId !== null) {
+          e.preventDefault();
+          var parts = slotEl.getAttribute("data-drop-key").split(":");
+          doMove(selectedId, Number(parts[1]), Number(parts[2]));
+          return;
+        }
+        if (e.target.matches && e.target.matches("[data-rename]") && e.key === "Enter") {
+          e.preventDefault();
+          e.target.blur();
+        }
+      });
+      app.addEventListener("input", function (e) {
+        if (e.target.id === "manageText") manageText = e.target.value;
+      });
+      app.addEventListener("focusout", function (e) {
+        if (!e.target.matches || !e.target.matches("[data-rename]")) return;
+        var id = Number(e.target.getAttribute("data-rename"));
+        var p = byId(id);
+        if (!p) return;
+        var name = e.target.value.trim();
+        if (name && name !== p.name) mutate("rename", { id: id, name: name });
+        else { e.target.value = p.name; renderManage(); }
+      });
+      app.addEventListener("click", function (e) {
+        var btn = e.target.closest ? e.target.closest("[data-action]") : null;
+        if (btn) {
+          var action = btn.getAttribute("data-action");
+          var id = Number(btn.getAttribute("data-id"));
+          if (action === "start") mutate("start", { court: Number(btn.getAttribute("data-court")) });
+          else if (action === "clear") mutate("clear", { court: Number(btn.getAttribute("data-court")) });
+          else if (action === "undo") mutate("undo", { expectedEventId: Number(btn.getAttribute("data-event")) });
+          else if (action === "toggle-manage") { manageOpen = !manageOpen; renderAll(); }
+          else if (action === "reset") { confirmReset = true; renderToolbar(); }
+          else if (action === "reset-cancel") { confirmReset = false; renderToolbar(); }
+          else if (action === "reset-confirm") {
+            if (mutate("reset", {})) { confirmReset = false; selectedId = null; renderAll(); }
+          }
+          else if (action === "select") {
+            selectedId = selectedId === id ? null : id;
+            renderAll();
+          }
+          else if (action === "add-players") {
+            if (!manageText.trim()) { manageError = "先輸入至少一個名字"; renderManage(); return; }
+            manageError = "";
+            if (mutate("addPlayers", { text: manageText })) { manageText = ""; renderManage(); }
+          }
+          else if (action === "remove") { confirmDeleteId = id; renderManage(); }
+          else if (action === "remove-cancel") { confirmDeleteId = null; renderManage(); }
+          else if (action === "remove-confirm") {
+            if (mutate("remove", { id: id })) { confirmDeleteId = null; renderManage(); }
+          }
+          else if (action === "adj-games") mutate("adjustGames", { id: id, delta: Number(btn.getAttribute("data-delta")) });
+          else if (action === "adj-minutes") mutate("adjustMinutes", { id: id, delta: Number(btn.getAttribute("data-delta")) });
+          return;
+        }
+        // Tap targets: empty slot / court body / bench, with a selected card.
+        if (e.target.closest && e.target.closest("[data-card]")) return;
+        if (selectedId === null) return;
+        var selected = byId(selectedId);
+        if (!selected) return;
+        var slotEl = e.target.closest ? e.target.closest("[data-slot]") : null;
+        if (slotEl) {
+          var parts = slotEl.getAttribute("data-drop-key").split(":");
+          doMove(selected.id, Number(parts[1]), Number(parts[2]));
+          return;
+        }
+        var zone = e.target.closest ? e.target.closest("[data-drop-key]") : null;
+        if (!zone) return;
+        var key = zone.getAttribute("data-drop-key");
+        if (key === "bench") {
+          if (selected.court !== null) doMove(selected.id, null, null);
+        } else if (key.indexOf("court:") === 0) {
+          var court = Number(key.split(":")[1]);
+          if (selected.court !== court) doMove(selected.id, court, null);
+        }
+      });
+
+      // Exposed for verification tooling; harmless in normal use.
+      window.__badmintonSync = {
+        getState: function () { return clone(current); },
+        getStatus: function () { return status; },
+        clientId: CLIENT_ID
+      };
+
+      renderAll();
+      connect();
+    </script>
+  </body>
+</html>

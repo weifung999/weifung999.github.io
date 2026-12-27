@@ -128,6 +128,24 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:38px;lin
   box-shadow:var(--shadow);margin-bottom:22px}
 .map-open{display:block;width:100%;padding:0;border:0;background:#e9dcbc;cursor:zoom-in;min-height:0}
 .map-open img{width:100%;height:auto;display:block}
+.map-stage{position:relative;line-height:0}
+.map-stage svg{width:100%;height:auto;display:block}
+.map-pin{position:absolute;transform:translate(-50%,-118%);z-index:2;white-space:nowrap;line-height:1.35;
+  font-size:clamp(11px,1.7vw,15px);font-weight:900;color:#3a2410;background:rgba(255,248,225,.94);
+  border:1.5px solid #8a5a14;border-radius:999px;padding:2px 9px;box-shadow:0 2px 7px rgba(60,40,5,.35);
+  pointer-events:none}
+.map-pin::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:9px;background:#8a5a14;transform:translateX(-50%)}
+.map-pin::before{content:"";position:absolute;left:50%;top:calc(100% + 8px);width:9px;height:9px;border-radius:50%;
+  background:#6e1423;border:2px solid #fff8e1;transform:translateX(-50%);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.map-pin.below{transform:translate(-50%,18px)}
+.map-pin.below::after{top:auto;bottom:100%}
+.map-pin.below::before{top:auto;bottom:calc(100% + 8px)}
+.map-pin.left{transform:translate(-92%,-118%)}
+.map-pin.left::after,.map-pin.left::before{left:92%}
+.map-pin.right{transform:translate(-8%,-118%)}
+.map-pin.right::after,.map-pin.right::before{left:8%}
+.map-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 20px 0;font-size:13.5px;font-weight:700;color:var(--ink)}
+.map-legend b{color:var(--wine)}
 .map-cap{padding:16px 20px 18px}
 .map-cap .zh{font-size:23px}
 .map-cap .enname{font-size:26px}
@@ -162,8 +180,10 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:38px;lin
 .lb-btn:active{background:#d9a94a;color:#241a08}
 .lightbox-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;
   padding:0 10px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),14px)}
-.lightbox-scroll img{display:block;margin:0 auto;max-width:100%;height:auto;border-radius:8px}
-.lightbox-scroll.zoomed img{max-width:none;width:220%}
+.lightbox-scroll .map-stage{display:block;margin:0 auto;width:100%;border-radius:8px;overflow:hidden}
+.lightbox-scroll.zoomed .map-stage{width:230%}
+.lightbox-scroll .map-pin{font-size:15px}
+.lightbox-scroll.zoomed .map-pin{font-size:17px}
 </style>
 </head>
 <body>
@@ -194,7 +214,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:38px;lin
 
   <section id="panel-school" hidden>
     <div class="school-hero">
-      <img decoding="async" src="img/46011285be.svg" alt="夜晚的霍格華茲城堡，新生搭小船渡湖入學">
+      <img loading="lazy" decoding="async" src="img/340fb0425b.svg" alt="夜晚的霍格華茲城堡，新生搭小船渡湖入學">
       <div class="overlay">
         <div class="zh">霍格華茲魔法與巫術學院</div>
         <div class="enname" id="school-en"></div>
@@ -237,17 +257,164 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:38px;lin
 
   <section id="panel-maps" hidden>
     <h2 class="sec" style="margin-top:6px">魔法世界地圖</h2>
-    <p class="sec-sub">霍格華茲在蘇格蘭高地、斜角巷在倫敦，故事裡的地點大多藏在真實的英國裡，只是麻瓜看不見。地圖是故事插畫，不是真實座標——霍格華茲在書裡被魔法藏起來，連地圖都標不出確切位置。點任何一張地圖可以放大看。</p>
+    <p class="sec-sub">霍格華茲在蘇格蘭高地、斜角巷在倫敦，故事裡的地點大多藏在真實的英國裡，只是麻瓜看不見。下面三張是向量手繪示意地圖，每個地點都有中文標籤，點任何一張可以放大，放大多少倍都不會糊。位置是故事裡的相對方位，不是真實座標——霍格華茲在書裡被魔法藏起來，連地圖都標不出確切位置。</p>
 
     <article class="map-card">
-      <button class="map-open" data-map="img/d3561d229c.svg" data-title="霍格華茲與周邊地圖" aria-label="放大霍格華茲與周邊地圖">
-        <img loading="lazy" decoding="async" src="img/d3561d229c.svg" alt="霍格華茲與周邊地圖：城堡在黑湖邊，西北是活米村，東北是禁忌森林，北邊有魁地奇球場">
+      <button class="map-open" data-title="霍格華茲與周邊地圖" aria-label="放大霍格華茲與周邊地圖，地圖上標有活米村、魁地奇球場、貓頭鷹棚、霍格華茲城堡、禁忌森林、海格的小屋、渾拚柳、黑湖和活米村車站">
+        <span class="map-stage">
+        <svg viewBox="0 0 1200 980" role="img" aria-label="霍格華茲與周邊示意地圖" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="parch1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7ecc9"/><stop offset="1" stop-color="#ecd9a8"/></linearGradient>
+            <linearGradient id="lake1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb6c9"/><stop offset="1" stop-color="#3d7d99"/></linearGradient>
+            <g id="pine1"><rect x="-3" y="16" width="6" height="12" fill="#6b4423"/><path d="M0-30 L17 2 L7 2 L20 20 L-20 20 L-7 2 L-17 2 Z" fill="#24513a"/></g>
+            <g id="house1"><rect x="-26" y="-6" width="52" height="38" rx="3" fill="#f3e2bb" stroke="#8a6a3b" stroke-width="2.5"/><path d="M-33-6 L0-34 L33-6 Z" fill="#7a3b2e"/><rect x="-7" y="8" width="14" height="24" fill="#6b4423"/><rect x="-20" y="2" width="10" height="10" fill="#ffd970"/><rect x="11" y="2" width="10" height="10" fill="#ffd970"/></g>
+          </defs>
+          <rect width="1200" height="920" fill="url(#parch1)"/>
+          <rect x="14" y="14" width="1172" height="952" fill="none" stroke="#8a5a14" stroke-width="4"/>
+          <rect x="26" y="26" width="1148" height="928" fill="none" stroke="#b8862b" stroke-width="1.6"/>
+          <!-- mountains -->
+          <g fill="#9aa7b4" stroke="#6e7d8c" stroke-width="2">
+            <path d="M300 150 L390 45 L480 150 Z"/><path d="M700 140 L800 35 L900 140 Z"/><path d="M60 170 L140 80 L220 170 Z"/>
+          </g>
+          <g fill="#fff"><path d="M368 72 L390 45 L413 72 L400 64 L390 74 L380 64 Z"/><path d="M778 62 L800 35 L823 62 L810 54 L800 64 L790 54 Z"/><path d="M122 101 L140 80 L159 101 L149 94 L140 103 L131 94 Z"/></g>
+          <!-- meadows -->
+          <path d="M30 300 Q300 230 560 290 T1170 300 L1170 690 L30 690 Z" fill="#b9cf8e"/>
+          <path d="M30 430 Q360 370 700 430 T1170 420 L1170 690 L30 690 Z" fill="#a3c078"/>
+          <!-- forbidden forest -->
+          <path d="M815 150 Q1010 95 1155 170 Q1175 360 1110 520 Q960 570 850 500 Q790 330 815 150 Z" fill="#2e5d3f"/>
+          <g>
+            <use href="#pine1" transform="translate(870 190) scale(1.25)"/><use href="#pine1" transform="translate(940 165) scale(1.5)"/><use href="#pine1" transform="translate(1020 185) scale(1.3)"/><use href="#pine1" transform="translate(1095 215) scale(1.55)"/>
+            <use href="#pine1" transform="translate(855 270) scale(1.45)"/><use href="#pine1" transform="translate(935 250) scale(1.2)"/><use href="#pine1" transform="translate(1015 275) scale(1.6)"/><use href="#pine1" transform="translate(1100 300) scale(1.25)"/>
+            <use href="#pine1" transform="translate(875 355) scale(1.3)"/><use href="#pine1" transform="translate(960 340) scale(1.55)"/><use href="#pine1" transform="translate(1045 365) scale(1.3)"/><use href="#pine1" transform="translate(1115 395) scale(1.45)"/>
+            <use href="#pine1" transform="translate(900 445) scale(1.5)"/><use href="#pine1" transform="translate(985 435) scale(1.25)"/><use href="#pine1" transform="translate(1065 460) scale(1.5)"/><use href="#pine1" transform="translate(935 505) scale(1.3)"/><use href="#pine1" transform="translate(1030 510) scale(1.4)"/>
+          </g>
+          <!-- paths -->
+          <g fill="none" stroke="#d9bd7f" stroke-width="13" stroke-linecap="round">
+            <path d="M300 285 Q430 330 545 405"/><path d="M660 455 Q760 520 865 590"/><path d="M645 420 Q715 440 760 445"/><path d="M555 305 Q490 255 445 205"/>
+          </g>
+          <g fill="none" stroke="#a97f3d" stroke-width="2.4" stroke-dasharray="3 10" stroke-linecap="round">
+            <path d="M300 285 Q430 330 545 405"/><path d="M660 455 Q760 520 865 590"/>
+          </g>
+          <!-- Hogsmeade -->
+          <use href="#house1" transform="translate(130 235)"/>
+          <use href="#house1" transform="translate(215 205) scale(1.15)"/>
+          <use href="#house1" transform="translate(300 240) scale(.95)"/>
+          <use href="#house1" transform="translate(175 305) scale(.9)"/>
+          <use href="#house1" transform="translate(270 320)"/>
+          <g stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"><path d="M232 158 q-8-16 4-26 q12-10 4-24"/><path d="M148 188 q-8-14 3-23"/></g>
+          <!-- Quidditch pitch -->
+          <g transform="translate(420 145)">
+            <ellipse rx="118" ry="56" fill="#5d9c59" stroke="#3f7040" stroke-width="5"/>
+            <ellipse rx="88" ry="38" fill="none" stroke="#eaf3d8" stroke-width="3"/>
+            <g stroke="#c9a227" stroke-width="5" fill="none"><path d="M-92 18 V-34"/><path d="M-72 24 V-44"/><path d="M-52 18 V-34"/><path d="M52 18 V-34"/><path d="M72 24 V-44"/><path d="M92 18 V-34"/></g>
+            <g fill="none" stroke="#e8c85a" stroke-width="5"><circle cx="-92" cy="-42" r="10"/><circle cx="-72" cy="-54" r="11"/><circle cx="-52" cy="-42" r="10"/><circle cx="52" cy="-42" r="10"/><circle cx="72" cy="-54" r="11"/><circle cx="92" cy="-42" r="10"/></g>
+            <g><rect x="-128" y="-16" width="16" height="42" fill="#7f0909"/><rect x="-128" y="30" width="16" height="42" fill="#a37e00"/><rect x="112" y="-16" width="16" height="42" fill="#22336e"/><rect x="112" y="30" width="16" height="42" fill="#1a472a"/></g>
+          </g>
+          <!-- Owlery -->
+          <g transform="translate(655 175)">
+            <rect x="-24" y="-38" width="48" height="92" rx="8" fill="#b8a888" stroke="#7d6c4e" stroke-width="3"/>
+            <path d="M-34-36 L0-78 L34-36 Z" fill="#4a4a63"/>
+            <g fill="#3a2c18"><rect x="-15" y="-22" width="11" height="15" rx="5"/><rect x="5" y="-22" width="11" height="15" rx="5"/><rect x="-15" y="4" width="11" height="15" rx="5"/><rect x="5" y="4" width="11" height="15" rx="5"/></g>
+            <g fill="#fff"><circle cx="-38" cy="-52" r="6"/><circle cx="40" cy="-66" r="5"/><circle cx="30" cy="-30" r="4.5"/></g>
+            <path d="M-46-52 q8-7 16 0 M32-66 q8-7 16 0" stroke="#6b5a44" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- Black Lake -->
+          <path d="M250 565 Q420 505 620 530 Q830 555 855 625 Q820 695 600 700 Q340 700 265 645 Q225 600 250 565 Z" fill="url(#lake1)" stroke="#2f637c" stroke-width="4"/>
+          <g fill="none" stroke="#dff2f7" stroke-width="4" stroke-linecap="round" opacity=".8">
+            <path d="M330 600 q24-14 48 0 q24 14 48 0"/><path d="M560 645 q24-14 48 0 q24 14 48 0"/><path d="M660 580 q22-12 44 0 q22 12 44 0"/>
+          </g>
+          <g fill="none" stroke="#5b4a8a" stroke-width="9" stroke-linecap="round"><path d="M430 650 q-6-42 26-52 q28-8 30 16"/><path d="M505 665 q4-38 34-40"/></g>
+          <g transform="translate(355 645)"><path d="M-34 0 L34 0 L22 16 L-22 16 Z" fill="#6b4423"/><rect x="-3" y="-30" width="6" height="30" fill="#6b4423"/><circle cx="0" cy="-38" r="8" fill="#ffd970"/></g>
+          <!-- castle on cliff -->
+          <path d="M470 545 L520 440 L700 440 L745 545 Q610 575 470 545 Z" fill="#8d8578"/>
+          <path d="M470 545 L520 440 L575 440 L545 560 Z" fill="#776f61"/>
+          <g stroke="#6e6252" stroke-width="3">
+            <rect x="520" y="345" width="170" height="115" fill="#cbbfa4"/>
+            <rect x="500" y="300" width="52" height="160" fill="#bfb096"/>
+            <rect x="660" y="285" width="56" height="175" fill="#bfb096"/>
+            <rect x="578" y="262" width="58" height="198" fill="#d6c8ab"/>
+          </g>
+          <g fill="#3d3d5c">
+            <path d="M492 302 L526 238 L560 302 Z"/><path d="M652 287 L688 214 L724 287 Z"/><path d="M568 264 L607 184 L646 264 Z"/>
+            <path d="M514 347 L606 300 L698 347 Z"/>
+          </g>
+          <path d="M607 184 V158 M688 214 V190" stroke="#6e1423" stroke-width="4"/>
+          <path d="M607 158 l26 8 l-26 9 Z M688 190 l22 7 l-22 8 Z" fill="#6e1423"/>
+          <g fill="#ffd970">
+            <rect x="596" y="292" width="13" height="22" rx="6"/><rect x="518" y="332" width="12" height="20" rx="6"/><rect x="681" y="318" width="12" height="20" rx="6"/>
+            <rect x="548" y="382" width="14" height="24" rx="7"/><rect x="596" y="382" width="14" height="24" rx="7"/><rect x="644" y="382" width="14" height="24" rx="7"/>
+            <rect x="548" y="422" width="14" height="22" rx="7"/><rect x="644" y="422" width="14" height="22" rx="7"/>
+          </g>
+          <path d="M592 460 v-34 a15 15 0 0 1 30 0 v34 Z" fill="#4a3220"/>
+          <!-- Hagrid hut + pumpkins -->
+          <g transform="translate(768 462)">
+            <rect x="-38" y="-24" width="76" height="52" rx="5" fill="#a98a63" stroke="#6b4e2e" stroke-width="3"/>
+            <path d="M-48-22 L0-58 L48-22 Z" fill="#5d4630"/>
+            <rect x="18" y="-66" width="14" height="30" fill="#8d8578"/>
+            <rect x="-10" y="-2" width="20" height="30" fill="#4a3220"/><rect x="-30" y="-12" width="14" height="14" fill="#ffd970"/>
+          </g>
+          <g fill="#e07b24" stroke="#b85a14" stroke-width="2"><circle cx="712" cy="500" r="13"/><circle cx="742" cy="510" r="16"/><circle cx="800" cy="508" r="12"/><circle cx="828" cy="496" r="10"/></g>
+          <!-- Whomping Willow -->
+          <g transform="translate(722 548)" stroke="#5d4630" stroke-linecap="round" fill="none">
+            <path d="M0 22 Q-6-18 0-48" stroke-width="17"/>
+            <path d="M0-42 Q-48-70-78-58 M0-48 Q-30-88-58-96 M0-50 Q24-90 58-98 M0-44 Q52-66 82-48" stroke-width="10"/>
+            <path d="M-78-58 q-16 22-8 44 M-58-96 q-20 16-16 40 M58-98 q20 18 14 42 M82-48 q14 24 4 44" stroke="#7d9c4e" stroke-width="7"/>
+          </g>
+          <!-- station + train -->
+          <path d="M790 668 Q960 640 1170 672" fill="none" stroke="#6e6252" stroke-width="7"/>
+          <path d="M790 682 Q960 654 1170 686" fill="none" stroke="#6e6252" stroke-width="7"/>
+          <g stroke="#8d8578" stroke-width="5"><path d="M830 660 l6 22 M890 652 l6 22 M950 648 l6 22 M1010 650 l6 22 M1070 656 l6 22"/></g>
+          <g transform="translate(918 612)">
+            <rect x="-118" y="-34" width="86" height="46" rx="7" fill="#7f0909"/><rect x="-30" y="-34" width="86" height="46" rx="7" fill="#8f1d1d"/><rect x="58" y="-34" width="86" height="46" rx="7" fill="#7f0909"/>
+            <g fill="#ffe9a8"><rect x="-104" y="-24" width="16" height="18"/><rect x="-78" y="-24" width="16" height="18"/><rect x="-16" y="-24" width="16" height="18"/><rect x="10" y="-24" width="16" height="18"/><rect x="72" y="-24" width="16" height="18"/><rect x="98" y="-24" width="16" height="18"/></g>
+            <g fill="#2b2118"><circle cx="-92" cy="20" r="11"/><circle cx="-52" cy="20" r="11"/><circle cx="-4" cy="20" r="11"/><circle cx="36" cy="20" r="11"/><circle cx="84" cy="20" r="11"/><circle cx="124" cy="20" r="11"/></g>
+            <path d="M144-34 h34 l18 20 v26 h-52 Z" fill="#5c0606"/><rect x="150" y="-58" width="18" height="26" fill="#2b2118"/>
+          </g>
+          <g stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"><path d="M1085 545 q-14-22 2-36 q16-14 6-34"/></g>
+          <!-- compass -->
+          <g transform="translate(88 92)">
+            <circle r="42" fill="rgba(255,248,225,.75)" stroke="#8a5a14" stroke-width="2.5"/>
+            <path d="M0-36 L10 0 L0 36 L-10 0 Z" fill="#6e1423"/><path d="M-36 0 L0-10 L36 0 L0 10 Z" fill="#b8862b"/>
+            <text y="-48" text-anchor="middle" font-size="24" font-weight="900" fill="#6e1423" font-family="serif">N</text>
+          </g>
+          <!-- Britain inset -->
+          <rect x="40" y="712" width="1120" height="250" rx="14" fill="#f3e5bd" stroke="#b8862b" stroke-width="2.5"/>
+          <text x="72" y="800" font-size="42" font-weight="900" fill="#5a3d12" font-family="'Noto Serif TC',serif">英國其他地點</text>
+          <text x="72" y="848" font-size="26" fill="#7a6a55" font-family="'Noto Sans TC',sans-serif">編號對照地圖下方</text>
+          <text x="72" y="890" font-size="26" fill="#7a6a55" font-family="'Noto Sans TC',sans-serif">虛線是特快車路線</text>
+          <path d="M619 724 L691 753 L676 796 L729 831 L695 872 L771 898 L737 941 L623 950 L535 927 L486 947 L433 918 L501 892 L478 854 L547 831 L535 785 L585 753 Z" fill="#a3c078" stroke="#5d7d43" stroke-width="3.5"/>
+          <path d="M642 753 Q676 822 714 892" fill="none" stroke="#6e1423" stroke-width="4" stroke-dasharray="9 8"/>
+          <g font-size="23" font-weight="900" text-anchor="middle" font-family="'Noto Sans TC',sans-serif">
+            <circle cx="642" cy="753" r="17" fill="#6e1423"/><text x="642" y="762" fill="#fff">★</text>
+            <circle cx="822" cy="744" r="17" fill="#3d3d5c"/><text x="822" y="753" fill="#fff">1</text>
+            <circle cx="722" cy="895" r="17" fill="#3d3d5c"/><text x="722" y="904" fill="#fff">2</text>
+            <circle cx="665" cy="918" r="17" fill="#3d3d5c"/><text x="665" y="927" fill="#fff">3</text>
+            <circle cx="600" cy="907" r="17" fill="#3d3d5c"/><text x="600" y="916" fill="#fff">4</text>
+            <circle cx="539" cy="892" r="17" fill="#3d3d5c"/><text x="539" y="901" fill="#fff">5</text>
+            <circle cx="501" cy="924" r="17" fill="#3d3d5c"/><text x="501" y="933" fill="#fff">6</text>
+            <circle cx="444" cy="918" r="17" fill="#3d3d5c"/><text x="444" y="927" fill="#fff">7</text>
+          </g>
+          <g fill="none" stroke="#7fb6c9" stroke-width="4.5" stroke-linecap="round"><path d="M905 855 q24-13 48 0 q24 13 48 0"/><path d="M935 915 q24-13 48 0 q24 13 48 0"/></g>
+          <text x="905" y="792" font-size="30" font-weight="900" fill="#5a3d12" font-family="'Noto Serif TC',serif">★ 霍格華茲</text>
+          <text x="905" y="832" font-size="25" fill="#7a6a55" font-family="'Noto Sans TC',sans-serif">在蘇格蘭高地</text>
+        </svg>
+        <span class="map-pin" style="left:15%;top:21%">活米村</span>
+        <span class="map-pin" style="left:35%;top:13.5%">魁地奇球場</span>
+        <span class="map-pin" style="left:57%;top:10%">貓頭鷹棚</span>
+        <span class="map-pin" style="left:44%;top:31%">霍格華茲城堡</span>
+        <span class="map-pin" style="left:82%;top:23%">禁忌森林</span>
+        <span class="map-pin" style="left:66%;top:44%">海格的小屋</span>
+        <span class="map-pin" style="left:56%;top:53.5%">渾拚柳</span>
+        <span class="map-pin" style="left:36%;top:65%">黑湖</span>
+        <span class="map-pin" style="left:77%;top:59%">活米村車站</span>
+        </span>
       </button>
+      <div class="map-legend"><span><b>1</b> 阿茲卡班</span><span><b>2</b> 倫敦（斜角巷・魔法部・國王十字車站・古里某街）</span><span><b>3</b> 水蠟樹街 4 號</span><span><b>4</b> 馬份莊園</span><span><b>5</b> 高錐客洞</span><span><b>6</b> 陋居</span><span><b>7</b> 貝殼屋</span></div>
       <div class="map-cap">
         <div class="enname" data-syl="Hog·warts and Be·yond"></div>
         <div class="zh">霍格華茲與周邊</div>
-        <p>先找正中央的城堡：它站在<strong>黑湖</strong>邊的懸崖上，一年級新生搭小船渡湖入學。城堡<strong>西北方</strong>是活米村和海格的小屋，<strong>正北方</strong>是魁地奇球場和貓頭鷹棚，<strong>東北方</strong>整片深綠色是禁忌森林，湖的<strong>東南方</strong>是活米村車站——特快車就停在那裡。地圖左右兩邊的小圖是故事裡其他重要地點：水蠟樹街、國王十字車站、陋居、斜角巷、貝殼屋、馬份莊園、高錐客洞、魔法部、古里某街和阿茲卡班。</p>
-        <div class="map-hint">點地圖放大，找找看：黑湖裡的大烏賊、會打人的渾拚柳、活米村車站。</div>
+        <p>先找正中央的城堡：它站在<strong>黑湖</strong>邊的懸崖上，一年級新生搭小船渡湖入學。城堡<strong>西北方</strong>是活米村，<strong>正北方</strong>是魁地奇球場和貓頭鷹棚，<strong>東邊</strong>整片深綠色是禁忌森林，海格的小屋和渾拚柳在森林邊緣，湖的<strong>東南方</strong>是活米村車站——特快車就停在那裡。地圖下方的小圖把其他地點放回英國：阿茲卡班在北海、倫敦在東南方、陋居和貝殼屋在西南邊。</p>
+        <div class="map-hint">點地圖放大看（向量圖，放大不會糊）。找找看：黑湖裡的大烏賊、渾拚柳、車站的特快車。</div>
       </div>
     </article>
 
@@ -258,14 +425,84 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:38px;lin
     <h2 class="sec">斜角巷地圖</h2>
     <p class="sec-sub">從破釜酒吧後院敲磚牆進來，整條街都是巫師商店，街尾是古靈閣銀行。</p>
     <article class="map-card">
-      <button class="map-open" data-map="img/df6e604c27.svg" data-title="斜角巷地圖" aria-label="放大斜角巷地圖">
-        <img src="img/df6e604c27.svg" alt="斜角巷地圖：左邊是破釜酒吧入口，兩旁是商店，右邊街尾是古靈閣銀行" loading="lazy">
+      <button class="map-open" data-title="斜角巷地圖" aria-label="放大斜角巷地圖，地圖上標有破釜酒吧、奧利凡德魔杖店、摩金夫人長袍店、華麗與污痕書店、咿啦貓頭鷹商店、翻倒巷和古靈閣">
+        <span class="map-stage">
+        <svg viewBox="0 0 1200 640" role="img" aria-label="斜角巷商店街示意地圖" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2dfae"/><stop offset="1" stop-color="#e6c98d"/></linearGradient>
+            <g id="shop2">
+              <rect x="-78" y="-70" width="156" height="150" rx="6" stroke="#6e5136" stroke-width="3.5"/>
+              <path d="M-90-68 L0-122 L90-68 Z"/>
+              <rect x="-56" y="-38" width="34" height="42" fill="#ffe9a8" stroke="#6e5136" stroke-width="3"/>
+              <rect x="24" y="-38" width="34" height="42" fill="#ffe9a8" stroke="#6e5136" stroke-width="3"/>
+              <rect x="-18" y="22" width="36" height="58" fill="#4a3220"/>
+              <rect x="-66" y="14" width="132" height="12" fill="#6e1423"/>
+            </g>
+          </defs>
+          <rect width="1200" height="640" fill="url(#sky2)"/>
+          <rect x="14" y="14" width="1172" height="612" fill="none" stroke="#8a5a14" stroke-width="4"/>
+          <rect x="26" y="26" width="1148" height="588" fill="none" stroke="#b8862b" stroke-width="1.6"/>
+          <!-- street -->
+          <path d="M30 300 Q330 255 620 300 T1170 285 L1170 415 Q850 455 560 415 T30 430 Z" fill="#c9b18a"/>
+          <g fill="none" stroke="#a98a5f" stroke-width="3">
+            <path d="M60 345 q40-16 80 0 M220 330 q40-16 80 0 M390 345 q40-16 80 0 M560 360 q40-16 80 0 M730 350 q40-16 80 0 M900 340 q40-16 80 0"/>
+            <path d="M140 390 q40-16 80 0 M320 385 q40-16 80 0 M500 395 q40-16 80 0 M680 390 q40-16 80 0 M860 385 q40-16 80 0"/>
+          </g>
+          <!-- top row shops -->
+          <g transform="translate(445 215)"><use href="#shop2" fill="#d9c7e8"/><path d="M-90-68 L0-122 L90-68 Z" fill="#4a3a6e"/>
+            <path d="M0-58 l14 26 h-28 Z M-16-32 h32 l6 34 h-44 Z" fill="#6e4a9e"/></g>
+          <g transform="translate(675 205)"><use href="#shop2" fill="#f0d9a8"/><path d="M-90-68 L0-122 L90-68 Z" fill="#7a3b2e"/>
+            <g transform="translate(0-42)"><path d="M0 0 q-26-14-48-6 v40 q22-8 48 6 q26-14 48-6 v-40 q-22-8-48 6 Z" fill="#fff8e1" stroke="#8a5a14" stroke-width="3.5"/><path d="M0 0 v40" stroke="#8a5a14" stroke-width="3.5"/></g></g>
+          <!-- Knockturn Alley -->
+          <g transform="translate(855 210)">
+            <path d="M-52 85 L-30-95 L34-95 L52 85 Z" fill="#3a3348"/>
+            <path d="M-52 85 L-30-95 L-6-95 L-14 85 Z" fill="#574a6e"/><path d="M52 85 L34-95 L10-95 L16 85 Z" fill="#463c5c"/>
+            <circle cx="0" cy="-58" r="17" fill="#e8e0c8"/><circle cx="-6" cy="-62" r="4" fill="#3a3348"/><circle cx="7" cy="-62" r="4" fill="#3a3348"/><path d="M-7-46 h14" stroke="#3a3348" stroke-width="3"/>
+          </g>
+          <!-- Gringotts -->
+          <g transform="translate(1042 235)">
+            <rect x="-92" y="-30" width="184" height="150" fill="#f4ecd8" stroke="#9a8a6a" stroke-width="3.5"/>
+            <path d="M-104-30 L0-92 L104-30 Z" fill="#e8dcc0" stroke="#9a8a6a" stroke-width="3.5"/>
+            <circle cx="0" cy="-52" r="17" fill="#c9a227" stroke="#8a5a14" stroke-width="3"/><text y="-43" text-anchor="middle" font-size="24" font-weight="900" fill="#5a3d12" font-family="serif">G</text>
+            <g fill="#fffdf4" stroke="#9a8a6a" stroke-width="2.5"><rect x="-78" y="-18" width="17" height="118"/><rect x="-44" y="-18" width="17" height="118"/><rect x="-10" y="-18" width="17" height="118"/><rect x="24" y="-18" width="17" height="118"/><rect x="58" y="-18" width="17" height="118"/></g>
+            <rect x="-96" y="100" width="192" height="16" fill="#d9cba8"/>
+            <path d="M58-96 q30-26 58-12 q-24 4-30 20 q22-2 30 12 q-30 12-58-4 Z" fill="#7d9c4e"/>
+          </g>
+          <!-- bottom row shops -->
+          <g transform="translate(158 478)"><use href="#shop2" fill="#c8d8b8"/><path d="M-90-68 L0-122 L90-68 Z" fill="#2e5d3f"/>
+            <g transform="translate(0-40)"><path d="M-30-12 h60 q-4 34-30 34 q-26 0-30-34 Z" fill="#2b2118"/><ellipse cx="0" cy="-12" rx="30" ry="8" fill="#5d9c59"/><path d="M-24 22 l-8 14 M24 22 l8 14" stroke="#2b2118" stroke-width="6" stroke-linecap="round"/></g></g>
+          <g transform="translate(378 488)"><use href="#shop2" fill="#e8c8a8"/><path d="M-90-68 L0-122 L90-68 Z" fill="#5d3a1e"/>
+            <path d="M-34 6 L30-58" stroke="#6b4423" stroke-width="8" stroke-linecap="round"/>
+            <path d="M38-66 l5 14 14 2-11 9 3 14-12-8-12 8 3-14-11-9 14-2 Z" fill="#ffd970"/></g>
+          <g transform="translate(572 492)"><use href="#shop2" fill="#b8d0e0"/><path d="M-90-68 L0-122 L90-68 Z" fill="#22336e"/>
+            <path d="M-38 2 L34-46" stroke="#8a5a14" stroke-width="7" stroke-linecap="round"/><path d="M34-46 l26-16-6 30-24 8 Z" fill="#c9a227"/></g>
+          <g transform="translate(748 484)"><use href="#shop2" fill="#e0c8d8"/><path d="M-90-68 L0-122 L90-68 Z" fill="#6e3a5c"/>
+            <g transform="translate(0-38)"><ellipse rx="24" ry="30" fill="#8a6a4a"/><circle cx="-9" cy="-12" r="9" fill="#fff"/><circle cx="9" cy="-12" r="9" fill="#fff"/><circle cx="-9" cy="-12" r="4" fill="#2b2118"/><circle cx="9" cy="-12" r="4" fill="#2b2118"/><path d="M-5-2 h10 l-5 8 Z" fill="#e07b24"/></g></g>
+          <!-- brick entrance arch -->
+          <g transform="translate(72 330)">
+            <path d="M-42 78 V-30 a42 42 0 0 1 84 0 V78 h-26 V-24 a16 16 0 0 0-32 0 V78 Z" fill="#b06a4a" stroke="#7d4630" stroke-width="3.5"/>
+            <g stroke="#7d4630" stroke-width="2.5"><path d="M-42-2 h26 M16-2 h26 M-42 30 h26 M16 30 h26 M-42 60 h26 M16 60 h26"/></g>
+          </g>
+          <!-- lamps + shoppers -->
+          <g stroke="#4a3a28" stroke-width="5" stroke-linecap="round"><path d="M300 300 V238 M620 292 V230 M955 400 V462"/></g>
+          <g fill="#ffd970" stroke="#8a5a14" stroke-width="3"><circle cx="300" cy="228" r="13"/><circle cx="620" cy="220" r="13"/><circle cx="955" cy="452" r="13"/></g>
+          <g><circle cx="505" cy="352" r="11" fill="#e8b88a"/><path d="M505 363 v34 M505 374 l-18 14 M505 374 l18 10 M505 397 l-13 26 M505 397 l14 26" stroke="#6e1423" stroke-width="8" stroke-linecap="round" fill="none"/></g>
+          <g><circle cx="825" cy="362" r="11" fill="#c98a5e"/><path d="M825 373 v34 M825 384 l-16 12 M825 384 l20 8 M825 407 l-12 24 M825 407 l15 24" stroke="#22336e" stroke-width="8" stroke-linecap="round" fill="none"/></g>
+        </svg>
+        <span class="map-pin right" style="left:10%;top:50%">破釜酒吧（入口）</span>
+        <span class="map-pin" style="left:31.5%;top:63%">奧利凡德魔杖店</span>
+        <span class="map-pin left" style="left:37%;top:17%">摩金夫人長袍店</span>
+        <span class="map-pin right" style="left:56.3%;top:16%">華麗與污痕書店</span>
+        <span class="map-pin" style="left:62.3%;top:60%">咿啦貓頭鷹商店</span>
+        <span class="map-pin" style="left:73.5%;top:26%">翻倒巷</span>
+        <span class="map-pin" style="left:88.5%;top:16%">古靈閣</span>
+        </span>
       </button>
       <div class="map-cap">
         <div class="enname" data-syl="Di·ag·on Al·ley"></div>
         <div class="zh">斜角巷商店街</div>
-        <p>左下角寫著「You are here（你在這裡）」的是<strong>破釜酒吧</strong>，從它後院的磚牆進斜角巷。沿著街道往右走，兩旁是糖果店、大釜店、長袍店、貓頭鷹店和書店，最右邊街尾那棟白色大樓就是<strong>古靈閣</strong>。哈利第一次來，就是先去古靈閣領錢，再一路買齊入學用品。</p>
-        <div class="map-hint">點地圖放大，找找看：破釜酒吧的大釜招牌、古靈閣的標誌。</div>
+        <p>左邊是<strong>破釜酒吧</strong>，從它後院的磚牆拱門進斜角巷。沿著街道往右走，兩旁是魔杖店、長袍店、書店和貓頭鷹店，右邊街尾那棟白色大樓就是<strong>古靈閣</strong>；書店旁邊那條又暗又窄的岔路是賣黑魔法用品的<strong>翻倒巷</strong>，小朋友不要進去。哈利第一次來，就是先去古靈閣領錢，再一路買齊入學用品。</p>
+        <div class="map-hint">點地圖放大看（向量圖，放大不會糊）。找找看：破釜酒吧的大釜招牌、古靈閣屋頂的龍。</div>
       </div>
     </article>
     <div class="terms" id="diagon-shops"></div>
@@ -273,13 +510,92 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:38px;lin
     <h2 class="sec">劫盜地圖</h2>
     <p class="sec-sub">哈利爸爸和朋友們學生時代做的魔法地圖，會顯示城堡裡每個人即時的位置。</p>
     <article class="map-card">
-      <button class="map-open" data-map="img/58f76bd222.svg" data-title="劫盜地圖" aria-label="放大劫盜地圖">
-        <img src="img/58f76bd222.svg" alt="劫盜地圖展開的樣子，羊皮紙上畫著霍格華茲的走廊和房間" loading="lazy">
+      <button class="map-open" data-title="劫盜地圖" aria-label="放大劫盜地圖，地圖上標有天文塔、雷文克勞塔、葛來分多塔、萬應室、圖書館、密室入口、大廳堂、魔藥教室、史萊哲林休息室、赫夫帕夫休息室和廚房">
+        <span class="map-stage">
+        <svg viewBox="0 0 1200 760" role="img" aria-label="劫盜地圖示意圖：霍格華茲城堡平面與各房間位置" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="parch3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e7c2"/><stop offset=".55" stop-color="#eed9ab"/><stop offset="1" stop-color="#e2c78e"/></linearGradient>
+            <g id="foot3"><ellipse cx="-7" cy="0" rx="6" ry="11" transform="rotate(-14 -7 0)"/><ellipse cx="8" cy="13" rx="6" ry="11" transform="rotate(-14 8 13)"/></g>
+          </defs>
+          <rect width="1200" height="760" fill="url(#parch3)"/>
+          <path d="M400 0 V760 M800 0 V760" stroke="#c9a86a" stroke-width="3" opacity=".55"/>
+          <rect x="14" y="14" width="1172" height="732" fill="none" stroke="#7d5a2e" stroke-width="4"/>
+          <rect x="26" y="26" width="1148" height="708" fill="none" stroke="#a97f3d" stroke-width="1.6"/>
+          <!-- castle outline -->
+          <path d="M110 130 L330 80 L620 105 L900 75 L1090 140 L1060 430 L1100 660 L820 705 L430 690 L120 660 L85 400 Z" fill="#f9efce" stroke="#7d5a2e" stroke-width="5"/>
+          <!-- corridors -->
+          <g fill="none" stroke="#d9bd7f" stroke-width="34" stroke-linecap="round">
+            <path d="M180 300 H1020"/><path d="M600 140 V650"/><path d="M250 520 H980"/>
+          </g>
+          <g fill="none" stroke="#a97f3d" stroke-width="2.6" stroke-dasharray="3 11" stroke-linecap="round">
+            <path d="M180 300 H1020"/><path d="M600 140 V650"/><path d="M250 520 H980"/>
+          </g>
+          <!-- stairs -->
+          <g fill="none" stroke="#7d5a2e" stroke-width="5"><path d="M500 300 h28 v-22 h28 v-22 h28"/><path d="M680 520 h28 v24 h28 v24 h28"/></g>
+          <!-- towers -->
+          <g stroke="#7d5a2e" stroke-width="4">
+            <circle cx="172" cy="168" r="66" fill="#dfe4f2"/><circle cx="152" cy="392" r="60" fill="#22336e"/>
+            <circle cx="1032" cy="172" r="66" fill="#7f0909"/>
+          </g>
+          <g transform="translate(172 168)"><path d="M-8 26 L34-30 l14 10 L8 34 Z" fill="#8a5a14"/><circle cx="42" cy="-34" r="9" fill="#c9a227"/><path d="M-24 34 L0-2 L24 34" fill="none" stroke="#5d4630" stroke-width="6"/><path d="M-40-38 l4 11 11 1-9 7 3 11-10-6-10 6 3-11-9-7 11-1 Z" fill="#c9a227"/></g>
+          <path d="M118 392 q34-38 68 0 q-20 8-24 26 q-10-16-20-16 q-10 0-20 16 q-4-18-24-26 Z" fill="#d9a94a"/>
+          <g transform="translate(1032 172)" fill="#e8b34a"><circle r="27"/><g><circle cx="-30" cy="-18" r="13"/><circle cx="0" cy="-36" r="13"/><circle cx="30" cy="-18" r="13"/><circle cx="-34" cy="14" r="13"/><circle cx="34" cy="14" r="13"/><circle cx="0" cy="36" r="13"/></g><circle cx="-9" cy="-4" r="4" fill="#5a3d12"/><circle cx="9" cy="-4" r="4" fill="#5a3d12"/><path d="M-8 12 q8 7 16 0" fill="none" stroke="#5a3d12" stroke-width="4" stroke-linecap="round"/></g>
+          <!-- rooms -->
+          <g stroke="#7d5a2e" stroke-width="4">
+            <rect x="668" y="128" width="196" height="112" rx="10" fill="#e6d7f2"/>
+            <rect x="330" y="196" width="210" height="128" rx="10" fill="#f2e3c2"/>
+            <rect x="788" y="352" width="176" height="104" rx="10" fill="#d8e6d0"/>
+            <rect x="448" y="392" width="304" height="150" rx="12" fill="#f7e8bd"/>
+            <rect x="228" y="548" width="196" height="104" rx="10" fill="#dfe8dd"/>
+            <rect x="462" y="566" width="216" height="104" rx="10" fill="#1a472a"/>
+            <rect x="736" y="556" width="216" height="108" rx="10" fill="#a37e00"/>
+            <rect x="952" y="472" width="128" height="104" rx="10" fill="#f2d9c2"/>
+          </g>
+          <!-- room icons -->
+          <g transform="translate(766 196)"><rect x="-30" y="-42" width="60" height="84" rx="28" fill="#6e4a9e"/><circle cx="17" cy="2" r="6" fill="#ffd970"/><path d="M-52-30 q-14 30 0 62 M52-30 q14 30 0 62" fill="none" stroke="#b8862b" stroke-width="5" stroke-linecap="round"/></g>
+          <g transform="translate(435 262)"><g stroke="#6e5136" stroke-width="3"><rect x="-62" y="-36" width="20" height="72" fill="#7f0909"/><rect x="-38" y="-42" width="20" height="78" fill="#22336e"/><rect x="-14" y="-34" width="20" height="70" fill="#1a472a"/><rect x="10" y="-44" width="20" height="80" fill="#a37e00"/><rect x="34" y="-36" width="20" height="72" fill="#6e4a9e"/></g></g>
+          <g transform="translate(876 406)"><circle r="34" fill="none" stroke="#3f7040" stroke-width="7"/><path d="M-24 22 q24-44 48 0" fill="none" stroke="#3f7040" stroke-width="7" stroke-linecap="round"/><circle cx="0" cy="-16" r="8" fill="#3f7040"/></g>
+          <g transform="translate(600 468)">
+            <g fill="#a97f3d"><rect x="-128" y="-44" width="256" height="20" rx="6"/><rect x="-128" y="-8" width="256" height="20" rx="6"/><rect x="-128" y="28" width="256" height="20" rx="6"/></g>
+            <g fill="#fff3cf"><circle cx="-90" cy="-34" r="7"/><circle cx="-30" cy="-34" r="7"/><circle cx="35" cy="-34" r="7"/><circle cx="95" cy="-34" r="7"/><circle cx="-70" cy="2" r="7"/><circle cx="0" cy="2" r="7"/><circle cx="75" cy="2" r="7"/><circle cx="-90" cy="38" r="7"/><circle cx="-15" cy="38" r="7"/><circle cx="60" cy="38" r="7"/></g>
+          </g>
+          <g transform="translate(326 606)"><path d="M-34-14 h68 q-5 42-34 42 q-29 0-34-42 Z" fill="#2b2118"/><ellipse cx="0" cy="-14" rx="34" ry="9" fill="#5d9c59"/><circle cx="-12" cy="-34" r="8" fill="#bfe3c8"/><circle cx="14" cy="-44" r="6" fill="#bfe3c8"/></g>
+          <path d="M508 630 q30-34 62-6 q30 26 62-2" fill="none" stroke="#c0c8c0" stroke-width="11" stroke-linecap="round"/>
+          <circle cx="642" cy="612" r="13" fill="#c0c8c0"/><circle cx="646" cy="608" r="3.5" fill="#1a472a"/>
+          <g transform="translate(844 612)"><g fill="#8a5a2e" stroke="#5d3a1e" stroke-width="3.5"><ellipse cx="-44" cy="8" rx="27" ry="34"/><ellipse cx="0" cy="-2" rx="29" ry="38"/><ellipse cx="44" cy="8" rx="27" ry="34"/></g><path d="M-71-6 h54 M-29-18 h58 M17-6 h54" stroke="#5d3a1e" stroke-width="4"/></g>
+          <g transform="translate(1016 524)"><rect x="-34" y="-42" width="68" height="84" fill="#fff3cf" stroke="#b8862b" stroke-width="5"/><path d="M0-14 q26 6 20 32 q-5 24-20 24 q-15 0-20-24 q-6-26 20-32 Z" fill="#b9cf6e"/><path d="M0-14 q2-16 16-20" fill="none" stroke="#5d7d43" stroke-width="5" stroke-linecap="round"/></g>
+          <!-- footprints + names -->
+          <g fill="#5a3d12">
+            <use href="#foot3" transform="translate(600 250) rotate(8)"/><use href="#foot3" transform="translate(612 292) rotate(-6)"/><use href="#foot3" transform="translate(598 336) rotate(8)"/>
+            <use href="#foot3" transform="translate(330 300) rotate(84)"/><use href="#foot3" transform="translate(282 306) rotate(96)"/>
+            <use href="#foot3" transform="translate(820 300) rotate(90)"/><use href="#foot3" transform="translate(868 292) rotate(78)"/>
+          </g>
+          <g font-size="25" font-style="italic" fill="#5a3d12" font-family="Georgia,serif">
+            <text x="632" y="262">Harry</text><text x="238" y="282">Ron</text><text x="852" y="272">Hermione</text>
+          </g>
+          <!-- secret passage -->
+          <path d="M250 600 Q150 640 60 700" fill="none" stroke="#6e1423" stroke-width="4" stroke-dasharray="10 8"/>
+          <text x="58" y="676" font-size="24" font-weight="900" fill="#6e1423" font-family="'Noto Sans TC',sans-serif">密道往活米村</text>
+          <text x="600" y="58" text-anchor="middle" font-size="31" font-style="italic" fill="#7d5a2e" font-family="Georgia,serif">Messrs Moony, Wormtail, Padfoot &amp; Prongs</text>
+        </svg>
+        <span class="map-pin" style="left:14.3%;top:13.5%">天文塔</span>
+        <span class="map-pin" style="left:12.7%;top:41%">雷文克勞塔</span>
+        <span class="map-pin" style="left:86%;top:13.5%">葛來分多塔</span>
+        <span class="map-pin" style="left:63.8%;top:15%">萬應室</span>
+        <span class="map-pin" style="left:36.3%;top:23.5%">圖書館</span>
+        <span class="map-pin" style="left:73%;top:44%">密室入口</span>
+        <span class="map-pin" style="left:50%;top:48.5%">大廳堂</span>
+        <span class="map-pin left" style="left:27.2%;top:69.5%">魔藥教室</span>
+        <span class="map-pin" style="left:47.5%;top:74%">史萊哲林休息室</span>
+        <span class="map-pin right" style="left:70.3%;top:73%">赫夫帕夫休息室</span>
+        <span class="map-pin" style="left:84.7%;top:55%">廚房</span>
+        </span>
       </button>
       <div class="map-cap">
         <div class="enname" data-syl="Ma·raud·er's Map"></div>
         <div class="zh">劫盜地圖</div>
-        <p>地圖平常是一張空白羊皮紙。用魔杖點它、唸出密語，城堡的走廊、密道和每個人的腳印就會浮現出來，連隱形斗篷和變身都藏不住。用完要唸「惡作劇完畢」，不然別人就看得到你的祕密了。</p>
+        <p>地圖平常是一張空白羊皮紙。用魔杖點它、唸出密語，城堡的走廊、密道和每個人的腳印就會浮現出來，連隱形斗篷和變身都藏不住——圖上正走著哈利、榮恩和妙麗的腳印。葛來分多和雷文克勞住高塔，史萊哲林和赫夫帕夫住地窖，廚房旁邊就是赫夫帕夫休息室。用完要唸「惡作劇完畢」，不然別人就看得到你的祕密了。</p>
+        <div class="map-hint">點地圖放大看（向量圖，放大不會糊）。找找看：往活米村的密道、三個人的腳印。</div>
       </div>
     </article>
     <div class="terms" id="marauder-phrases"></div>
@@ -293,7 +609,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:38px;lin
     <div class="levels" id="castle-levels"></div>
   </section>
 
-  <footer>照片為電影劇照、地圖為故事插畫，僅供認識人物與地點之用。發音使用裝置內建語音（英式英語）。</footer>
+  <footer>照片為電影劇照、地圖為手繪示意圖，僅供認識人物與地點之用。發音使用裝置內建語音（英式英語）。</footer>
 </div>
 
 <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="放大地圖">
@@ -302,7 +618,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:38px;lin
     <button class="lb-btn" id="lb-zoom">再放大</button>
     <button class="lb-btn" id="lb-close">關閉</button>
   </div>
-  <div class="lightbox-scroll" id="lb-scroll"><img id="lb-img" alt=""></div>
+  <div class="lightbox-scroll" id="lb-scroll"></div>
 </div>
 
 <script>
@@ -322,10 +638,10 @@ function speakBtn(text){ return '<button class="speak" data-say="'+text.replace(
 
 /* house crests */
 var HOUSE_INFO={
-  gry:{zh:'葛來分多',img:'img/d99343d21c.svg'},
-  sly:{zh:'史萊哲林',img:'img/54a53bb9c1.svg'},
-  rav:{zh:'雷文克勞',img:'img/1e31d51eb1.svg'},
-  huf:{zh:'赫夫帕夫',img:'img/1bfa8ecd0a.svg'}
+  gry:{zh:'葛來分多',img:'img/aa2680321b.svg'},
+  sly:{zh:'史萊哲林',img:'img/7e2e90e7b3.svg'},
+  rav:{zh:'雷文克勞',img:'img/74a60a98c4.svg'},
+  huf:{zh:'赫夫帕夫',img:'img/e0f435bf82.svg'}
 };
 function crestHTML(key){
   if(!key||!HOUSE_INFO[key]) return '';
@@ -339,18 +655,18 @@ var PERSON_HOUSE={dumbledore:'gry',hagrid:'gry',sirius:'gry',lupin:'gry',arthur:
 var TERM_CREST={'Sword of Gryffindor':'gry'};
 /* explicit photo paths: static literals so a single-file export can inline every image */
 var PERSON_IMG={
-  harry:'img/480b2a91a2.svg', hermione:'img/b6d23b441b.svg', ron:'img/89fc33dffa.svg', ginny:'img/23f3203392.svg',
-  neville:'img/236b957f48.svg', luna:'img/039a1c1ec5.svg', draco:'img/6f2853a5d0.svg', fred:'img/6c5a6f6e02.svg',
-  george:'img/c3e8e0424a.svg', cedric:'img/aa69410cea.svg', cho:'img/c4ba55e063.svg', krum:'img/84a2f6d800.svg',
-  fleur:'img/136ad5bfd6.svg', dumbledore:'img/bfb15f0e1d.svg', mcgonagall:'img/1627a0aeaa.svg', snape:'img/06930d6d09.svg',
-  hagrid:'img/e3ee377ddb.svg', flitwick:'img/3d2d8c109b.svg', sprout:'img/0d81e4f973.svg', trelawney:'img/283d8d13e7.svg',
-  lockhart:'img/0d4fe29159.svg', quirrell:'img/7f0842d6f3.svg', umbridge:'img/7439a8e8e6.svg', slughorn:'img/3ce2c59e87.svg',
-  filch:'img/3e2c708f88.svg', sirius:'img/f2db7e1458.svg', lupin:'img/317db56630.svg', tonks:'img/77512cc13c.svg',
-  moody:'img/4ae99e6610.svg', arthur:'img/d165bb4dca.svg', molly:'img/84b6643b11.svg', james:'img/604c9dc9f3.svg',
-  lily:'img/f9ba21b6bf.svg', petunia:'img/f541819fa6.svg', dudley:'img/558f9fd6f6.svg', rita:'img/75804fb8fe.svg',
-  ollivander:'img/127a78d485.svg', dobby:'img/7b3387df80.svg', hedwig:'img/106569c655.svg', buckbeak:'img/06f36f1356.svg',
-  myrtle:'img/9731710af6.svg', nick:'img/a5335e1d3b.svg', voldemort:'img/f0024fb60e.svg', bellatrix:'img/0dd5a6be7d.svg',
-  lucius:'img/8e92f1875a.svg', pettigrew:'img/3c406d1f78.svg'
+  harry:'img/4845acd104.svg', hermione:'img/e36120a0d4.svg', ron:'img/7b5b64ca86.svg', ginny:'img/4d0f9c20a5.svg',
+  neville:'img/ecb33c12a9.svg', luna:'img/c694b28053.svg', draco:'img/e606ca7389.svg', fred:'img/fb8b1f54c8.svg',
+  george:'img/e6731eb593.svg', cedric:'img/b5f4633e70.svg', cho:'img/eaf2de64fc.svg', krum:'img/ac5004bdb2.svg',
+  fleur:'img/632081d90f.svg', dumbledore:'img/98f74aa13b.svg', mcgonagall:'img/95ac6e7919.svg', snape:'img/f3b9b453ff.svg',
+  hagrid:'img/7679f5c001.svg', flitwick:'img/f142be48f1.svg', sprout:'img/c65ca13afd.svg', trelawney:'img/1065f2383e.svg',
+  lockhart:'img/2071348f1c.svg', quirrell:'img/b0d9a06d91.svg', umbridge:'img/31fd4290fc.svg', slughorn:'img/d611cae0e7.svg',
+  filch:'img/e508d0b4fc.svg', sirius:'img/c645a702b8.svg', lupin:'img/8212c5e8b1.svg', tonks:'img/d8996e9545.svg',
+  moody:'img/7eb002c843.svg', arthur:'img/b3ba6ed2cd.svg', molly:'img/143bbbda01.svg', james:'img/6b4aeac688.svg',
+  lily:'img/46b868a7ef.svg', petunia:'img/4667dc74be.svg', dudley:'img/dc4f453d28.svg', rita:'img/e5775d2738.svg',
+  ollivander:'img/d51c3971a5.svg', dobby:'img/fa7f9015ca.svg', hedwig:'img/4ad495b053.svg', buckbeak:'img/55c08bfaae.svg',
+  myrtle:'img/3350c68690.svg', nick:'img/e679ed9341.svg', voldemort:'img/e022b8b79a.svg', bellatrix:'img/810c527e57.svg',
+  lucius:'img/e7061ab7e4.svg', pettigrew:'img/db3455e826.svg'
 };
 
 /* etymology / name origins, keyed by English name. <i> marks the root word. */
@@ -766,7 +1082,7 @@ var FILTERS=[['all','全部'],['gry','葛來分多'],['sly','史萊哲林'],['ra
 var filtersEl=document.getElementById('filters');
 FILTERS.forEach(function(f,i){
   var b=document.createElement('button'); b.className='chip'+(i===0?' on':'');
-  b.innerHTML=(HOUSE_INFO[f[0]]?'<img src="'+HOUSE_INFO[f[0]].img+'" alt="">':'')+f[1];
+  b.innerHTML=(HOUSE_INFO[f[0]]?'<img loading="lazy" decoding="async" src="'+HOUSE_INFO[f[0]].img+'" alt="">':'')+f[1];
   b.onclick=function(){
     filtersEl.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on')});
     b.classList.add('on'); renderPeople(f[0]);
@@ -796,7 +1112,7 @@ renderPeople('all');
 var housesEl=document.getElementById('houses');
 HOUSES.forEach(function(h){
   var d=document.createElement('article'); d.className='house'; d.style.setProperty('--hc',h.color);
-  d.innerHTML='<img class="house-crest" src="'+HOUSE_INFO[h.key].img+'" alt="'+h.zh+'學院標誌：'+h.animalZh+'盾徽">'
+  d.innerHTML='<img loading="lazy" decoding="async" class="house-crest" src="'+HOUSE_INFO[h.key].img+'" alt="'+h.zh+'學院標誌：'+h.animalZh+'盾徽">'
     +'<div class="enname">'+sylHTML(h.syl)+'</div><div class="zh">'+h.zh+'</div>'
     +'<div class="rowline" style="margin-top:4px"><span class="kk">'+h.kk+'</span>'+speakBtn(h.en)+'</div>'
     +'<div class="traits" style="justify-content:center">'+h.traits.map(function(t){return '<span>'+t+'</span>';}).join('')+'</div>'
@@ -914,27 +1230,27 @@ CASTLE_LEVELS.forEach(function(l){
   levelsEl.appendChild(d);
 });
 
-/* lightbox */
-var lb=document.getElementById('lightbox'), lbImg=document.getElementById('lb-img'),
+/* lightbox: clone the vector map stage so zooming stays sharp */
+var lb=document.getElementById('lightbox'),
     lbScroll=document.getElementById('lb-scroll'), lbTitle=document.getElementById('lb-title'),
     lbZoom=document.getElementById('lb-zoom');
 document.querySelectorAll('.map-open').forEach(function(btn){
   btn.onclick=function(){
-    lbImg.src=btn.getAttribute('data-map');
-    lbImg.alt=btn.querySelector('img').alt;
+    lbScroll.innerHTML='';
+    lbScroll.appendChild(btn.querySelector('.map-stage').cloneNode(true));
     lbTitle.textContent=btn.getAttribute('data-title');
     lbScroll.classList.remove('zoomed'); lbZoom.textContent='再放大';
     lb.hidden=false; lbScroll.scrollTop=0; lbScroll.scrollLeft=0;
     document.getElementById('lb-close').focus();
   };
 });
-function closeLb(){ lb.hidden=true; lbImg.removeAttribute('src'); }
+function closeLb(){ lb.hidden=true; lbScroll.innerHTML=''; }
 document.getElementById('lb-close').onclick=closeLb;
 lbZoom.onclick=function(){
   var z=lbScroll.classList.toggle('zoomed');
   lbZoom.textContent=z?'縮小':'再放大';
 };
-lbImg.onclick=function(){ lbZoom.onclick(); };
+lbScroll.onclick=function(){ lbZoom.onclick(); };
 document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!lb.hidden) closeLb(); });
 
 /* ---------- tabs ---------- */

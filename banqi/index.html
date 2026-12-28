@@ -234,6 +234,20 @@
   /* ---------- game picker (lobby) ---------- */
   :root{--stage-w:100dvw;--stage-h:100dvh;--side-w:292px}
   .game-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .mode-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
+  .mode-option{
+    border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--ink);
+    border-radius:12px;padding:10px 4px;font-weight:700;font-size:15.5px;min-height:48px;
+  }
+  .mode-option.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);background:rgba(227,179,76,.16);color:var(--gold)}
+  .ai-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 2px}
+  .ai-row>span{font-weight:700;font-size:15px}
+  .ai-row .segmented button{min-height:40px;padding:5px 18px}
+  .lobby .ai-btn{width:100%;min-height:54px;font-size:18px;margin-top:14px}
+  .chess-icon{font-size:38px;line-height:1;color:#f4ecd9;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+  .rule-bar .ai-diff{flex:1 1 100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .rule-bar .ai-diff b{font-size:15px}
+  .rule-bar .ai-diff .segmented button{min-height:38px;padding:4px 16px;font-size:15px}
   .game-option{
     border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--ink);
     border-radius:14px;padding:10px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:96px;
@@ -401,6 +415,70 @@
   body[data-game="anqi"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 62px)*2));width:min(100cqw,calc((100cqh - 20px)*2))}
   body[data-game="gomoku"].expanded .game-board-wrap{width:min(100%,calc(var(--stage-h) - 62px));width:min(100cqw,calc(100cqh - 20px))}
   body[data-game="checkers"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 62px)*0.875));width:min(100cqw,calc((100cqh - 20px)*0.875))}
+  body[data-game="chess"].expanded .game-board-wrap{width:min(100%,calc(var(--stage-h) - 62px));width:min(100cqw,calc(100cqh - 20px))}
+  body[data-game="xiangqi"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 62px)*0.9));width:min(100cqw,calc((100cqh - 20px)*0.9))}
+
+  /* ---------- anqi chain-capture ghost (eaten piece lingers 3s) ---------- */
+  .cell .ghost-piece{
+    position:absolute;inset:5%;z-index:3;pointer-events:none;
+    box-shadow:0 6px 14px rgba(80,50,10,.6),0 0 0 3px var(--danger), inset 0 0 0 2px var(--piece), inset 0 0 0 3.5px currentColor;
+    animation:ghostLinger 3s ease-in forwards;
+  }
+  @keyframes ghostLinger{
+    0%{opacity:1;transform:scale(1.06)}
+    12%{opacity:1;transform:scale(1)}
+    72%{opacity:1;transform:scale(1)}
+    100%{opacity:0;transform:scale(.72)}
+  }
+  @media (prefers-reduced-motion: reduce){ .cell .ghost-piece{animation:none} }
+
+  /* ---------- chess ---------- */
+  .chess-board{
+    display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);
+    aspect-ratio:1;border:2px solid var(--wood-line);border-radius:6px;overflow:hidden;
+  }
+  .sq{position:relative;display:grid;place-items:center;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;user-select:none}
+  .sq.light{background:#eed9ae}.sq.dark{background:#b98a55}
+  .sq.last-from{background:#e8cf8e}.sq.last-to{background:#e3b34c}
+  .sq.selected{box-shadow:inset 0 0 0 4px var(--gold)}
+  .sq.check{box-shadow:inset 0 0 0 4px var(--danger), inset 0 0 18px rgba(217,83,74,.8)}
+  .sq .target-dot{width:27%;height:27%;border-radius:50%;background:rgba(23,69,58,.55);pointer-events:none}
+  .sq.capture-target::after{content:"";position:absolute;inset:4%;border-radius:50%;
+    border:4px solid rgba(217,83,74,.9);pointer-events:none}
+  .chess-piece{pointer-events:none;line-height:1;font-size:9.5cqw;
+    font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",serif}
+  .chess-piece.w{color:#fffdf4;text-shadow:0 1px 2px rgba(0,0,0,.75),0 0 3px rgba(0,0,0,.55)}
+  .chess-piece.b{color:#221d16;text-shadow:0 1px 2px rgba(255,244,214,.45)}
+  .promo-row{display:flex;gap:8px;flex-wrap:wrap}
+  .promo-row button{min-width:62px;min-height:56px;font-size:38px;line-height:1;
+    font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",serif}
+
+  /* ---------- xiangqi ---------- */
+  .xiangqi-board{
+    position:relative;width:100%;aspect-ratio:9/10;border-radius:8px;overflow:hidden;
+    background:linear-gradient(150deg,#e6ba82,#d3a05f);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .xiangqi-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .xq-grid{position:absolute;inset:0;display:grid;
+    grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(10,1fr);z-index:1}
+  .xq-cell{position:relative;display:grid;place-items:center;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;user-select:none}
+  .xq-cell .target-dot{width:24%;height:24%;border-radius:50%;background:rgba(23,69,58,.6);pointer-events:none}
+  .xq-piece{
+    width:93%;height:93%;border-radius:50%;display:grid;place-items:center;pointer-events:none;
+    background:radial-gradient(circle at 35% 28%, #fff8e6, var(--piece) 55%, #e2cd9e);
+    border:2px solid var(--piece-edge);
+    box-shadow:0 3px 6px rgba(80,50,10,.45), inset 0 0 0 2px var(--piece), inset 0 0 0 3.5px currentColor;
+    font-family:"Noto Serif TC",serif;font-weight:900;line-height:1;font-size:6.4cqw;
+  }
+  .xq-piece.r{color:var(--red)} .xq-piece.b{color:var(--black)}
+  .xq-cell.selected .xq-piece{transform:translateY(-4%) scale(1.08);
+    box-shadow:0 8px 14px rgba(80,50,10,.55),0 0 0 3px var(--gold), inset 0 0 0 2px var(--piece), inset 0 0 0 3.5px currentColor}
+  .xq-cell.capture-target .xq-piece{box-shadow:0 3px 6px rgba(80,50,10,.45),0 0 0 3px var(--danger), inset 0 0 0 2px var(--piece), inset 0 0 0 3.5px currentColor}
+  .xq-cell.last-to .xq-piece{box-shadow:0 3px 6px rgba(80,50,10,.45),0 0 0 3px #fff2cf, inset 0 0 0 2px var(--piece), inset 0 0 0 3.5px currentColor}
+  .xq-cell.check .xq-piece{box-shadow:0 3px 6px rgba(80,50,10,.45),0 0 0 3.5px var(--danger), inset 0 0 0 2px var(--piece), inset 0 0 0 3.5px currentColor}
   body.expanded .notice{
     position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:5;
     margin:0;max-width:94%;background:rgba(10,35,28,.9);color:#ffd98a;
@@ -459,7 +537,7 @@
       <span class="big-disc black">將</span>
     </div>
     <h1>暗棋對戰</h1>
-    <p class="sub">暗棋、跳棋、五子棋，兩人連線邊下邊聊</p>
+    <p class="sub">暗棋、跳棋、五子棋、西洋棋、象棋，跟 AI 下或兩人連線邊下邊聊</p>
     <div class="lobby-card">
       <div class="field">
         <label>選擇遊戲（開房時選，加入的朋友會自動進入同一款）</label>
@@ -476,6 +554,14 @@
             <span class="game-icon"><span class="dot-icon black"></span><span class="dot-icon white"></span></span>
             <b>五子棋</b><small>15×15 五連珠</small>
           </button>
+          <button type="button" class="game-option" data-game="chess" aria-pressed="false">
+            <span class="game-icon"><span class="chess-icon">♞</span></span>
+            <b>西洋棋</b><small>8×8 標準規則</small>
+          </button>
+          <button type="button" class="game-option" data-game="xiangqi" aria-pressed="false">
+            <span class="game-icon"><span class="mini-disc red">車</span><span class="mini-disc black">馬</span></span>
+            <b>象棋</b><small>9×10 楚河漢界</small>
+          </button>
         </div>
       </div>
       <p class="game-desc" id="gameDesc"></p>
@@ -491,20 +577,42 @@
         <label for="nameInput">你的暱稱（聊天和棋局都會顯示）</label>
         <input id="nameInput" type="text" maxlength="12" placeholder="例如：阿舫" autocomplete="nickname">
       </div>
-      <button class="btn primary" id="createBtn" type="button">建立房間，邀朋友來下</button>
-      <div class="or">朋友已經開好房間？</div>
-      <div class="join-row">
-        <div class="field">
-          <label for="roomCodeInput">輸入 4 位數房號</label>
-          <input id="roomCodeInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000">
+      <div class="field" style="margin-top:14px">
+        <label>對戰方式</label>
+        <div class="mode-picker" id="modePicker" role="group" aria-label="選擇對戰方式">
+          <button type="button" class="mode-option" data-mode="ai" aria-pressed="false">跟 AI 下</button>
+          <button type="button" class="mode-option active" data-mode="online" aria-pressed="true">兩人連線</button>
+          <button type="button" class="mode-option" data-mode="local" aria-pressed="false">同機雙人</button>
         </div>
-        <button class="btn" id="joinBtn" type="button">加入房間</button>
+      </div>
+      <div id="aiSection" class="hidden">
+        <div class="ai-row">
+          <span>AI 難度</span>
+          <div class="segmented" id="aiDiffSeg" role="group" aria-label="AI 難度">
+            <button type="button" data-diff="easy" aria-pressed="false">簡單</button>
+            <button type="button" data-diff="normal" class="active" aria-pressed="true">普通</button>
+            <button type="button" data-diff="hard" aria-pressed="false">困難</button>
+          </div>
+        </div>
+        <button class="btn primary ai-btn" id="aiBtn" type="button">開始跟 AI 下暗棋</button>
+      </div>
+      <div id="onlineSection">
+        <button class="btn primary" id="createBtn" type="button">建立房間，邀朋友來下</button>
+        <div class="or">朋友已經開好房間？</div>
+        <div class="join-row">
+          <div class="field">
+            <label for="roomCodeInput">輸入 4 位數房號</label>
+            <input id="roomCodeInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000">
+          </div>
+          <button class="btn" id="joinBtn" type="button">加入房間</button>
+        </div>
       </div>
       <p class="error" id="lobbyError" role="alert"></p>
-      <div class="or">還沒約到人？</div>
-      <button class="btn local-btn" id="localBtn" type="button">同機雙人（一支手機輪流下）</button>
+      <div id="localSection" class="hidden">
+        <button class="btn local-btn" id="localBtn" type="button">同機雙人（一支手機輪流下）</button>
+      </div>
     </div>
-    <p class="lobby-note">三款遊戲共用同一套房號與對話視窗：開房的人選遊戲，把 4 位數房號告訴朋友，朋友輸入房號就會自動進入同一款遊戲，不用再選。進房後按「放大橫式」，棋盤會轉橫式塞滿手機、只留一行狀態列，按「聊天」對話再從側邊滑入。</p>
+    <p class="lobby-note">五款遊戲都可以跟 AI 下、兩人連線或同機雙人，共用同一套房號與對話視窗：開房的人選遊戲，把 4 位數房號告訴朋友，朋友輸入房號就會自動進入同一款遊戲，不用再選。進房後按「放大橫式」，棋盤會轉橫式塞滿手機、只留一行狀態列，按「聊天」對話再從側邊滑入。</p>
   </section>
 
   <!-- Room -->
@@ -523,6 +631,8 @@
       <div class="board-wrap game-board-wrap" id="anqiWrap"><div class="board" id="board" role="grid" aria-label="暗棋棋盤"></div></div>
       <div class="board-wrap game-board-wrap hidden" id="gomokuWrap"><div class="gomoku-board"><div class="gomoku-grid" id="gomokuBoard" role="grid" aria-label="五子棋棋盤"></div></div></div>
       <div class="board-wrap game-board-wrap hidden" id="checkersWrap"><div class="checkers-board" id="checkersBoard" role="grid" aria-label="跳棋棋盤"></div></div>
+      <div class="board-wrap game-board-wrap hidden" id="chessWrap"><div class="chess-board" id="chessBoard" role="grid" aria-label="西洋棋棋盤"></div></div>
+      <div class="board-wrap game-board-wrap hidden" id="xiangqiWrap"><div class="xiangqi-board" id="xiangqiBoard" role="grid" aria-label="象棋棋盤"></div></div>
       <div class="tray" id="trayBottom"></div>
       <div class="chain-bar hidden" id="chainBar">
         <p id="chainText"></p>
@@ -568,7 +678,7 @@
         <summary id="rulesSummary">暗棋規則</summary>
         <ul id="rulesList"></ul>
       </details>
-      <p class="foot-note">把房號告訴朋友，他輸入房號就會自動加入同一款遊戲。按「放大橫式」棋盤會塞滿手機、只留一行狀態列，按狀態列的「聊天」對話會從側邊滑入（棋盤跟著縮小），關閉後棋盤恢復最大，再按「縮小」回到直式。重新整理後用同一個暱稱加入同一房號，可以接回自己的位置。</p>
+      <p class="foot-note">五款遊戲都能跟 AI 下（難度簡單／普通／困難，房間裡也能切換）、兩人連線或同機雙人。連線時把房號告訴朋友，他輸入房號就會自動加入同一款遊戲。按「放大橫式」棋盤會塞滿手機、只留一行狀態列，按狀態列的「聊天」對話會從側邊滑入（棋盤跟著縮小），關閉後棋盤恢復最大，再按「縮小」回到直式。重新整理後用同一個暱稱加入同一房號，可以接回自己的位置。</p>
     </aside>
    </div>
   </section>
@@ -769,6 +879,8 @@ function freshGame(seatA, epoch, gameType, opts){
     chain:null,           /* anqi: {seat, idx, count} while a 連吃 is in progress */
     gomokuFirst: opts.gomokuFirst === "white" ? "white" : "black",
     winLine:null,         /* gomoku: winning five indices */
+    castling:"KQkq", enPassant:null, halfmoveClock:0, /* chess */
+    aiDifficulty: opts.aiDifficulty || null,
     lastMove:null, lastAction:"", moveCount:0
   };
   initGameBoard(g, true);
@@ -794,6 +906,17 @@ function initGameBoard(g, first){
     if (g.seats.A) g.seats.A.color = "red";
     if (g.seats.B) g.seats.B.color = "green";
     g.starter = "A";
+  } else if (gt === "chess"){
+    g.board = chessInitialBoard();
+    g.castling = "KQkq"; g.enPassant = null; g.halfmoveClock = 0;
+    if (g.seats.A) g.seats.A.color = "w";
+    if (g.seats.B) g.seats.B.color = "b";
+    g.starter = "A";
+  } else if (gt === "xiangqi"){
+    g.board = xiangqiInitialBoard();
+    if (g.seats.A) g.seats.A.color = "r";
+    if (g.seats.B) g.seats.B.color = "b";
+    g.starter = "A";
   } else {
     g.board = shuffledBoard();
     if (g.seats.A) g.seats.A.color = null;
@@ -811,6 +934,10 @@ function gameStartText(g){
       "，由 " + seatLabel(g.turn, g) + " 先下";
   if (gt === "checkers")
     return "新的一局，由 " + seatLabel(g.turn, g) + " 先行，把 10 顆棋全部送進對面陣地獲勝";
+  if (gt === "chess")
+    return "新的一局，由 " + seatLabel(g.turn, g) + " 執白先行，將死對方獲勝";
+  if (gt === "xiangqi")
+    return "新的一局，由 " + seatLabel(g.turn, g) + " 執紅先行，絕殺對方獲勝";
   return "新的一局開始，由 " + seatLabel(g.turn, g) + " 先翻第一隻";
 }
 /* Remote state comes from a public broker: validate every field against
@@ -821,10 +948,12 @@ function isValidState(s){
     return false;
   var gt = s.gameType === undefined ? "anqi" : s.gameType; /* old rooms: anqi */
   var expected = gt === "gomoku" ? GOMOKU_SIZE * GOMOKU_SIZE :
-    gt === "checkers" ? CHECKERS_CELLS.length : gt === "anqi" ? CELLS : -1;
+    gt === "checkers" ? CHECKERS_CELLS.length :
+    gt === "chess" ? 64 : gt === "xiangqi" ? 90 : gt === "anqi" ? CELLS : -1;
   if (s.board.length !== expected) return false;
   var colors = gt === "gomoku" ? ["black","white"] :
-    gt === "checkers" ? ["red","green"] : ["r","b"];
+    gt === "checkers" ? ["red","green"] :
+    gt === "chess" ? ["w","b"] : ["r","b"];
   var i, v;
   for (i = 0; i < s.board.length; i++){
     v = s.board[i];
@@ -832,8 +961,23 @@ function isValidState(s){
     if (gt === "anqi"){
       if (typeof v !== "object" || colors.indexOf(v.c) === -1 ||
           !POWER.hasOwnProperty(v.k) || typeof v.up !== "boolean") return false;
+    } else if (gt === "chess"){
+      if (typeof v !== "string" || !/^[wb][KQRBNP]$/.test(v)) return false;
+    } else if (gt === "xiangqi"){
+      if (typeof v !== "string" || !/^[rb][KAEHRCP]$/.test(v)) return false;
     } else if (colors.indexOf(v) === -1) return false;
   }
+  if (s.castling !== undefined &&
+      (typeof s.castling !== "string" || !/^[KQkq-]{0,4}$/.test(s.castling)))
+    return false;
+  if (s.enPassant !== null && s.enPassant !== undefined &&
+      (typeof s.enPassant !== "number" || s.enPassant % 1 !== 0 ||
+       s.enPassant < 0 || s.enPassant >= 64)) return false;
+  if (s.halfmoveClock !== undefined &&
+      (typeof s.halfmoveClock !== "number" || s.halfmoveClock < 0 ||
+       s.halfmoveClock > 10000)) return false;
+  if (s.aiDifficulty !== null && s.aiDifficulty !== undefined &&
+      ["easy","normal","hard"].indexOf(s.aiDifficulty) === -1) return false;
   var seatKeys = ["A","B"];
   for (i = 0; i < seatKeys.length; i++){
     var seat = s.seats[seatKeys[i]];
@@ -876,6 +1020,13 @@ function isValidState(s){
         if (typeof lm.path[i] !== "number" || lm.path[i] % 1 !== 0 ||
             lm.path[i] < 0 || lm.path[i] >= expected) return false;
     }
+    if (lm.ghost !== null && lm.ghost !== undefined){
+      if (typeof lm.ghost !== "object" ||
+          ["r","b"].indexOf(lm.ghost.c) === -1 ||
+          !POWER.hasOwnProperty(lm.ghost.k)) return false;
+    }
+    if (lm.promo !== undefined &&
+        ["Q","R","B","N"].indexOf(lm.promo) === -1) return false;
   }
   if (s.captured !== undefined){
     if (typeof s.captured !== "object" || !s.captured) return false;
@@ -884,8 +1035,9 @@ function isValidState(s){
       if (cap === undefined) continue;
       if (!Array.isArray(cap) || cap.length > 32) return false; /* 誤吃隊友/吃錯消失也會進托盤 */
       for (var j = 0; j < cap.length; j++)
-        if (!cap[j] || ["r","b"].indexOf(cap[j].c) === -1 ||
-            !POWER.hasOwnProperty(cap[j].k)) return false;
+        if (!cap[j] || ["r","b","w"].indexOf(cap[j].c) === -1 ||
+            typeof cap[j].k !== "string" ||
+            !/^[A-Za-z]{1,8}$/.test(cap[j].k)) return false;
     }
   }
   return true;
@@ -910,7 +1062,7 @@ function chainOf(s){
 }
 
 /* ---------- app globals ---------- */
-var mode = "lobby";            /* lobby | room | local */
+var mode = "lobby";            /* lobby | room | local | ai */
 var intent = null;             /* create | join (first sync only) */
 var roomCode = "";
 var myName = "";
@@ -926,8 +1078,15 @@ var initialSyncDone = false;
 var createRetries = 0;
 var lastSeenMoveAt = 0;
 var noticeText = "";
-var selectedGame = "anqi";       /* lobby choice: anqi | checkers | gomoku */
+var selectedGame = "anqi";       /* lobby: anqi|checkers|gomoku|chess|xiangqi */
 var gomokuFirstChoice = "black"; /* lobby choice: black | white */
+var lobbyMode = "online";        /* lobby choice: ai | online | local */
+var aiDifficulty = "normal";     /* easy | normal | hard */
+var aiThinking = false;
+var aiActing = false;            /* true while the AI executes its move */
+var aiTimer = null, aiToken = 0;
+var pendingPromotion = null;     /* chess: {from,to} awaiting piece choice */
+var ghostTimer = null;
 var expanded = false;            /* landscape fill-screen mode */
 var chatCollapsed = false;
 var panelOpen = false;           /* expanded: slide-in chat/controls panel */
@@ -946,7 +1105,7 @@ var GAME_META = {
       "炮走法同其他棋（一步），但吃子必須隔著恰好一隻棋跳吃，可以吃任何棋；炮不能貼身吃子，也不能隔子移動到空位。",
       "單吃模式與一般移動不能吃自己顏色的棋，也不能吃還沒翻開的棋；連吃模式例外（見下一條）。",
       "吃子規則可在棋盤上方切換（房主切換，雙方同步）：「單吃」吃一子就換對方，也不能吃蓋著的棋。「連吃」點選自己一隻已翻開的棋就能開始連吃相鄰的棋，不必先吃一子；吃成功後同一顆棋還能再吃就可以繼續連續吃，也可以按「結束回合」停下，連吃中只能動那一顆棋。",
-      "連吃的目標不論已翻開或未翻開都可以嘗試吃，一律照大小規則結算（將帥＞士仕＞象相＞車俥＞馬傌＞炮＞卒兵，同級可吃，兵卒可吃將帥、將帥不可吃兵卒）。已翻開的目標看得到大小：比自己大的、或自己顏色的已翻開棋不能選、不能吃。未翻開的蓋棋可直接吃，翻開結算：對方比自己小或同級（或兵吃將）就吃掉對方、自己移過去，可繼續連吃或結束回合；對方比自己大（例如紅相吃到蓋著的黑士），自己的棋直接消失（吃錯的代價），對方棋翻開留在原地，回合結束換對方。蓋棋若是自己顏色的棋也照大小結算：比自己小或同級會被自己誤吃掉，比自己大則自己消失、隊友翻開保留。炮連吃是隔一子跳吃，目標已翻或未翻都可以，炮可吃任何大小，不會吃錯消失。",
+      "連吃的目標不論已翻開或未翻開都可以嘗試吃，一律照大小規則結算（將帥＞士仕＞象相＞車俥＞馬傌＞炮＞卒兵，同級可吃，兵卒可吃將帥、將帥不可吃兵卒）。已翻開的目標看得到大小：比自己大的、或自己顏色的已翻開棋不能選、不能吃。未翻開的蓋棋可直接吃，翻開結算：對方比自己小或同級（或兵吃將）就吃掉對方、自己移過去，被吃掉的棋會翻開留在原地 3 秒再消失（不跳字幕蓋棋），可繼續連吃或結束回合；對方比自己大（例如紅相吃到蓋著的黑士），自己的棋停留顯示 3 秒後消失（吃錯的代價），對方棋翻開留在原地，回合結束換對方。蓋棋若是自己顏色的棋也照大小結算：比自己小或同級會被自己誤吃掉，比自己大則自己消失、隊友翻開保留。炮連吃是隔一子跳吃，目標已翻或未翻都可以，炮可吃任何大小，不會吃錯消失。",
       "對方棋子全被吃光、或輪到對方卻無棋可走（沒得翻也沒得走），就獲勝。",
       "求和與重新開局都要對方同意；認輸立刻判負。"
     ]},
@@ -969,19 +1128,48 @@ var GAME_META = {
       "橫、直、斜任一方向先連成五子就獲勝，連成六子以上也算贏（無禁手規則）。",
       "棋盤下滿還沒人連五，就是和棋。",
       "求和與重新開局都要對方同意；認輸立刻判負。"
+    ]},
+  chess: { name:"西洋棋",
+    desc:"8×8 標準西洋棋，房主執白先行。含王車易位、吃過路兵、兵升變（可選后／車／象／騎士），將死對方獲勝，逼和或無子可吃滿 50 步和棋。",
+    rules:[
+      "8×8 棋盤，房主執白先行，輪流走一子，吃掉對方的子就佔據那格。",
+      "國王走一格；皇后橫直斜任意格；城堡橫直任意格；主教斜任意格；騎士走日字（2+1）可跳過棋子；兵直走一格（首步可走兩格）、斜吃一格。",
+      "王車易位：國王與城堡都沒動過、中間無子且國王不經過被攻擊的格子時，點國王再點往城堡方向兩格的目標格。",
+      "吃過路兵：對方兵首步走兩格經過你的兵旁邊時，下一手可以斜吃到它身後那格。",
+      "兵走到對面底線升變，可選皇后、城堡、主教或騎士。",
+      "國王被將軍必須解將；無路可走又被將軍是將死判負，沒被將軍卻無路可走是逼和。",
+      "連續 50 步雙方都沒吃子也沒動兵，判和棋。",
+      "求和與重新開局都要對方同意；認輸立刻判負。"
+    ]},
+  xiangqi: { name:"象棋",
+    desc:"9×10 標準象棋，紅方先行。將帥照面、馬蹩腳、象塞眼不過河、炮隔子打、兵過河可橫走。絕殺或困斃對方獲勝。",
+    rules:[
+      "9×10 棋盤，棋子走在交叉點上，房主執紅先行，楚河漢界在中間。",
+      "將帥在九宮內直走一格；士仕斜走一格不出九宮；象相斜走兩格（田字）、塞眼不能走、不能過河。",
+      "馬走日字，蹩腳（旁邊有子擋住）不能走；車橫直任意格；炮橫直任意格，但吃子必須隔恰好一子（炮架）。",
+      "兵卒未過河只能向前一格，過河後可向前或橫走一格，不能後退。",
+      "將與帥不能在同一條直線上照面（中間無子），走完讓兩將照面的步不合法。",
+      "被將軍必須解將；無路可走（絕殺或困斃）判負。",
+      "求和與重新開局都要對方同意；認輸立刻判負。"
     ]}
 };
 function gameTypeOf(s){ return s && GAME_META[s.gameType] ? s.gameType : "anqi"; }
 function colorLabel(gameType, color){
   if (!color) return "";
-  if (gameType === "gomoku") return color === "white" ? "白" : "黑";
+  if (gameType === "gomoku" || gameType === "chess")
+    return (color === "white" || color === "w") ? "白" : "黑";
   if (gameType === "checkers") return color === "green" ? "綠" : "紅";
   return color === "r" ? "紅" : "黑";
 }
 function defaultColorFor(gameType, seat){
   if (gameType === "gomoku") return seat === "A" ? "black" : "white";
   if (gameType === "checkers") return seat === "A" ? "red" : "green";
+  if (gameType === "chess") return seat === "A" ? "w" : "b";
+  if (gameType === "xiangqi") return seat === "A" ? "r" : "b";
   return null;
+}
+function aiDiffLabel(d){
+  return d === "easy" ? "簡單" : d === "hard" ? "困難" : "普通";
 }
 
 /* ---------- chinese checkers geometry (121 holes, star board) ---------- */
@@ -1097,11 +1285,13 @@ function topics(){
 function mySeat(){
   if (!state) return null;
   if (mode === "local") return state.turn;
+  if (mode === "ai") return "A";
   if (state.seats.A && state.seats.A.id === CLIENT_ID) return "A";
   if (state.seats.B && state.seats.B.id === CLIENT_ID) return "B";
   return null;
 }
-function isSeated(){ return mode === "local" || !!mySeat(); }
+function isSeated(){ return mode === "local" || mode === "ai" || !!mySeat(); }
+function isOfflineMode(){ return mode === "local" || mode === "ai"; }
 function seatLabel(seat, st){
   st = st || state;
   if (!st || !st.seats[seat]) return "等待加入";
@@ -1109,8 +1299,9 @@ function seatLabel(seat, st){
   return s.name + (s.color ? "（" + colorLabel(gameTypeOf(st), s.color) + "方）" : "");
 }
 function canActNow(){
-  if (!state || state.phase !== "playing") return false;
+  if (!state || state.phase !== "playing" || pendingPromotion) return false;
   if (mode === "local") return true;
+  if (mode === "ai") return state.turn === "A" && !aiThinking;
   return connStatus === "online" && mySeat() === state.turn;
 }
 
@@ -1203,6 +1394,7 @@ function resetBoardIn(draft){
 /* ---------- game actions ---------- */
 function actorSeatForAction(){
   if (mode === "local") return state.turn;
+  if (mode === "ai") return aiActing ? "B" : "A";
   return mySeat();
 }
 function doFlip(idx){
@@ -1269,9 +1461,11 @@ function doMove(from, to){
         draft.seats.B && draft.seats.B.color === target.c ? "B" : otherSeat(seat);
       draft.captured[defenderSeat].push({c:piece.c, k:piece.k});
       draft.moveCount++;
-      draft.lastMove = {type:"capture", death:true, from:from, to:to, seat:seat, at:Date.now()};
-      notice = "吃到" + colorName(target.c) + pieceChar(target) + "，" +
-        colorName(piece.c) + pieceChar(piece) + "消失！";
+      /* No subtitle over the board: the attacker's piece lingers as a
+         ghost on the defender's cell for 3s, then disappears. */
+      draft.lastMove = {type:"capture", death:true, from:from, to:to, seat:seat,
+        at:Date.now(), ghost:{c:piece.c, k:piece.k}};
+      notice = "";
       draft.lastAction = name + " 用" + colorName(piece.c) + pieceChar(piece) +
         " 吃蓋著的棋，翻開是" + colorName(target.c) + pieceChar(target) +
         (target.c === piece.c ? "（自己顏色的棋）" : "") +
@@ -1295,6 +1489,7 @@ function doMove(from, to){
           ? " 吃掉" + colorName(target.c) + pieceChar(target)
           : " 吃掉一隻蓋著的棋，翻開是" + colorName(target.c) + pieceChar(target) +
             (target.c === piece.c ? "（誤吃自己顏色的棋）" : ""));
+      if (chainMode && !target.up) sys = draft.lastAction; /* chat log only */
       sound = "capture";
     } else {
       draft.lastAction = name + " 移動" + colorName(piece.c) + pieceChar(piece);
@@ -1303,6 +1498,10 @@ function doMove(from, to){
     draft.board[from] = null;
     draft.moveCount++;
     draft.lastMove = {type: target ? "capture" : "move", from:from, to:to, seat:seat, at:Date.now()};
+    /* Chain-eating a face-down piece: it is revealed and lingers on its
+       cell for 3s (ghost overlay) instead of a subtitle covering pieces. */
+    if (target && chainMode && !target.up)
+      draft.lastMove.ghost = {c:target.c, k:target.k};
     /* 連吃: selecting a face-up piece already offers every chain capture
        (face-down included, settled by size above), so any successful
        capture in 連吃 mode may open a chain. After a capture, if the same
@@ -1318,7 +1517,7 @@ function doMove(from, to){
           draft.drawOffer = null;
           draft.restartOffer = null;
           draft.lastAction += "，連吃中（已連吃 " + chainCount + " 子），可繼續吃或結束回合";
-          notice = "連吃！還能再吃，點紅圈的棋繼續（蓋著的也可吃，但照大小結算，吃到更大的會消失），或按「結束回合」停下";
+          notice = ""; /* no subtitle during 連吃: it would cover pieces */
           return {changed:true, sound:sound, sys:sys, notice:notice};
         }
         if (chainCount > 1)
@@ -1346,7 +1545,7 @@ function doEndChain(){
     var end = settleTurn(draft, seat);
     if (end === "win")
       return {changed:true, sound:"win", sys:seatLabel(seat) + " 獲勝：" + draft.winReason};
-    return {changed:true, sound:"move", notice:"已結束回合，換對方"};
+    return {changed:true, sound:"move", notice:""};
   });
 }
 /* Host (seat A / room creator) switches 單吃 <-> 連吃; synced via state.
@@ -1366,7 +1565,7 @@ function doSetCaptureMode(next){
     var explain = next === "chain"
       ? "點選已翻開的棋就能開始連吃，不必先吃一子；已翻或蓋著的棋都可吃，一律照大小結算，吃蓋棋吃到比自己大的，自己的棋直接消失、對方翻開保留並換手；吃成功還能再吃可繼續，也可以按「結束回合」停下"
       : "吃一子就換對方，也不能吃蓋著的棋";
-    var sys = (mode === "local" ? "吃子規則" : draft.seats.A.name + "（房主）將吃子規則") +
+    var sys = (isOfflineMode() ? "吃子規則" : draft.seats.A.name + "（房主）將吃子規則") +
       "切換為「" + label + "」：" + explain;
     var notice = "已切換為" + label + "模式";
     var chain = chainOf(draft);
@@ -1401,6 +1600,10 @@ function validateTurnTap(){
   var seat = actorSeatForAction();
   if (mode === "room" && !seat){
     setNotice("你正在觀戰這一局");
+    return null;
+  }
+  if (mode === "ai" && state.turn === "B" && !aiActing){
+    setNotice("AI 思考中…");
     return null;
   }
   if (state.turn !== seat){
@@ -1468,7 +1671,7 @@ function doSetGomokuFirst(next){
       seatLabel(draft.turn, draft) + " 先下";
     return {changed:true, sound:"move",
       notice:"已切換為" + label + (draft.phase === "finished" ? "，下一局生效" : ""),
-      sys:(mode === "local" ? "先手" : draft.seats.A.name + "（房主）將先手") +
+      sys:(isOfflineMode() ? "先手" : draft.seats.A.name + "（房主）將先手") +
         "切換為「" + label + "」"};
   });
 }
@@ -1535,6 +1738,523 @@ function doCheckersMove(from, to, path){
       notice: progress >= 8 ? "快到了，已進陣地 " + progress + "/10" : ""};
   });
 }
+/* ===================== chess （西洋棋） ===================== */
+/* Board: 64 cells, idx=row*8+col, row0 = black back rank. Piece = "wK" etc. */
+var CHESS_GLYPH = { w:{K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙"},
+                    b:{K:"♚",Q:"♛",R:"♜",B:"♝",N:"♞",P:"♟"} };
+var CHESS_NAME = {K:"國王",Q:"皇后",R:"城堡",B:"主教",N:"騎士",P:"兵"};
+function chessInitialBoard(){
+  var back = ["R","N","B","Q","K","B","N","R"], board = [], i;
+  for (i = 0; i < 64; i++) board.push(null);
+  for (i = 0; i < 8; i++){
+    board[i] = "b" + back[i]; board[8 + i] = "bP";
+    board[48 + i] = "wP"; board[56 + i] = "w" + back[i];
+  }
+  return board;
+}
+function chessOpp(c){ return c === "w" ? "b" : "w"; }
+function chessAttacked(board, idx, by){
+  var r = Math.floor(idx / 8), c = idx % 8, i, nr, nc, p;
+  var pawnRow = by === "w" ? r + 1 : r - 1;
+  if (pawnRow >= 0 && pawnRow < 8)
+    for (i = -1; i <= 1; i += 2){
+      nc = c + i;
+      if (nc >= 0 && nc < 8 && board[pawnRow * 8 + nc] === by + "P") return true;
+    }
+  var kn = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+  for (i = 0; i < 8; i++){
+    nr = r + kn[i][0]; nc = c + kn[i][1];
+    if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 &&
+        board[nr * 8 + nc] === by + "N") return true;
+  }
+  for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++){
+    if (!dr && !dc) continue;
+    nr = r + dr; nc = c + dc;
+    if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 &&
+        board[nr * 8 + nc] === by + "K") return true;
+  }
+  var dirs = [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+  for (i = 0; i < 8; i++){
+    nr = r; nc = c;
+    while (true){
+      nr += dirs[i][0]; nc += dirs[i][1];
+      if (nr < 0 || nr >= 8 || nc < 0 || nc >= 8) break;
+      p = board[nr * 8 + nc];
+      if (p){
+        if (p[0] === by &&
+            (p[1] === "Q" || (i < 4 ? p[1] === "R" : p[1] === "B"))) return true;
+        break;
+      }
+    }
+  }
+  return false;
+}
+function chessKingIdx(board, color){
+  for (var i = 0; i < 64; i++) if (board[i] === color + "K") return i;
+  return -1;
+}
+function chessInCheck(board, color){
+  var k = chessKingIdx(board, color);
+  return k >= 0 && chessAttacked(board, k, chessOpp(color));
+}
+/* Pseudo-legal moves (castling attack checks done in chessLegalMoves). */
+function chessPseudoMoves(pos, color){
+  var board = pos.board, moves = [], i, r, c, p, kind;
+  function add(from, to, extra){
+    var m = {from:from, to:to};
+    if (extra) for (var k in extra) m[k] = extra[k];
+    moves.push(m);
+  }
+  for (i = 0; i < 64; i++){
+    p = board[i];
+    if (!p || p[0] !== color) continue;
+    kind = p[1]; r = Math.floor(i / 8); c = i % 8;
+    if (kind === "P"){
+      var dir = color === "w" ? -1 : 1;
+      var startRow = color === "w" ? 6 : 1;
+      var promoRow = color === "w" ? 0 : 7;
+      var one = (r + dir) * 8 + c;
+      if (r + dir >= 0 && r + dir < 8 && !board[one]){
+        if (r + dir === promoRow)
+          ["Q","R","B","N"].forEach(function(pr){ add(i, one, {promo:pr}); });
+        else add(i, one);
+        var two = (r + dir * 2) * 8 + c;
+        if (r === startRow && !board[two]) add(i, two, {double:true});
+      }
+      [-1,1].forEach(function(dc){
+        var nc = c + dc, nr = r + dir;
+        if (nc < 0 || nc > 7 || nr < 0 || nr > 7) return;
+        var to = nr * 8 + nc, t = board[to];
+        if (t && t[0] !== color){
+          if (nr === promoRow)
+            ["Q","R","B","N"].forEach(function(pr){ add(i, to, {promo:pr}); });
+          else add(i, to);
+        } else if (!t && pos.enPassant === to) add(i, to, {ep:true});
+      });
+    } else if (kind === "N" || kind === "K"){
+      var offs = kind === "N"
+        ? [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]
+        : [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+      offs.forEach(function(o){
+        var nr = r + o[0], nc = c + o[1];
+        if (nr < 0 || nr > 7 || nc < 0 || nc > 7) return;
+        var t = board[nr * 8 + nc];
+        if (!t || t[0] !== color) add(i, nr * 8 + nc);
+      });
+      if (kind === "K"){
+        var home = color === "w" ? 60 : 4;
+        var rights = pos.castling || "";
+        if (i === home){
+          var ks = color === "w" ? "K" : "k", qs = color === "w" ? "Q" : "q";
+          if (rights.indexOf(ks) !== -1 && !board[home + 1] && !board[home + 2] &&
+              board[home + 3] === color + "R")
+            add(i, home + 2, {castle:"K"});
+          if (rights.indexOf(qs) !== -1 && !board[home - 1] && !board[home - 2] &&
+              !board[home - 3] && board[home - 4] === color + "R")
+            add(i, home - 2, {castle:"Q"});
+        }
+      }
+    } else {
+      var dirs = kind === "B" ? [[-1,-1],[-1,1],[1,-1],[1,1]] :
+        kind === "R" ? [[-1,0],[1,0],[0,-1],[0,1]] :
+        [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[-1,1],[1,-1],[1,1]];
+      dirs.forEach(function(d){
+        var nr = r, nc = c;
+        while (true){
+          nr += d[0]; nc += d[1];
+          if (nr < 0 || nr > 7 || nc < 0 || nc > 7) break;
+          var t = board[nr * 8 + nc];
+          if (!t) add(i, nr * 8 + nc);
+          else { if (t[0] !== color) add(i, nr * 8 + nc); break; }
+        }
+      });
+    }
+  }
+  return moves;
+}
+/* Apply a move to a position object; returns {pos, captured}. */
+function chessApply(pos, move){
+  var board = pos.board.slice();
+  var piece = board[move.from];
+  var captured = board[move.to] || null;
+  board[move.from] = null;
+  if (move.ep){
+    var capIdx = move.to + (piece[0] === "w" ? 8 : -8);
+    captured = board[capIdx];
+    board[capIdx] = null;
+  }
+  board[move.to] = move.promo ? piece[0] + move.promo : piece;
+  if (move.castle === "K"){
+    board[move.to - 1] = board[move.to + 1]; board[move.to + 1] = null;
+  } else if (move.castle === "Q"){
+    board[move.to + 1] = board[move.to - 2]; board[move.to - 2] = null;
+  }
+  var rights = (pos.castling || "").replace("-", "");
+  if (piece === "wK") rights = rights.replace("K","").replace("Q","");
+  if (piece === "bK") rights = rights.replace("k","").replace("q","");
+  [[63,"K"],[56,"Q"],[7,"k"],[0,"q"]].forEach(function(pair){
+    if (move.from === pair[0] || move.to === pair[0])
+      rights = rights.replace(pair[1], "");
+  });
+  return {
+    pos:{ board:board, castling:rights,
+      enPassant: move.double ? (move.from + move.to) / 2 : null,
+      halfmoveClock: (piece[1] === "P" || captured) ? 0 : (pos.halfmoveClock || 0) + 1 },
+    captured:captured
+  };
+}
+function chessLegalMoves(pos, color){
+  var opp = chessOpp(color);
+  return chessPseudoMoves(pos, color).filter(function(m){
+    if (m.castle){
+      var step = m.castle === "K" ? 1 : -1;
+      if (chessAttacked(pos.board, m.from, opp) ||
+          chessAttacked(pos.board, m.from + step, opp) ||
+          chessAttacked(pos.board, m.to, opp)) return false;
+    }
+    var next = chessApply(pos, m).pos;
+    return !chessInCheck(next.board, color);
+  });
+}
+function chessInsufficientMaterial(board){
+  var rest = board.filter(function(p){ return p && p[1] !== "K"; });
+  if (!rest.length) return true;
+  if (rest.length === 1 && (rest[0][1] === "B" || rest[0][1] === "N")) return true;
+  return false;
+}
+function chessPosOf(draft){
+  return {board:draft.board, castling:draft.castling || "",
+    enPassant:draft.enPassant == null ? null : draft.enPassant,
+    halfmoveClock:draft.halfmoveClock || 0};
+}
+function onChessTap(idx){
+  var seat = validateTurnTap();
+  if (!seat || pendingPromotion) return;
+  var myColor = state.seats[seat].color;
+  if (selected !== null){
+    var moves = chessLegalMoves(chessPosOf(state), myColor)
+      .filter(function(m){ return m.from === selected && m.to === idx; });
+    if (moves.length){
+      if (moves[0].promo){
+        pendingPromotion = {from:selected, to:idx};
+        renderBanner();
+        setNotice("兵升變：選要變成哪一子");
+        return;
+      }
+      doChessMove(selected, idx, null);
+      return;
+    }
+  }
+  var cell = state.board[idx];
+  if (cell && cell[0] === myColor){
+    if (selected === idx){ selected = null; renderBoard(); return; }
+    selected = idx;
+    var n = chessLegalMoves(chessPosOf(state), myColor)
+      .filter(function(m){ return m.from === idx; }).length;
+    setNotice(n ? "已選" + CHESS_NAME[cell[1]] + "，點亮起的格子移動" :
+      "這子目前沒有合法步，換一子");
+    renderBoard();
+    return;
+  }
+  if (cell){ setNotice("那是對方的棋，選自己的" + colorLabel("chess", myColor) + "棋"); return; }
+  selected = null;
+  renderBoard();
+}
+function choosePromotion(promo){
+  if (!pendingPromotion) return;
+  var from = pendingPromotion.from, to = pendingPromotion.to;
+  pendingPromotion = null;
+  doChessMove(from, to, promo);
+}
+function doChessMove(from, to, promo){
+  var seat = actorSeatForAction();
+  mutate(function(draft){
+    if (draft.phase !== "playing" || draft.turn !== seat)
+      return {changed:false, notice:"還沒輪到你"};
+    var color = draft.seats[seat].color;
+    var pos = chessPosOf(draft);
+    var move = null;
+    chessLegalMoves(pos, color).forEach(function(m){
+      if (m.from === from && m.to === to &&
+          (m.promo || null) === (promo || null)) move = m;
+    });
+    if (!move) return {changed:false, notice:"這一步不合規則"};
+    var piece = draft.board[from];
+    var applied = chessApply(pos, move);
+    draft.board = applied.pos.board;
+    draft.castling = applied.pos.castling;
+    draft.enPassant = applied.pos.enPassant;
+    draft.halfmoveClock = applied.pos.halfmoveClock;
+    if (applied.captured)
+      draft.captured[seat].push({c:applied.captured[0], k:applied.captured[1]});
+    draft.moveCount++;
+    draft.lastMove = {type: applied.captured ? "capture" : "move",
+      from:from, to:to, seat:seat, at:Date.now()};
+    if (move.promo) draft.lastMove.promo = move.promo;
+    var name = draft.seats[seat].name;
+    var foe = otherSeat(seat), foeColor = chessOpp(color);
+    var foeMoves = chessLegalMoves(chessPosOf(draft), foeColor);
+    var foeCheck = chessInCheck(draft.board, foeColor);
+    draft.lastAction = name + " " + (move.castle ? "王車易位" :
+      colorLabel("chess", color) + CHESS_NAME[piece[1]] +
+      (applied.captured ? " 吃掉" + CHESS_NAME[applied.captured[1]] : " 移動") +
+      (move.promo ? "，升變為" + CHESS_NAME[move.promo] : "") +
+      (move.ep ? "（吃過路兵）" : ""));
+    draft.drawOffer = null; draft.restartOffer = null;
+    if (!foeMoves.length && foeCheck){
+      draft.phase = "finished"; draft.winner = seat;
+      draft.winReason = "將死（checkmate）";
+      draft.lastAction += "，將死！";
+      return {changed:true, sound:"win",
+        sys:seatLabel(seat, draft) + " 獲勝：" + draft.winReason};
+    }
+    if (!foeMoves.length){
+      draft.phase = "finished"; draft.winner = "draw";
+      draft.winReason = "逼和（stalemate）";
+      draft.lastAction += "，逼和";
+      return {changed:true, sound:"win", sys:"逼和，這局和棋"};
+    }
+    if (draft.halfmoveClock >= 100){
+      draft.phase = "finished"; draft.winner = "draw";
+      draft.winReason = "50 步未吃子未動兵";
+      return {changed:true, sound:"win", sys:"50 步規則，這局和棋"};
+    }
+    if (chessInsufficientMaterial(draft.board)){
+      draft.phase = "finished"; draft.winner = "draw";
+      draft.winReason = "子力不足將死";
+      return {changed:true, sound:"win", sys:"子力不足，這局和棋"};
+    }
+    if (foeCheck) draft.lastAction += "，將軍！";
+    draft.turn = foe;
+    return {changed:true,
+      sound: foeCheck ? "capture" : applied.captured ? "capture" : "move",
+      notice: foeCheck && mode === "ai" && seat === "B" ? "AI 將軍！" : ""};
+  });
+}
+
+/* ===================== xiangqi （象棋） ===================== */
+/* Board: 90 cells, idx=row*9+col, row0 = black back rank, row9 = red.
+   Piece = "rR" / "bH" etc. Kinds: K將帥 A士仕 E象相 H馬傌 R車俥 C炮 P卒兵 */
+var XQ_NAME = { r:{K:"帥",A:"仕",E:"相",H:"傌",R:"俥",C:"炮",P:"兵"},
+                b:{K:"將",A:"士",E:"象",H:"馬",R:"車",C:"炮",P:"卒"} };
+function xiangqiInitialBoard(){
+  var back = ["R","H","E","A","K","A","E","H","R"], board = [], i;
+  for (i = 0; i < 90; i++) board.push(null);
+  for (i = 0; i < 9; i++){ board[i] = "b" + back[i]; board[81 + i] = "r" + back[i]; }
+  board[19] = "bC"; board[25] = "bC"; board[64] = "rC"; board[70] = "rC";
+  [0,2,4,6,8].forEach(function(c){
+    board[27 + c] = "bP"; board[54 + c] = "rP";
+  });
+  return board;
+}
+function xqOpp(c){ return c === "r" ? "b" : "r"; }
+function xqInPalace(color, r, c){
+  if (c < 3 || c > 5) return false;
+  return color === "r" ? (r >= 7 && r <= 9) : (r >= 0 && r <= 2);
+}
+function xiangqiPseudoMoves(board, color){
+  var moves = [], i, r, c, p, kind;
+  function inside(nr, nc){ return nr >= 0 && nr < 10 && nc >= 0 && nc < 9; }
+  function add(from, nr, nc){
+    if (!inside(nr, nc)) return;
+    var t = board[nr * 9 + nc];
+    if (!t || t[0] !== color) moves.push({from:from, to:nr * 9 + nc});
+  }
+  for (i = 0; i < 90; i++){
+    p = board[i];
+    if (!p || p[0] !== color) continue;
+    kind = p[1]; r = Math.floor(i / 9); c = i % 9;
+    if (kind === "K"){
+      [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){
+        if (xqInPalace(color, r + d[0], c + d[1])) add(i, r + d[0], c + d[1]);
+      });
+    } else if (kind === "A"){
+      [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(function(d){
+        if (xqInPalace(color, r + d[0], c + d[1])) add(i, r + d[0], c + d[1]);
+      });
+    } else if (kind === "E"){
+      [[-2,-2],[-2,2],[2,-2],[2,2]].forEach(function(d){
+        var nr = r + d[0], nc = c + d[1];
+        if (!inside(nr, nc)) return;
+        if (color === "r" ? nr < 5 : nr > 4) return; /* 不過河 */
+        if (board[(r + d[0] / 2) * 9 + (c + d[1] / 2)]) return; /* 塞眼 */
+        add(i, nr, nc);
+      });
+    } else if (kind === "H"){
+      [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(leg){
+        var lr = r + leg[0], lc = c + leg[1];
+        if (!inside(lr, lc) || board[lr * 9 + lc]) return; /* 蹩腳 */
+        var dests = leg[0] !== 0
+          ? [[r + leg[0] * 2, c - 1], [r + leg[0] * 2, c + 1]]
+          : [[r - 1, c + leg[1] * 2], [r + 1, c + leg[1] * 2]];
+        dests.forEach(function(d){ add(i, d[0], d[1]); });
+      });
+    } else if (kind === "R" || kind === "C"){
+      [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){
+        var nr = r, nc = c, screen = false;
+        while (true){
+          nr += d[0]; nc += d[1];
+          if (!inside(nr, nc)) break;
+          var t = board[nr * 9 + nc];
+          if (kind === "R"){
+            if (!t) moves.push({from:i, to:nr * 9 + nc});
+            else { if (t[0] !== color) moves.push({from:i, to:nr * 9 + nc}); break; }
+          } else {
+            if (!screen){
+              if (!t) moves.push({from:i, to:nr * 9 + nc});
+              else screen = true;
+            } else if (t){
+              if (t[0] !== color) moves.push({from:i, to:nr * 9 + nc});
+              break;
+            }
+          }
+        }
+      });
+    } else if (kind === "P"){
+      var fwd = color === "r" ? -1 : 1;
+      add(i, r + fwd, c);
+      var crossed = color === "r" ? r <= 4 : r >= 5;
+      if (crossed){ add(i, r, c - 1); add(i, r, c + 1); }
+    }
+  }
+  return moves;
+}
+function xiangqiKingIdx(board, color){
+  for (var i = 0; i < 90; i++) if (board[i] === color + "K") return i;
+  return -1;
+}
+/* Direct attack test on a square (much faster than generating every
+   opponent move — this runs inside AI search). */
+function xiangqiAttacked(board, idx, by){
+  var r = Math.floor(idx / 9), c = idx % 9, i, nr, nc, p;
+  var dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+  for (i = 0; i < 4; i++){
+    nr = r; nc = c;
+    var seen = 0;
+    while (true){
+      nr += dirs[i][0]; nc += dirs[i][1];
+      if (nr < 0 || nr > 9 || nc < 0 || nc > 8) break;
+      p = board[nr * 9 + nc];
+      if (!p) continue;
+      seen++;
+      if (seen === 1){
+        if (p[0] === by && p[1] === "R") return true;
+        /* flying generals: same file, nothing between */
+        if (dirs[i][1] === 0 && p === by + "K") return true;
+      } else if (seen === 2){
+        if (p[0] === by && p[1] === "C") return true;
+        break;
+      }
+    }
+  }
+  /* horses: attacker at (±1,±2)/(±2,±1) with its leg square empty */
+  var horseSpots = [[-2,-1],[-2,1],[2,-1],[2,1],[-1,-2],[-1,2],[1,-2],[1,2]];
+  for (i = 0; i < 8; i++){
+    nr = r + horseSpots[i][0]; nc = c + horseSpots[i][1];
+    if (nr < 0 || nr > 9 || nc < 0 || nc > 8) continue;
+    if (board[nr * 9 + nc] !== by + "H") continue;
+    var legR = Math.abs(horseSpots[i][0]) === 2
+      ? nr - Math.sign(horseSpots[i][0]) : nr;
+    var legC = Math.abs(horseSpots[i][1]) === 2
+      ? nc - Math.sign(horseSpots[i][1]) : nc;
+    if (!board[legR * 9 + legC]) return true;
+  }
+  /* pawns */
+  var fwdFrom = by === "r" ? r + 1 : r - 1;
+  if (fwdFrom >= 0 && fwdFrom < 10 && board[fwdFrom * 9 + c] === by + "P")
+    return true;
+  var crossed = by === "r" ? r <= 4 : r >= 5;
+  if (crossed){
+    if (c > 0 && board[r * 9 + c - 1] === by + "P") return true;
+    if (c < 8 && board[r * 9 + c + 1] === by + "P") return true;
+  }
+  return false;
+}
+function xiangqiInCheck(board, color){
+  var k = xiangqiKingIdx(board, color);
+  if (k < 0) return true;
+  return xiangqiAttacked(board, k, xqOpp(color));
+}
+function xiangqiApply(board, move){
+  var next = board.slice();
+  var captured = next[move.to] || null;
+  next[move.to] = next[move.from];
+  next[move.from] = null;
+  return {board:next, captured:captured};
+}
+function xiangqiLegalMoves(board, color){
+  return xiangqiPseudoMoves(board, color).filter(function(m){
+    return !xiangqiInCheck(xiangqiApply(board, m).board, color);
+  });
+}
+function onXiangqiTap(idx){
+  var seat = validateTurnTap();
+  if (!seat) return;
+  var myColor = state.seats[seat].color;
+  if (selected !== null){
+    var hit = xiangqiLegalMoves(state.board, myColor).some(function(m){
+      return m.from === selected && m.to === idx;
+    });
+    if (hit){ doXiangqiMove(selected, idx); return; }
+  }
+  var cell = state.board[idx];
+  if (cell && cell[0] === myColor){
+    if (selected === idx){ selected = null; renderBoard(); return; }
+    selected = idx;
+    var n = xiangqiLegalMoves(state.board, myColor)
+      .filter(function(m){ return m.from === idx; }).length;
+    setNotice(n ? "已選" + XQ_NAME[myColor][cell[1]] + "，點亮起的位置移動" :
+      "這子目前沒有合法步，換一子");
+    renderBoard();
+    return;
+  }
+  if (cell){ setNotice("那是對方的棋，選自己的" + colorLabel("xiangqi", myColor) + "棋"); return; }
+  selected = null;
+  renderBoard();
+}
+function doXiangqiMove(from, to){
+  var seat = actorSeatForAction();
+  mutate(function(draft){
+    if (draft.phase !== "playing" || draft.turn !== seat)
+      return {changed:false, notice:"還沒輪到你"};
+    var color = draft.seats[seat].color;
+    var legal = xiangqiLegalMoves(draft.board, color).some(function(m){
+      return m.from === from && m.to === to;
+    });
+    if (!legal) return {changed:false, notice:"這一步不合規則"};
+    var piece = draft.board[from];
+    var applied = xiangqiApply(draft.board, {from:from, to:to});
+    draft.board = applied.board;
+    if (applied.captured)
+      draft.captured[seat].push({c:applied.captured[0], k:applied.captured[1]});
+    draft.moveCount++;
+    draft.lastMove = {type: applied.captured ? "capture" : "move",
+      from:from, to:to, seat:seat, at:Date.now()};
+    var name = draft.seats[seat].name;
+    var foe = otherSeat(seat), foeColor = xqOpp(color);
+    var foeMoves = xiangqiLegalMoves(draft.board, foeColor);
+    var foeCheck = xiangqiInCheck(draft.board, foeColor);
+    draft.lastAction = name + " " + colorLabel("xiangqi", color) +
+      XQ_NAME[color][piece[1]] +
+      (applied.captured
+        ? " 吃掉" + XQ_NAME[applied.captured[0]][applied.captured[1]]
+        : " 移動");
+    draft.drawOffer = null; draft.restartOffer = null;
+    if (!foeMoves.length){
+      draft.phase = "finished"; draft.winner = seat;
+      draft.winReason = foeCheck ? "絕殺" : "困斃（對方無棋可走）";
+      draft.lastAction += "，" + draft.winReason + "！";
+      return {changed:true, sound:"win",
+        sys:seatLabel(seat, draft) + " 獲勝：" + draft.winReason};
+    }
+    if (foeCheck) draft.lastAction += "，將軍！";
+    draft.turn = foe;
+    return {changed:true,
+      sound: foeCheck || applied.captured ? "capture" : "move",
+      notice: foeCheck && mode === "ai" && seat === "B" ? "AI 將軍！" : ""};
+  });
+}
+
 function doResign(){
   var seat = actorSeatForAction();
   if (!seat) return;
@@ -1551,12 +2271,22 @@ function doResign(){
 function doDrawOffer(){
   var seat = actorSeatForAction();
   if (!seat) return;
-  mutate(function(draft){
+  var ok = mutate(function(draft){
     if (draft.phase !== "playing") return {changed:false, notice:"棋局進行中才能求和"};
     if (draft.drawOffer === seat) return {changed:false, notice:"已經送出求和，等對方回覆"};
     draft.drawOffer = seat;
     return {changed:true, notice:"已送出求和，等對方同意", sys:draft.seats[seat].name + " 提出求和"};
   });
+  if (ok && mode === "ai" && state && state.drawOffer === "A"){
+    var token = aiToken;
+    setTimeout(function(){
+      if (mode !== "ai" || token !== aiToken || !state || state.drawOffer !== "A") return;
+      aiActing = true;
+      /* AI accepts on easy, or when it is not clearly ahead on material */
+      doDrawRespond(aiDifficulty === "easy" || aiMaterialBalance() <= 0);
+      aiActing = false;
+    }, 700);
+  }
 }
 function doDrawRespond(accept){
   var seat = mode === "local" && state.drawOffer ? otherSeat(state.drawOffer) : actorSeatForAction();
@@ -1583,7 +2313,7 @@ function doDrawCancel(){
   });
 }
 function opponentOnline(){
-  if (mode === "local") return true;
+  if (mode === "local" || mode === "ai") return true;
   if (!state) return false;
   var me = mySeat(); if (!me) return false;
   var foe = state.seats[otherSeat(me)];
@@ -1592,6 +2322,7 @@ function opponentOnline(){
 function doRestartRequest(){
   var seat = actorSeatForAction();
   if (!seat) return;
+  if (mode === "ai"){ cancelAi(); doRestartNow(); return; }
   if (mode === "room" && !opponentOnline()){
     confirmAction = "restart-now";
     renderAll();
@@ -1669,6 +2400,510 @@ function claimSeatIfNeeded(){
   });
 }
 
+/* ===================== AI opponent ===================== */
+/* Pure front-end AI for all five games. Seat B is the AI, seat A the human.
+   Thinking runs in a setTimeout so the UI paints "AI 思考中" first. */
+function cancelAi(){
+  aiToken++;
+  if (aiTimer){ clearTimeout(aiTimer); aiTimer = null; }
+  aiThinking = false;
+  aiActing = false;
+}
+function maybeScheduleAI(){
+  if (mode !== "ai" || !state || state.phase !== "playing" ||
+      state.turn !== "B" || aiThinking || pendingPromotion) return;
+  aiThinking = true;
+  var token = aiToken, rev = state.rev;
+  var delay = 550;
+  /* Let the player see a lingering ghost piece before the AI moves. */
+  if (state.lastMove && state.lastMove.ghost && state.lastMove.at){
+    var remain = 3100 - (Date.now() - state.lastMove.at);
+    if (remain > delay) delay = remain;
+  }
+  renderStatus(); renderStatusBar(); renderControls();
+  aiTimer = setTimeout(function(){
+    aiTimer = null;
+    if (mode !== "ai" || token !== aiToken || !state ||
+        state.phase !== "playing" || state.turn !== "B" || state.rev !== rev){
+      aiThinking = false;
+      return;
+    }
+    var action = null;
+    try{ action = aiChooseAction(); }catch(e){ action = null; }
+    aiThinking = false;
+    if (!action){ renderAll(); return; }
+    aiActing = true;
+    try{ aiExecute(action); }catch(e){ /* never wedge the game */ }
+    aiActing = false;
+    renderAll(); /* schedules the next AI step if a 連吃 continues */
+  }, delay);
+}
+function aiExecute(action){
+  var gt = gameTypeOf(state);
+  if (gt === "anqi"){
+    if (action.type === "flip") doFlip(action.idx);
+    else if (action.type === "end") doEndChain();
+    else doMove(action.from, action.to);
+  } else if (gt === "gomoku") onGomokuTap(action.idx);
+  else if (gt === "checkers") doCheckersMove(action.from, action.to, action.path);
+  else if (gt === "chess") doChessMove(action.from, action.to, action.promo || null);
+  else if (gt === "xiangqi") doXiangqiMove(action.from, action.to);
+}
+function aiChooseAction(){
+  var gt = gameTypeOf(state);
+  if (gt === "anqi") return aiChooseAnqi();
+  if (gt === "gomoku") return {idx:aiChooseGomoku()};
+  if (gt === "checkers") return aiChooseCheckers();
+  if (gt === "chess") return aiChooseChess();
+  return aiChooseXiangqi();
+}
+/* >0 when the AI is ahead on material (used for draw offers). */
+function aiMaterialBalance(){
+  if (!state) return 0;
+  var gt = gameTypeOf(state), i, p, bal = 0;
+  if (gt === "chess" || gt === "xiangqi"){
+    var vals = gt === "chess" ? CHESS_VAL : XQ_VAL;
+    var aiColor = state.seats.B.color;
+    state.board.forEach(function(v){
+      if (v) bal += (v[0] === aiColor ? 1 : -1) * (vals[v[1]] || 0);
+    });
+    return bal;
+  }
+  if (gt === "anqi" && state.seats.B.color){
+    for (i = 0; i < CELLS; i++){
+      p = state.board[i];
+      if (p && p.up)
+        bal += (p.c === state.seats.B.color ? 1 : -1) * ANQI_W[p.k];
+    }
+    return bal;
+  }
+  if (gt === "checkers")
+    return checkersProgress(state.board, state.seats.B.color) -
+      checkersProgress(state.board, state.seats.A.color);
+  return 0;
+}
+function aiNoise(scale){ return (Math.random() * 2 - 1) * scale; }
+function aiPickBest(scored, noise){
+  /* scored: [{action, score}] -> best action with difficulty noise */
+  var best = null, bestVal = -Infinity;
+  scored.forEach(function(s){
+    var v = s.score + aiNoise(noise);
+    if (v > bestVal){ bestVal = v; best = s.action; }
+  });
+  return best;
+}
+
+/* ----- gomoku AI: attack/defence pattern scoring ----- */
+function gomokuCellScore(board, idx, color){
+  var r = Math.floor(idx / GOMOKU_SIZE), c = idx % GOMOKU_SIZE;
+  var dirs = [[0,1],[1,0],[1,1],[1,-1]], total = 0;
+  var table = [0, 12, 140, 1700, 32000, 1000000];
+  dirs.forEach(function(d){
+    var best = 0;
+    for (var start = -4; start <= 0; start++){
+      var cnt = 0, blocked = false;
+      for (var s = 0; s < 5; s++){
+        var nr = r + d[0] * (start + s), nc = c + d[1] * (start + s);
+        if (nr < 0 || nr >= GOMOKU_SIZE || nc < 0 || nc >= GOMOKU_SIZE){
+          blocked = true; break;
+        }
+        var v = board[nr * GOMOKU_SIZE + nc];
+        if (v === color) cnt++;
+        else if (v) { blocked = true; break; }
+      }
+      if (!blocked) best = Math.max(best, table[cnt + 1]);
+    }
+    total += best;
+  });
+  /* slight centre preference */
+  total += Math.max(0, 14 - (Math.abs(r - 7) + Math.abs(c - 7)));
+  return total;
+}
+function aiChooseGomoku(){
+  var board = state.board;
+  var myColor = state.seats.B.color, foeColor = state.seats.A.color;
+  var candidates = {}, i, r, c, dr, dc;
+  var anyStone = false;
+  for (i = 0; i < board.length; i++){
+    if (!board[i]) continue;
+    anyStone = true;
+    r = Math.floor(i / GOMOKU_SIZE); c = i % GOMOKU_SIZE;
+    for (dr = -2; dr <= 2; dr++) for (dc = -2; dc <= 2; dc++){
+      var nr = r + dr, nc = c + dc;
+      if (nr < 0 || nr >= GOMOKU_SIZE || nc < 0 || nc >= GOMOKU_SIZE) continue;
+      if (!board[nr * GOMOKU_SIZE + nc]) candidates[nr * GOMOKU_SIZE + nc] = true;
+    }
+  }
+  if (!anyStone) return 7 * GOMOKU_SIZE + 7;
+  var defFactor = aiDifficulty === "easy" ? 0.5 : aiDifficulty === "hard" ? 1.0 : 0.92;
+  var scored = Object.keys(candidates).map(function(key){
+    var idx = Number(key);
+    return {idx:idx, score: gomokuCellScore(board, idx, myColor) +
+      defFactor * gomokuCellScore(board, idx, foeColor)};
+  });
+  scored.sort(function(a,b){ return b.score - a.score; });
+  if (aiDifficulty === "hard" && scored.length > 1 && scored[0].score < 900000){
+    /* 2-ply: after my move, how strong is the opponent's best reply? */
+    scored.slice(0, 8).forEach(function(s){
+      board[s.idx] = myColor;
+      var oppBest = 0;
+      Object.keys(candidates).forEach(function(key){
+        var idx = Number(key);
+        if (board[idx]) return;
+        var v = gomokuCellScore(board, idx, foeColor) +
+          0.92 * gomokuCellScore(board, idx, myColor);
+        if (v > oppBest) oppBest = v;
+      });
+      board[s.idx] = null;
+      s.score -= 0.82 * oppBest;
+    });
+    scored.sort(function(a,b){ return b.score - a.score; });
+  }
+  var noise = aiDifficulty === "easy" ? 900 : aiDifficulty === "hard" ? 30 : 160;
+  if (aiDifficulty === "easy" && Math.random() < 0.22 && scored.length > 3)
+    return scored[Math.floor(Math.random() * Math.min(6, scored.length))].idx;
+  return aiPickBest(scored.map(function(s){
+    return {action:s.idx, score:s.score};
+  }), noise);
+}
+
+/* ----- chinese checkers AI: greedy advance + chained jumps ----- */
+function checkersEval(board, color){
+  var foe = color === "red" ? "green" : "red", score = 0, i, cell;
+  for (i = 0; i < CHECKERS_CELLS.length; i++){
+    if (!board[i]) continue;
+    cell = CHECKERS_CELLS[i];
+    var adv = board[i] === "red" ? -cell.z : cell.z;
+    var v = adv * 3;
+    if (cell.camp === (board[i] === "red" ? "green" : "red")) v += 26;
+    else if (cell.camp === board[i]) v -= 6;
+    score += board[i] === color ? v : -v;
+  }
+  return score;
+}
+function checkersAllMoves(board, color){
+  var out = [], i;
+  for (i = 0; i < board.length; i++){
+    if (board[i] !== color) continue;
+    var dests = checkersDestinations(board, i);
+    Object.keys(dests).forEach(function(key){
+      out.push({from:i, to:Number(key), path:dests[key]});
+    });
+  }
+  return out;
+}
+function aiChooseCheckers(){
+  var board = state.board, myColor = state.seats.B.color;
+  var foeColor = state.seats.A.color;
+  var base = checkersEval(board, myColor);
+  var scored = checkersAllMoves(board, myColor).map(function(m){
+    var next = board.slice();
+    next[m.to] = myColor; next[m.from] = null;
+    var jumps = 0;
+    for (var i = 1; i < m.path.length; i++)
+      if (CHECKERS_NEIGHBORS[m.path[i - 1]].indexOf(m.path[i]) === -1) jumps++;
+    return {action:m, board:next,
+      score:(checkersEval(next, myColor) - base) + jumps * 2.2};
+  });
+  if (!scored.length) return null;
+  scored.sort(function(a,b){ return b.score - a.score; });
+  if (aiDifficulty === "hard"){
+    scored.slice(0, 10).forEach(function(s){
+      var oppBase = checkersEval(s.board, foeColor), oppBest = 0;
+      checkersAllMoves(s.board, foeColor).forEach(function(m){
+        var next = s.board.slice();
+        next[m.to] = foeColor; next[m.from] = null;
+        var gain = checkersEval(next, foeColor) - oppBase;
+        if (gain > oppBest) oppBest = gain;
+      });
+      s.score -= 0.75 * oppBest;
+    });
+  }
+  var noise = aiDifficulty === "easy" ? 14 : aiDifficulty === "hard" ? 0.6 : 3.5;
+  if (aiDifficulty === "easy" && Math.random() < 0.25)
+    return scored[Math.floor(Math.random() * Math.min(8, scored.length))].action;
+  return aiPickBest(scored, noise);
+}
+
+/* ----- anqi AI: public-information heuristic (never peeks) ----- */
+var ANQI_W = {jiang:100, shi:75, xiang:55, che:45, ma:35, pao:30, zu:12};
+function anqiPublicScore(board, myColor){
+  var score = 0, i, p;
+  for (i = 0; i < CELLS; i++){
+    p = board[i];
+    if (!p || !p.up) continue;
+    score += (p.c === myColor ? 1 : -1) * ANQI_W[p.k];
+  }
+  /* threats: a face-up piece an enemy neighbour can take is at risk */
+  for (i = 0; i < CELLS; i++){
+    p = board[i];
+    if (!p || !p.up) continue;
+    var r = Math.floor(i / COLS), c = i % COLS;
+    [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){
+      var nr = r + d[0], nc = c + d[1];
+      if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) return;
+      var q = board[nr * COLS + nc];
+      if (q && q.up && q.c !== p.c && canCaptureAdjacent(q, p))
+        score += (p.c === myColor ? -0.32 : 0.32) * ANQI_W[p.k];
+    });
+    if (p.k === "pao"){
+      captureTargets(board, i).forEach(function(t){
+        var q = board[t];
+        if (q && q.up && q.c !== p.c)
+          score += (p.c === myColor ? 0.22 : -0.22) * ANQI_W[q.k];
+      });
+    }
+  }
+  return score;
+}
+/* Composition of the still-hidden pieces, from public info only:
+   full set minus face-up pieces minus both captured trays. */
+function anqiHiddenPool(){
+  var pool = {}, i;
+  ["r","b"].forEach(function(c){
+    Object.keys(PIECE_COUNT).forEach(function(k){
+      pool[c + k] = PIECE_COUNT[k];
+    });
+  });
+  state.board.forEach(function(p){ if (p && p.up) pool[p.c + p.k]--; });
+  ["A","B"].forEach(function(seat){
+    (state.captured[seat] || []).forEach(function(p){ pool[p.c + p.k]--; });
+  });
+  var list = [], total = 0;
+  Object.keys(pool).forEach(function(key){
+    if (pool[key] > 0){
+      list.push({c:key[0], k:key.slice(1), n:pool[key]});
+      total += pool[key];
+    }
+  });
+  return {list:list, total:total};
+}
+/* Expected value of chain-eating a face-down piece with attacker p. */
+function anqiGambleEV(p, myColor, pool){
+  if (!pool.total) return -999;
+  var ev = 0;
+  pool.list.forEach(function(e){
+    var prob = e.n / pool.total, gain;
+    if (beatsBySize(p, e)){
+      gain = e.c === myColor ? -0.9 * ANQI_W[e.k] : ANQI_W[e.k];
+      gain += 5; /* position + possible chain continuation */
+    } else {
+      gain = -ANQI_W[p.k] +
+        (e.c === myColor ? 0.18 * ANQI_W[e.k] : -0.12 * ANQI_W[e.k]);
+    }
+    ev += prob * gain;
+  });
+  return ev;
+}
+function aiChooseAnqi(){
+  var board = state.board;
+  var myColor = state.seats.B.color;
+  var chain = chainOf(state);
+  var faceDown = [];
+  board.forEach(function(p, i){ if (p && !p.up) faceDown.push(i); });
+  if (!myColor){
+    return {type:"flip", idx:faceDown[Math.floor(Math.random() * faceDown.length)]};
+  }
+  var pool = anqiHiddenPool();
+  var base = anqiPublicScore(board, myColor);
+  var noise = aiDifficulty === "easy" ? 26 : aiDifficulty === "hard" ? 1.6 : 7;
+  function captureValue(from, to){
+    var atk = board[from], target = board[to];
+    if (!target.up) return anqiGambleEV(atk, myColor, pool);
+    var next = board.slice();
+    next[to] = atk; next[from] = null;
+    var v = ANQI_W[target.k] + (anqiPublicScore(next, myColor) - base) * 0.7;
+    /* chain continuation potential from the landing cell */
+    if (captureModeOf(state) === "chain"){
+      var cont = captureTargets(next, to), bestCont = 0;
+      cont.forEach(function(t){
+        var q = next[t];
+        var cv = q.up ? ANQI_W[q.k] * 0.55
+          : Math.max(0, anqiGambleEV(atk, myColor, pool)) * 0.5;
+        if (cv > bestCont) bestCont = cv;
+      });
+      v += bestCont;
+    }
+    return v;
+  }
+  if (chain){
+    var targets = captureTargets(board, chain.idx);
+    var scoredChain = targets.map(function(to){
+      return {action:{type:"move", from:chain.idx, to:to},
+        score:captureValue(chain.idx, to)};
+    });
+    scoredChain.push({action:{type:"end"},
+      score: aiDifficulty === "hard" ? -2 : 2});
+    if (aiDifficulty === "easy" && Math.random() < 0.3)
+      return {type:"end"};
+    return aiPickBest(scoredChain, noise);
+  }
+  var chainMode = captureModeOf(state) === "chain";
+  var scored = [];
+  /* flips */
+  var myFaceUp = 0, foeFaceUp = 0;
+  board.forEach(function(p){
+    if (p && p.up) { if (p.c === myColor) myFaceUp++; else foeFaceUp++; }
+  });
+  faceDown.forEach(function(idx){
+    var v = 16;
+    var r = Math.floor(idx / COLS), c = idx % COLS;
+    [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){
+      var nr = r + d[0], nc = c + d[1];
+      if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) return;
+      var q = board[nr * COLS + nc];
+      if (!q || !q.up) return;
+      if (q.c === myColor) v += q.k === "pao" ? 5 : POWER[q.k] * 0.8;
+      else v -= POWER[q.k] * 1.1;
+    });
+    if (!myFaceUp) v += 30;
+    scored.push({action:{type:"flip", idx:idx}, score:v});
+  });
+  /* moves and captures of my face-up pieces */
+  board.forEach(function(p, from){
+    if (!p || !p.up || p.c !== myColor) return;
+    pieceTargets(board, from, chainMode).forEach(function(to){
+      var target = board[to], v;
+      if (target) v = captureValue(from, to);
+      else {
+        var next = board.slice();
+        next[to] = p; next[from] = null;
+        v = (anqiPublicScore(next, myColor) - base) * 0.9 + 1;
+      }
+      scored.push({action:{type:"move", from:from, to:to}, score:v});
+    });
+  });
+  if (!scored.length)
+    return faceDown.length ? {type:"flip", idx:faceDown[0]} : null;
+  return aiPickBest(scored, noise);
+}
+
+/* ----- chess / xiangqi AI: minimax with alpha-beta ----- */
+var CHESS_VAL = {P:100, N:320, B:330, R:500, Q:900, K:20000};
+function chessEval(board){
+  var score = 0, i, p, r, c;
+  for (i = 0; i < 64; i++){
+    p = board[i];
+    if (!p) continue;
+    r = Math.floor(i / 8); c = i % 8;
+    var adv = p[0] === "w" ? 7 - r : r;
+    var centre = 7 - (Math.abs(r - 3.5) + Math.abs(c - 3.5));
+    var bonus = 0;
+    if (p[1] === "P") bonus = adv * adv * 1.6 + (c >= 2 && c <= 5 ? 6 : 0);
+    else if (p[1] === "N" || p[1] === "B") bonus = centre * 4;
+    else if (p[1] === "Q") bonus = centre * 1.5;
+    else if (p[1] === "K") bonus = (c <= 2 || c >= 5 ? 14 : 0) - adv * 3;
+    score += (p[0] === "w" ? 1 : -1) * (CHESS_VAL[p[1]] + bonus);
+  }
+  return score;
+}
+function chessSearch(pos, color, depth, alpha, beta, ply){
+  var moves = chessLegalMoves(pos, color);
+  if (!moves.length)
+    return chessInCheck(pos.board, color)
+      ? (color === "w" ? -1 : 1) * (100000 - ply) : 0;
+  if (depth === 0 || (pos.halfmoveClock || 0) >= 100)
+    return chessEval(pos.board);
+  moves.sort(function(a,b){
+    var av = pos.board[a.to] ? CHESS_VAL[pos.board[a.to][1]] : 0;
+    var bv = pos.board[b.to] ? CHESS_VAL[pos.board[b.to][1]] : 0;
+    return bv - av;
+  });
+  var i, val;
+  if (color === "w"){
+    val = -Infinity;
+    for (i = 0; i < moves.length; i++){
+      val = Math.max(val, chessSearch(chessApply(pos, moves[i]).pos,
+        "b", depth - 1, alpha, beta, ply + 1));
+      alpha = Math.max(alpha, val);
+      if (alpha >= beta) break;
+    }
+  } else {
+    val = Infinity;
+    for (i = 0; i < moves.length; i++){
+      val = Math.min(val, chessSearch(chessApply(pos, moves[i]).pos,
+        "w", depth - 1, alpha, beta, ply + 1));
+      beta = Math.min(beta, val);
+      if (alpha >= beta) break;
+    }
+  }
+  return val;
+}
+function aiChooseChess(){
+  var pos = chessPosOf(state), color = state.seats.B.color;
+  var depth = aiDifficulty === "easy" ? 1 : aiDifficulty === "hard" ? 3 : 2;
+  var noise = aiDifficulty === "easy" ? 150 : aiDifficulty === "hard" ? 4 : 22;
+  var moves = chessLegalMoves(pos, color);
+  if (!moves.length) return null;
+  var scored = moves.map(function(m){
+    var v = chessSearch(chessApply(pos, m).pos, chessOpp(color),
+      depth - 1, -Infinity, Infinity, 1);
+    return {action:m, score:(color === "w" ? v : -v)};
+  });
+  return aiPickBest(scored, noise);
+}
+var XQ_VAL = {K:10000, R:600, H:270, C:300, A:120, E:120, P:60};
+function xiangqiEval(board){
+  var score = 0, i, p, r, c;
+  for (i = 0; i < 90; i++){
+    p = board[i];
+    if (!p) continue;
+    r = Math.floor(i / 9); c = i % 9;
+    var bonus = 0;
+    if (p[1] === "P"){
+      var crossed = p[0] === "r" ? r <= 4 : r >= 5;
+      var adv = p[0] === "r" ? 9 - r : r;
+      bonus = crossed ? 55 + adv * 7 + (c === 4 ? 12 : 0) : adv * 2;
+    } else if (p[1] === "H") bonus = (4 - Math.abs(c - 4)) * 5;
+    else if (p[1] === "C") bonus = c === 4 ? 16 : 4;
+    else if (p[1] === "R") bonus = 6;
+    score += (p[0] === "r" ? 1 : -1) * (XQ_VAL[p[1]] + bonus);
+  }
+  return score;
+}
+function xiangqiSearch(board, color, depth, alpha, beta, ply){
+  var moves = xiangqiLegalMoves(board, color);
+  if (!moves.length) return (color === "r" ? -1 : 1) * (100000 - ply);
+  if (depth === 0) return xiangqiEval(board);
+  moves.sort(function(a,b){
+    var av = board[a.to] ? XQ_VAL[board[a.to][1]] : 0;
+    var bv = board[b.to] ? XQ_VAL[board[b.to][1]] : 0;
+    return bv - av;
+  });
+  var i, val;
+  if (color === "r"){
+    val = -Infinity;
+    for (i = 0; i < moves.length; i++){
+      val = Math.max(val, xiangqiSearch(xiangqiApply(board, moves[i]).board,
+        "b", depth - 1, alpha, beta, ply + 1));
+      alpha = Math.max(alpha, val);
+      if (alpha >= beta) break;
+    }
+  } else {
+    val = Infinity;
+    for (i = 0; i < moves.length; i++){
+      val = Math.min(val, xiangqiSearch(xiangqiApply(board, moves[i]).board,
+        "r", depth - 1, alpha, beta, ply + 1));
+      beta = Math.min(beta, val);
+      if (alpha >= beta) break;
+    }
+  }
+  return val;
+}
+function aiChooseXiangqi(){
+  var color = state.seats.B.color;
+  var depth = aiDifficulty === "easy" ? 1 : aiDifficulty === "hard" ? 3 : 2;
+  var noise = aiDifficulty === "easy" ? 130 : aiDifficulty === "hard" ? 4 : 20;
+  var moves = xiangqiLegalMoves(state.board, color);
+  if (!moves.length) return null;
+  var scored = moves.map(function(m){
+    var v = xiangqiSearch(xiangqiApply(state.board, m).board, xqOpp(color),
+      depth - 1, -Infinity, Infinity, 1);
+    return {action:m, score:(color === "r" ? v : -v)};
+  });
+  return aiPickBest(scored, noise);
+}
+
 /* ---------- chat ---------- */
 function addChatMsg(msg, publish){
   if (chatMsgs.some(function(m){ return m.id === msg.id; })) return;
@@ -1684,6 +2919,21 @@ function sendChat(text){
   var seat = mode === "local" ? state.turn : mySeat();
   var name = mode === "local" && state && state.seats[seat] ? state.seats[seat].name : myName;
   addChatMsg({id:randId("m"), from:CLIENT_ID, name:name, seat:seat, text:text, at:Date.now()}, true);
+  if (mode === "ai"){
+    var replies = ["好棋！", "這步有意思，我想想…", "哈哈，來吧！",
+      "別小看我喔", "下得不錯，繼續！", "嗯…這局很刺激"];
+    if (text.indexOf("再來") !== -1) replies = ["好啊，按重新開局再來一局！"];
+    else if (text.indexOf("快") !== -1) replies = ["來了來了，馬上走！"];
+    else if (text.indexOf("你好") !== -1) replies = ["你好！請多指教，開始吧"];
+    var reply = replies[Math.floor(Math.random() * replies.length)];
+    var token = aiToken;
+    setTimeout(function(){
+      if (mode !== "ai" || token !== aiToken) return;
+      addChatMsg({id:randId("m"), from:"ai",
+        name:"AI（" + aiDiffLabel(aiDifficulty) + "）", seat:"B",
+        text:reply, at:Date.now()}, false);
+    }, 800 + Math.random() * 700);
+  }
 }
 function systemChat(text){
   if (!text) return;
@@ -1965,6 +3215,8 @@ function setUrlRoom(code){
   }catch(e){ /* sandboxed iframe may refuse */ }
 }
 function enterRoom(code, intentKind){
+  cancelAi();
+  pendingPromotion = null;
   roomCode = code;
   intent = intentKind;
   mode = "room";
@@ -2041,6 +3293,8 @@ function finishReconnectSync(){
 }
 function leaveRoom(){
   if (expanded) setExpanded(false);
+  cancelAi();
+  pendingPromotion = null;
   if (mode === "room") disconnect();
   mode = "lobby"; intent = null; state = null; chatMsgs = [];
   selected = null; confirmAction = null;
@@ -2050,6 +3304,8 @@ function leaveRoom(){
   setUrlRoom("");
 }
 function startLocal(){
+  cancelAi();
+  pendingPromotion = null;
   mode = "local"; intent = null;
   state = freshGame({id:"localA", name:myName || "玩家一", color:null}, Date.now(),
     selectedGame, {gomokuFirst:gomokuFirstChoice});
@@ -2065,6 +3321,43 @@ function startLocal(){
   document.getElementById("chatHint").textContent = "同機模式，訊息留在這支手機";
   renderAll();
 }
+function startAI(){
+  cancelAi();
+  mode = "ai"; intent = null;
+  state = freshGame({id:CLIENT_ID, name:myName || "玩家", color:null}, Date.now(),
+    selectedGame, {gomokuFirst:gomokuFirstChoice, aiDifficulty:aiDifficulty});
+  state.seats.B = {id:"ai", name:"AI（" + aiDiffLabel(aiDifficulty) + "）", color:null};
+  initGameBoard(state, true);
+  state.lastAction = "跟 AI 下" + GAME_META[selectedGame].name +
+    "（" + aiDiffLabel(aiDifficulty) + "）。" + gameStartText(state);
+  chatMsgs = [];
+  selected = null; confirmAction = null; noticeText = "";
+  pendingPromotion = null;
+  document.getElementById("lobby").classList.add("hidden");
+  document.getElementById("room").classList.remove("hidden");
+  document.getElementById("roomCodeLabel").classList.add("hidden");
+  document.getElementById("copyCodeBtn").classList.add("hidden");
+  document.getElementById("chatHint").textContent = "跟 AI 聊聊，AI 會回話";
+  renderAll();
+  systemChat("AI（" + aiDiffLabel(aiDifficulty) + "）加入" +
+    GAME_META[selectedGame].name + "，祝你好運！");
+}
+function setAiDifficulty(next){
+  if (["easy","normal","hard"].indexOf(next) === -1) return;
+  aiDifficulty = next;
+  document.querySelectorAll("#aiDiffSeg button").forEach(function(btn){
+    var active = btn.getAttribute("data-diff") === next;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  if (mode === "ai" && state){
+    state.aiDifficulty = next;
+    if (state.seats.B)
+      state.seats.B.name = "AI（" + aiDiffLabel(next) + "）";
+    setNotice("AI 難度切換為「" + aiDiffLabel(next) + "」");
+    renderAll();
+  }
+}
 
 /* ---------- rendering ---------- */
 function setNotice(msg){
@@ -2076,8 +3369,9 @@ function renderConn(){
   var el = document.getElementById("connLabel");
   var text = document.getElementById("connText");
   if (!el) return;
-  if (mode === "local"){
-    el.className = "conn online"; text.textContent = "同機雙人模式";
+  if (mode === "local" || mode === "ai"){
+    el.className = "conn online";
+    text.textContent = mode === "ai" ? "AI 對戰（" + aiDiffLabel(aiDifficulty) + "）" : "同機雙人模式";
     return;
   }
   el.className = "conn " + (connStatus === "online" ? "online" : connStatus === "offline" ? "offline" : "");
@@ -2088,7 +3382,7 @@ function renderConn(){
   renderStatusBar();
 }
 function seatOnline(seat){
-  if (mode === "local") return true;
+  if (mode === "local" || mode === "ai") return true;
   if (!state || !state.seats[seat]) return false;
   if (state.seats[seat].id === CLIENT_ID) return connStatus === "online";
   return !!presence[state.seats[seat].id];
@@ -2108,7 +3402,7 @@ function playerCard(seat){
     html += '<div class="pmeta">';
     if (s.color){
       var badgeCls = ["red","black","white","green"].indexOf(s.color) !== -1 ? s.color :
-        (s.color === "r" ? "red" : "black");
+        s.color === "r" ? "red" : s.color === "w" ? "white" : "black";
       html += '<span class="color-badge ' + badgeCls + '">' +
         colorLabel(gt, s.color) + "方</span>";
     } else html += '<span class="color-badge none">顏色未定</span>';
@@ -2120,6 +3414,11 @@ function playerCard(seat){
       html += "<span>" + stones + " 子</span>";
     } else if (gt === "checkers" && s.color)
       html += "<span>進陣地 " + checkersProgress(state.board, s.color) + "/10</span>";
+    else if ((gt === "chess" || gt === "xiangqi") && s.color){
+      var mine = 0;
+      state.board.forEach(function(v){ if (v && v[0] === s.color) mine++; });
+      html += "<span>剩 " + mine + " 子</span>";
+    }
     html += "<span>" + (seatOnline(seat) ? "在線" : "離線") + "</span>";
     if (isTurn) html += "<span>輪到他</span>";
     html += "</div>";
@@ -2174,7 +3473,9 @@ function renderStatus(){
   } else {
     var gt = gameTypeOf(state);
     var colorsKnown = state.seats.A && state.seats.A.color;
-    if (mode === "local"){
+    if (mode === "ai" && state.turn === "B"){
+      el.textContent = "AI 思考中…（" + aiDiffLabel(aiDifficulty) + "）";
+    } else if (mode === "local"){
       el.textContent = "輪到 " + seatLabel(state.turn) +
         (gt === "anqi" && !colorsKnown ? " 翻第一隻棋" : "");
     } else if (!me){
@@ -2205,6 +3506,25 @@ function trayHtml(seat){
       '/10</span><span class="tray-pieces">' + dots + "</span>";
   }
   if (gt === "gomoku") return "";
+  if (gt === "chess" || gt === "xiangqi"){
+    var capVals = gt === "chess" ? CHESS_VAL : XQ_VAL;
+    var cap = (state.captured[seat] || []).slice()
+      .sort(function(a,b){ return (capVals[b.k] || 0) - (capVals[a.k] || 0); });
+    var capHtml = '<span class="tray-label">' +
+      esc(state.seats[seat].name) + ' 吃掉</span><span class="tray-pieces">';
+    if (!cap.length) capHtml += '<span class="tray-label">還沒吃到子</span>';
+    cap.forEach(function(p){
+      if (gt === "chess")
+        capHtml += '<span style="font-size:24px;line-height:1;color:' +
+          (p.c === "w" ? "#fffdf4" : "#221d16") +
+          ';text-shadow:0 1px 2px rgba(0,0,0,.6)">' +
+          CHESS_GLYPH[p.c][p.k] + "</span>";
+      else
+        capHtml += '<span class="mini-disc ' + (p.c === "r" ? "red" : "black") +
+          '">' + XQ_NAME[p.c][p.k] + "</span>";
+    });
+    return capHtml + "</span>";
+  }
   var pieces = (state.captured[seat] || []).slice()
     .sort(function(a,b){ return POWER[b.k] - POWER[a.k]; });
   var label = state.seats[seat].name + " 吃掉";
@@ -2235,9 +3555,121 @@ function renderBoard(){
   document.getElementById("anqiWrap").classList.toggle("hidden", gt !== "anqi");
   document.getElementById("gomokuWrap").classList.toggle("hidden", gt !== "gomoku");
   document.getElementById("checkersWrap").classList.toggle("hidden", gt !== "checkers");
+  document.getElementById("chessWrap").classList.toggle("hidden", gt !== "chess");
+  document.getElementById("xiangqiWrap").classList.toggle("hidden", gt !== "xiangqi");
   if (gt === "gomoku") renderGomokuBoard();
   else if (gt === "checkers") renderCheckersBoard();
+  else if (gt === "chess") renderChessBoard();
+  else if (gt === "xiangqi") renderXiangqiBoard();
   else renderAnqiBoard();
+}
+/* The anqi ghost piece (chain-eaten face-down piece, or the attacker
+   that died eating wrong) lingers 3s on its cell, then vanishes. */
+function ghostActive(){
+  if (!state || gameTypeOf(state) !== "anqi" || !state.lastMove ||
+      !state.lastMove.ghost || !state.lastMove.at) return null;
+  if (Date.now() - state.lastMove.at >= 3000) return null;
+  return state.lastMove;
+}
+function scheduleGhostRender(){
+  if (ghostTimer){ clearTimeout(ghostTimer); ghostTimer = null; }
+  var g = ghostActive();
+  if (!g) return;
+  ghostTimer = setTimeout(function(){
+    ghostTimer = null;
+    renderBoard();
+  }, 3050 - (Date.now() - g.at));
+}
+function renderChessBoard(){
+  var el = document.getElementById("chessBoard");
+  if (!el) return;
+  var board = state ? state.board : chessInitialBoard();
+  var targets = {};
+  if (state && selected !== null && canActNow()){
+    var myColor = state.seats[actorSeatForAction()].color;
+    chessLegalMoves(chessPosOf(state), myColor).forEach(function(m){
+      if (m.from === selected) targets[m.to] = true;
+    });
+  }
+  var checkColor = null;
+  if (state && state.phase === "playing" &&
+      chessInCheck(board, state.seats[state.turn].color))
+    checkColor = state.seats[state.turn].color;
+  var html = "";
+  for (var i = 0; i < 64; i++){
+    var r = Math.floor(i / 8), c = i % 8, v = board[i];
+    var cls = "sq " + ((r + c) % 2 === 0 ? "light" : "dark");
+    if (state && state.lastMove){
+      if (state.lastMove.from === i) cls += " last-from";
+      if (state.lastMove.to === i) cls += " last-to";
+    }
+    if (selected === i) cls += " selected";
+    if (v && checkColor && v === checkColor + "K") cls += " check";
+    var isTarget = !!targets[i];
+    if (isTarget && v) cls += " capture-target";
+    var label = "第" + (8 - r) + "列第" + (c + 1) + "行" +
+      (v ? "，" + colorLabel("chess", v[0]) + CHESS_NAME[v[1]] : "，空位");
+    html += '<div class="' + cls + '" data-chesscell="' + i +
+      '" aria-label="' + label + '">' +
+      (v ? '<span class="chess-piece ' + v[0] + '">' +
+        CHESS_GLYPH[v[0]][v[1]] + "</span>"
+         : isTarget ? '<span class="target-dot"></span>' : "") + "</div>";
+  }
+  el.innerHTML = html;
+}
+var XQ_LINES_SVG = (function(){
+  /* viewBox 90x100, intersections at 5+10c / 5+10r */
+  var s = "", i;
+  function line(x1,y1,x2,y2){
+    s += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>';
+  }
+  for (i = 0; i < 10; i++) line(5, 5 + i * 10, 85, 5 + i * 10);
+  for (i = 0; i < 9; i++){
+    if (i === 0 || i === 8) line(5 + i * 10, 5, 5 + i * 10, 95);
+    else { line(5 + i * 10, 5, 5 + i * 10, 45); line(5 + i * 10, 55, 5 + i * 10, 95); }
+  }
+  line(35,5,55,25); line(55,5,35,25);   /* black palace */
+  line(35,75,55,95); line(55,75,35,95); /* red palace */
+  s += '<text x="22" y="52.5" font-size="7" fill="rgba(110,70,30,.85)" ' +
+    'font-family="Noto Serif TC,serif" font-weight="700" text-anchor="middle">楚 河</text>';
+  s += '<text x="68" y="52.5" font-size="7" fill="rgba(110,70,30,.85)" ' +
+    'font-family="Noto Serif TC,serif" font-weight="700" text-anchor="middle">漢 界</text>';
+  return '<svg class="xiangqi-lines" viewBox="0 0 90 100" ' +
+    'preserveAspectRatio="none" aria-hidden="true">' +
+    '<g stroke="rgba(110,70,30,.9)" stroke-width="0.45">' + s + "</g></svg>";
+})();
+function renderXiangqiBoard(){
+  var el = document.getElementById("xiangqiBoard");
+  if (!el) return;
+  var board = state ? state.board : xiangqiInitialBoard();
+  var targets = {};
+  if (state && selected !== null && canActNow()){
+    var myColor = state.seats[actorSeatForAction()].color;
+    xiangqiLegalMoves(board, myColor).forEach(function(m){
+      if (m.from === selected) targets[m.to] = true;
+    });
+  }
+  var checkColor = null;
+  if (state && state.phase === "playing" &&
+      xiangqiInCheck(board, state.seats[state.turn].color))
+    checkColor = state.seats[state.turn].color;
+  var html = XQ_LINES_SVG + '<div class="xq-grid">';
+  for (var i = 0; i < 90; i++){
+    var v = board[i];
+    var cls = "xq-cell";
+    if (selected === i) cls += " selected";
+    if (state && state.lastMove && state.lastMove.to === i) cls += " last-to";
+    if (v && checkColor && v === checkColor + "K") cls += " check";
+    var isTarget = !!targets[i];
+    if (isTarget && v) cls += " capture-target";
+    var label = "第" + (Math.floor(i / 9) + 1) + "列第" + (i % 9 + 1) + "行" +
+      (v ? "，" + colorLabel("xiangqi", v[0]) + XQ_NAME[v[0]][v[1]] : "，空位");
+    html += '<div class="' + cls + '" data-xqcell="' + i +
+      '" aria-label="' + label + '">' +
+      (v ? '<span class="xq-piece ' + v[0] + '">' + XQ_NAME[v[0]][v[1]] + "</span>"
+         : isTarget ? '<span class="target-dot"></span>' : "") + "</div>";
+  }
+  el.innerHTML = html + "</div>";
 }
 function renderGomokuBoard(){
   var el = document.getElementById("gomokuBoard");
@@ -2316,6 +3748,11 @@ function renderAnqiBoard(){
     } else if (isTarget){
       html += '<span class="target-dot"></span>';
     }
+    var ghost = ghostActive();
+    if (ghost && ghost.to === i)
+      html += '<span class="piece ghost-piece ' +
+        (ghost.ghost.c === "r" ? "red" : "black") + '" aria-hidden="true">' +
+        pieceChar(ghost.ghost) + "</span>";
     if (chain && chain.idx === i) html += '<span class="chain-badge">連吃</span>';
     html += "</div>";
   }
@@ -2333,7 +3770,15 @@ function renderBanner(){
   var slot = document.getElementById("bannerSlot");
   if (!slot) return;
   var html = "";
-  if (confirmAction === "resign"){
+  if (pendingPromotion && state){
+    var promoColor = state.seats[actorSeatForAction()].color;
+    html = '<div class="banner"><p>兵升變，選要變成哪一子：</p><div class="promo-row">' +
+      ["Q","R","B","N"].map(function(pr){
+        return '<button class="btn" data-banner="promo-' + pr +
+          '" type="button" aria-label="升變為' + CHESS_NAME[pr] + '">' +
+          CHESS_GLYPH[promoColor][pr] + "</button>";
+      }).join("") + "</div></div>";
+  } else if (confirmAction === "resign"){
     html = '<div class="banner"><p>確定要認輸嗎？這一局會立刻判負。</p>' +
       '<button class="btn danger" data-banner="resign-yes" type="button">確定認輸</button>' +
       '<button class="btn" data-banner="cancel" type="button">再想想</button></div>';
@@ -2369,7 +3814,7 @@ function renderRuleBar(){
   if (!bar) return;
   var gt = state ? gameTypeOf(state) : selectedGame;
   var isHost = mode === "local" || mySeat() === "A";
-  var onlineOk = mode === "local" || connStatus === "online";
+  var onlineOk = isOfflineMode() || connStatus === "online";
   function seg(options, current, canToggle, label){
     return '<div class="segmented" role="group" aria-label="' + label + '">' +
       options.map(function(o){
@@ -2379,10 +3824,34 @@ function renderRuleBar(){
           (canToggle ? "" : " disabled") + ">" + o[1] + "</button>";
       }).join("") + "</div>";
   }
+  function aiDiffHtml(){
+    if (mode !== "ai") return "";
+    return '<div class="ai-diff"><b>AI 難度</b>' +
+      '<div class="segmented" role="group" aria-label="切換 AI 難度">' +
+      [["easy","簡單"],["normal","普通"],["hard","困難"]].map(function(o){
+        return '<button type="button" data-diff="' + o[0] + '"' +
+          (aiDifficulty === o[0] ? ' class="active"' : "") +
+          ' aria-pressed="' + (aiDifficulty === o[0]) + '">' + o[1] + "</button>";
+      }).join("") + "</div></div>";
+  }
   if (gt === "checkers"){
     bar.innerHTML = '<div class="rule-label"><b>跳棋目標</b>' +
       "<small>10 顆全部進對面陣地獲勝；隔子可連跳，點亮起的洞直接跳過去</small></div>" +
-      '<span class="color-badge red">紅方先行</span>';
+      '<span class="color-badge red">紅方先行</span>' + aiDiffHtml();
+    return;
+  }
+  if (gt === "chess" || gt === "xiangqi"){
+    var inCheck = state && state.phase === "playing" &&
+      (gt === "chess"
+        ? chessInCheck(state.board, state.seats[state.turn].color)
+        : xiangqiInCheck(state.board, state.seats[state.turn].color));
+    bar.innerHTML = '<div class="rule-label"><b>' + GAME_META[gt].name + "目標</b>" +
+      "<small>" + (gt === "chess"
+        ? "將死對方國王獲勝；含王車易位、吃過路兵、兵升變"
+        : "絕殺或困斃對方獲勝；將帥不能照面") +
+      (inCheck ? "（目前被將軍！）" : "") + "</small></div>" +
+      '<span class="color-badge ' + (gt === "chess" ? "white" : "red") + '">' +
+      (gt === "chess" ? "白方先行" : "紅方先行") + "</span>" + aiDiffHtml();
     return;
   }
   if (gt === "gomoku"){
@@ -2393,7 +3862,7 @@ function renderRuleBar(){
       (mode === "room" && state && !isHost ? "（房主可切換）" :
        state && state.phase === "playing" && state.moveCount > 0 ? "（開局前可改）" : "");
     bar.innerHTML = '<div class="rule-label"><b>先手</b><small>' + hint + "</small></div>" +
-      seg([["black","黑先"],["white","白先"]], first, canFirst, "切換黑先或白先");
+      seg([["black","黑先"],["white","白先"]], first, canFirst, "切換黑先或白先") + aiDiffHtml();
     return;
   }
   var modeNow = captureModeOf(state);
@@ -2403,7 +3872,7 @@ function renderRuleBar(){
     : "單吃：吃一子換對方，不能吃蓋棋") +
     (mode === "room" && state && !isHost ? "（房主可切換）" : "");
   bar.innerHTML = '<div class="rule-label"><b>吃子規則</b><small>' + hint2 + "</small></div>" +
-    seg([["single","單吃"],["chain","連吃"]], modeNow, canToggle, "切換單吃或連吃");
+    seg([["single","單吃"],["chain","連吃"]], modeNow, canToggle, "切換單吃或連吃") + aiDiffHtml();
 }
 function renderChainBar(){
   var bar = document.getElementById("chainBar");
@@ -2424,7 +3893,7 @@ function renderChainBar(){
 function renderControls(){
   var seated = isSeated();
   var playing = state && state.phase === "playing";
-  var onlineOk = mode === "local" || connStatus === "online";
+  var onlineOk = isOfflineMode() || connStatus === "online";
   document.getElementById("drawBtn").disabled = !(seated && playing && onlineOk);
   document.getElementById("resignBtn").disabled = !(seated && playing && onlineOk);
   document.getElementById("restartBtn").disabled = !(seated && state && state.phase !== "waiting" && onlineOk);
@@ -2470,11 +3939,12 @@ function renderStatusBar(){
   badge.textContent = unreadChat > 9 ? "9+" : String(unreadChat);
   badge.classList.toggle("hidden", !unreadChat);
   var gt = state ? gameTypeOf(state) : selectedGame;
-  modeEl.textContent = gt === "anqi"
+  modeEl.textContent = (gt === "anqi"
     ? "暗棋・" + (captureModeOf(state) === "chain" ? "連吃" : "單吃")
     : gt === "gomoku"
       ? "五子棋・" + (state && state.gomokuFirst === "white" ? "白先" : "黑先")
-      : "跳棋";
+      : GAME_META[gt].name) +
+    (mode === "ai" ? "・AI" + aiDiffLabel(aiDifficulty) : "");
   endBtn.classList.add("hidden");
   if (!state){
     textEl.textContent = mode === "room" ? "連線中，進入房間 " + roomCode + "…" : "";
@@ -2521,7 +3991,9 @@ function renderStatusBar(){
     return;
   }
   var colorsKnown = state.seats.A && state.seats.A.color;
-  if (mode === "local")
+  if (mode === "ai" && state.turn === "B")
+    textEl.textContent = "AI 思考中…";
+  else if (mode === "local")
     textEl.textContent = "輪到 " + seatLabel(state.turn);
   else if (!me)
     textEl.textContent = "觀戰：輪到 " + seatLabel(state.turn);
@@ -2553,6 +4025,8 @@ function renderAll(){
   renderControls();
   renderStatusBar();
   setNotice(noticeText);
+  scheduleGhostRender();
+  maybeScheduleAI();
 }
 
 /* ---------- board interaction ---------- */
@@ -2561,6 +4035,8 @@ function onCellTap(idx){
   var gt = gameTypeOf(state);
   if (gt === "gomoku"){ onGomokuTap(idx); return; }
   if (gt === "checkers"){ onCheckersTap(idx); return; }
+  if (gt === "chess"){ onChessTap(idx); return; }
+  if (gt === "xiangqi"){ onXiangqiTap(idx); return; }
   if (mode === "room" && connStatus !== "online"){
     setNotice("目前離線或還在同步，先不能操作");
     return;
@@ -2581,14 +4057,17 @@ function onCellTap(idx){
   var chain = chainOf(state);
   if (chain){
     if (seat !== chain.seat){
-      setNotice("對方連吃中，等他繼續吃或結束回合");
+      setNotice(mode === "ai" ? "AI 連吃中…" : "對方連吃中，等他繼續吃或結束回合");
       return;
     }
     if (captureTargets(state.board, chain.idx).indexOf(idx) !== -1){
       doMove(chain.idx, idx);
-    } else {
-      setNotice("連吃進行中，只能用這顆棋吃紅圈的棋（蓋著的也可吃，但照大小結算，吃到更大的會消失），或按「結束回合」停下");
     }
+    /* no explanatory subtitle during 連吃: it would cover the pieces */
+    return;
+  }
+  if (mode === "ai" && state.turn === "B"){
+    setNotice("AI 思考中…");
     return;
   }
   if (state.turn !== seat){
@@ -2609,9 +4088,7 @@ function onCellTap(idx){
   if (cell && !cell.up){ doFlip(idx); return; }
   if (cell && cell.up && cell.c === state.seats[seat].color){
     selected = idx;
-    setNotice(chainMode
-      ? "已選" + colorName(cell.c) + pieceChar(cell) +
-        "，點紅圈的棋開始連吃（蓋著的也可吃，但照大小結算，吃到比自己大的會消失），或點空位移動、再點一次取消"
+    setNotice(chainMode ? "" /* 連吃不跳字幕，紅圈就是提示 */
       : "已選" + colorName(cell.c) + pieceChar(cell) + "，點亮起的格子移動或吃子");
     renderBoard();
     return;
@@ -2654,6 +4131,16 @@ function updateLobbyGame(){
     "建立" + GAME_META[selectedGame].name + "房間，邀朋友來下";
   document.getElementById("localBtn").textContent =
     "同機雙人" + GAME_META[selectedGame].name + "（一支手機輪流下）";
+  document.getElementById("aiBtn").textContent =
+    "開始跟 AI 下" + GAME_META[selectedGame].name;
+  document.querySelectorAll("#modePicker .mode-option").forEach(function(btn){
+    var active = btn.getAttribute("data-mode") === lobbyMode;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  document.getElementById("aiSection").classList.toggle("hidden", lobbyMode !== "ai");
+  document.getElementById("onlineSection").classList.toggle("hidden", lobbyMode !== "online");
+  document.getElementById("localSection").classList.toggle("hidden", lobbyMode !== "local");
   document.body.setAttribute("data-game", selectedGame);
 }
 document.getElementById("gamePicker").addEventListener("click", function(e){
@@ -2691,6 +4178,22 @@ document.getElementById("localBtn").addEventListener("click", function(){
   readName();
   startLocal();
 });
+document.getElementById("modePicker").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-mode]");
+  if (!btn) return;
+  lobbyMode = btn.getAttribute("data-mode");
+  document.getElementById("lobbyError").textContent = "";
+  updateLobbyGame();
+});
+document.getElementById("aiDiffSeg").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-diff]");
+  if (btn) setAiDifficulty(btn.getAttribute("data-diff"));
+});
+document.getElementById("aiBtn").addEventListener("click", function(){
+  readName();
+  document.getElementById("lobbyError").textContent = "";
+  startAI();
+});
 document.getElementById("board").addEventListener("click", function(e){
   var cellEl = e.target.closest("[data-cell]");
   if (cellEl) onCellTap(Number(cellEl.getAttribute("data-cell")));
@@ -2708,6 +4211,7 @@ document.getElementById("bannerSlot").addEventListener("click", function(e){
   else if (action === "restart-accept") doRestartRespond(true);
   else if (action === "restart-decline") doRestartRespond(false);
   else if (action === "restart-cancel") doRestartCancel();
+  else if (action.indexOf("promo-") === 0) choosePromotion(action.slice(6));
 });
 document.getElementById("gomokuBoard").addEventListener("click", function(e){
   var cellEl = e.target.closest("[data-gcell]");
@@ -2717,7 +4221,17 @@ document.getElementById("checkersBoard").addEventListener("click", function(e){
   var cellEl = e.target.closest("[data-ccell]");
   if (cellEl) onCellTap(Number(cellEl.getAttribute("data-ccell")));
 });
+document.getElementById("chessBoard").addEventListener("click", function(e){
+  var cellEl = e.target.closest("[data-chesscell]");
+  if (cellEl) onCellTap(Number(cellEl.getAttribute("data-chesscell")));
+});
+document.getElementById("xiangqiBoard").addEventListener("click", function(e){
+  var cellEl = e.target.closest("[data-xqcell]");
+  if (cellEl) onCellTap(Number(cellEl.getAttribute("data-xqcell")));
+});
 document.getElementById("ruleBar").addEventListener("click", function(e){
+  var diffBtn = e.target.closest("[data-diff]");
+  if (diffBtn){ setAiDifficulty(diffBtn.getAttribute("data-diff")); return; }
   var btn = e.target.closest("[data-rule]");
   if (!btn || btn.disabled) return;
   var value = btn.getAttribute("data-rule");

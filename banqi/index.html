@@ -234,6 +234,14 @@
   /* ---------- game picker (lobby) ---------- */
   :root{--stage-w:100dvw;--stage-h:100dvh;--side-w:292px}
   .game-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .game-group{margin-bottom:14px}
+  .game-group:last-child{margin-bottom:0}
+  .game-group-title{
+    display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px;
+    color:var(--gold);margin:2px 0 8px;letter-spacing:.08em;
+  }
+  .game-group-title::after{content:"";flex:1;border-top:1px solid var(--line)}
+  .game-group-title small{color:var(--ink-dim);font-weight:400;font-size:12.5px;letter-spacing:0}
   .mode-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
   .mode-option{
     border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--ink);
@@ -388,15 +396,22 @@
     transition:transform .12s ease;
   }
   .playing-card.red{color:var(--red)}
-  .playing-card .pc-corner{display:block;font-weight:900;font-size:16px;line-height:1.05;letter-spacing:-.03em}
-  .playing-card .pc-corner small{display:block;font-size:14px;line-height:1}
+  /* Corner index sits top-left on one line (rank + suit); the big suit
+     sits bottom-right, diagonally opposite, so on a narrow phone card
+     the two never crowd or overlap each other. */
+  .playing-card .pc-corner{
+    display:flex;align-items:center;gap:1px;font-weight:900;
+    font-size:15px;line-height:1;letter-spacing:-.03em;
+  }
+  .playing-card .pc-corner small{font-size:13px;line-height:1}
   .playing-card .pc-center{
-    position:absolute;inset:0;display:grid;place-items:center;
-    font-size:30px;pointer-events:none;opacity:.92;
+    position:absolute;right:5px;bottom:2px;
+    font-size:26px;line-height:1;pointer-events:none;opacity:.9;
   }
   .playing-card.small{width:clamp(40px,11vw,50px)}
-  .playing-card.small .pc-corner{font-size:14px}
-  .playing-card.small .pc-center{font-size:23px}
+  .playing-card.small .pc-corner{font-size:13px}
+  .playing-card.small .pc-corner small{font-size:11.5px}
+  .playing-card.small .pc-center{font-size:20px;right:4px}
   .playing-card.selected{transform:translateY(-11px);border-color:var(--gold);box-shadow:0 9px 14px rgba(0,0,0,.45),0 0 0 2.5px var(--gold)}
   .playing-card.playable{box-shadow:0 3px 7px rgba(0,0,0,.4),0 0 0 2.5px rgba(227,179,76,.9)}
   .playing-card.pair-hint{box-shadow:0 3px 7px rgba(0,0,0,.4),0 0 0 2.5px #4ade80}
@@ -445,7 +460,8 @@
   body.expanded .card-zone-label{font-size:12px;margin-bottom:4px}
   body.expanded .playing-card{width:50px}
   body.expanded .playing-card.small{width:42px}
-  body.expanded .playing-card .pc-center{font-size:24px}
+  body.expanded .playing-card .pc-center{font-size:22px}
+  body.expanded .playing-card.small .pc-center{font-size:17px}
   body.expanded .card-hand{padding-top:9px}
   body.expanded .card-actions{margin-top:6px}
   body.expanded .card-actions .btn{min-height:40px}
@@ -693,7 +709,10 @@
     <div class="lobby-card">
       <div class="field">
         <label>選擇遊戲（開房時選，加入的朋友會自動進入同一款）</label>
-        <div class="game-picker" id="gamePicker" role="group" aria-label="選擇遊戲">
+        <div id="gamePicker" role="group" aria-label="選擇遊戲">
+         <div class="game-group">
+          <div class="game-group-title">棋類<small>五款棋盤對戰，可悔棋</small></div>
+          <div class="game-picker">
           <button type="button" class="game-option active" data-game="anqi" aria-pressed="true">
             <span class="game-icon"><span class="mini-disc red">帥</span><span class="mini-disc black">將</span></span>
             <b>暗棋</b><small>翻棋吃子</small>
@@ -714,6 +733,11 @@
             <span class="game-icon"><span class="mini-disc red">車</span><span class="mini-disc black">馬</span></span>
             <b>象棋</b><small>9×10 楚河漢界</small>
           </button>
+          </div>
+         </div>
+         <div class="game-group">
+          <div class="game-group-title">撲克牌<small>三款牌桌遊戲</small></div>
+          <div class="game-picker">
           <button type="button" class="game-option" data-game="fishing" aria-pressed="false">
             <span class="game-icon"><span class="playing-card-icon red">A♥</span><span class="playing-card-icon">9♠</span></span>
             <b>撿紅點</b><small>兩人配對吃紅牌</small>
@@ -726,6 +750,8 @@
             <span class="game-icon"><span class="playing-card-icon">7♠</span><span class="playing-card-icon red">7♥</span></span>
             <b>牌七</b><small>四人接龍蓋牌扣分</small>
           </button>
+          </div>
+         </div>
         </div>
       </div>
       <p class="game-desc" id="gameDesc"></p>
@@ -826,6 +852,7 @@
       <p class="last-action" id="lastAction"></p>
       <div class="rule-bar" id="ruleBar"></div>
       <div class="controls">
+        <button class="btn" id="undoBtn" type="button">悔棋</button>
         <button class="btn" id="drawBtn" type="button">求和</button>
         <button class="btn" id="restartBtn" type="button">重新開局</button>
         <button class="btn danger" id="resignBtn" type="button">認輸</button>
@@ -851,7 +878,7 @@
         <summary id="rulesSummary">暗棋規則</summary>
         <ul id="rulesList"></ul>
       </details>
-      <p class="foot-note">八款遊戲都能跟 AI 玩（難度簡單／普通／困難）、連線對戰或同機玩；大老二可選 3 人（18／17／17 張）或 4 人，牌七四人局，不足的人數由 AI 補上。連線時把房號告訴朋友，他輸入房號就會自動加入同一款遊戲。按「放大橫式」牌桌會塞滿手機、只留一行狀態列，按狀態列的「聊天」對話會從側邊滑入（牌桌跟著縮小），關閉後恢復最大，再按「縮小」回到直式。重新整理後用同一個暱稱加入同一房號，可以接回自己的位置。</p>
+      <p class="foot-note">八款遊戲都能跟 AI 玩（難度簡單／普通／困難）、連線對戰或同機玩；棋類五款可按「悔棋」回到上一手之前（連線要對方同意，同機／AI 直接退，退完要先走一步才能再悔）；大老二可選 3 人（18／17／17 張）或 4 人，牌七四人局，不足的人數由 AI 補上。連線時把房號告訴朋友，他輸入房號就會自動加入同一款遊戲。按「放大橫式」牌桌會塞滿手機、只留一行狀態列，按狀態列的「聊天」對話會從側邊滑入（牌桌跟著縮小），關閉後恢復最大，再按「縮小」回到直式。重新整理後用同一個暱稱加入同一房號，可以接回自己的位置。</p>
     </aside>
    </div>
   </section>
@@ -1055,6 +1082,7 @@ function freshGame(seatA, epoch, gameType, opts){
     captured:{ A:[], B:[] },
     winner:null, winReason:"",
     drawOffer:null, restartOffer:null,
+    undoOffer:null, undoStack:[], undoCooldownSeat:null, /* 棋類悔棋 */
     captureMode:"single", /* anqi: single=單吃 | chain=連吃 */
     chain:null,           /* anqi: {seat, idx, count} while a 連吃 is in progress */
     gomokuFirst: opts.gomokuFirst === "white" ? "white" : "black",
@@ -1075,6 +1103,7 @@ function initGameBoard(g, first){
   g.captured = { A:[], B:[] };
   g.winner = null; g.winReason = "";
   g.drawOffer = null; g.restartOffer = null;
+  g.undoOffer = null; g.undoStack = []; g.undoCooldownSeat = null;
   g.chain = null; g.winLine = null;
   g.lastMove = null; g.moveCount = 0;
   if (gt === "gomoku"){
@@ -1196,7 +1225,7 @@ function isValidState(s){
   if (s.starter !== undefined && seatKeys.indexOf(s.starter) === -1) return false;
   if (!(s.winner === null || s.winner === undefined || s.winner === "draw" ||
         seatKeys.indexOf(s.winner) !== -1)) return false;
-  var offers = [s.drawOffer, s.restartOffer];
+  var offers = [s.drawOffer, s.restartOffer, s.undoOffer, s.undoCooldownSeat];
   for (i = 0; i < offers.length; i++)
     if (!(offers[i] === null || offers[i] === undefined ||
           seatKeys.indexOf(offers[i]) !== -1)) return false;
@@ -1258,8 +1287,113 @@ function isValidState(s){
             !/^[A-Za-z]{1,8}$/.test(cap[j].k)) return false;
     }
   }
+  if (s.undoStack !== undefined && s.undoStack !== null){
+    if (!Array.isArray(s.undoStack) || s.undoStack.length > 10) return false;
+    for (i = 0; i < s.undoStack.length; i++)
+      if (!isValidUndoSnapshot(s.undoStack[i], gt, expected, colors))
+        return false;
+  }
   if ((gt === "fishing" || gt === "big2" || gt === "sevens") &&
       !isValidCardState(s, gt)) return false;
+  return true;
+}
+/* A 悔棋 snapshot arrives over the public broker like the rest of the
+   state, so validate it with the same enums before it can be restored
+   and rendered. */
+function isValidUndoSnapshot(snap, gt, expected, colors){
+  if (!snap || typeof snap !== "object") return false;
+  if (["A","B"].indexOf(snap.actor) === -1 ||
+      ["A","B"].indexOf(snap.turn) === -1) return false;
+  if (!Array.isArray(snap.board) || snap.board.length !== expected)
+    return false;
+  var i, v;
+  for (i = 0; i < snap.board.length; i++){
+    v = snap.board[i];
+    if (v === null) continue;
+    if (gt === "anqi"){
+      if (typeof v !== "object" || ["r","b"].indexOf(v.c) === -1 ||
+          !POWER.hasOwnProperty(v.k) || typeof v.up !== "boolean")
+        return false;
+    } else if (gt === "chess"){
+      if (typeof v !== "string" || !/^[wb][KQRBNP]$/.test(v)) return false;
+    } else if (gt === "xiangqi"){
+      if (typeof v !== "string" || !/^[rb][KAEHRCP]$/.test(v)) return false;
+    } else if (colors.indexOf(v) === -1) return false;
+  }
+  if (!snap.colors || typeof snap.colors !== "object") return false;
+  var seatKeys = ["A","B"];
+  for (i = 0; i < 2; i++){
+    var col = snap.colors[seatKeys[i]];
+    if (!(col === null || col === undefined || colors.indexOf(col) !== -1))
+      return false;
+    var cap = snap.captured && snap.captured[seatKeys[i]];
+    if (cap !== undefined){
+      if (!Array.isArray(cap) || cap.length > 32) return false;
+      for (var j = 0; j < cap.length; j++)
+        if (!cap[j] || ["r","b","w"].indexOf(cap[j].c) === -1 ||
+            typeof cap[j].k !== "string" ||
+            !/^[A-Za-z]{1,8}$/.test(cap[j].k)) return false;
+    }
+  }
+  if (typeof snap.moveCount !== "number" || snap.moveCount < 0 ||
+      snap.moveCount > 10000) return false;
+  if (snap.lastAction !== undefined &&
+      (typeof snap.lastAction !== "string" || snap.lastAction.length > 300))
+    return false;
+  if (snap.chain !== null && snap.chain !== undefined){
+    var ch = snap.chain;
+    if (typeof ch !== "object" || seatKeys.indexOf(ch.seat) === -1 ||
+        typeof ch.idx !== "number" || ch.idx % 1 !== 0 ||
+        ch.idx < 0 || ch.idx >= expected ||
+        typeof ch.count !== "number" || ch.count < 1 || ch.count > 32)
+      return false;
+  }
+  if (snap.winLine !== null && snap.winLine !== undefined){
+    if (!Array.isArray(snap.winLine) || snap.winLine.length > 15)
+      return false;
+    for (i = 0; i < snap.winLine.length; i++)
+      if (typeof snap.winLine[i] !== "number" ||
+          snap.winLine[i] % 1 !== 0 || snap.winLine[i] < 0 ||
+          snap.winLine[i] >= expected) return false;
+  }
+  if (snap.castling !== undefined && snap.castling !== null &&
+      (typeof snap.castling !== "string" ||
+       !/^[KQkq-]{0,4}$/.test(snap.castling))) return false;
+  if (snap.enPassant !== null && snap.enPassant !== undefined &&
+      (typeof snap.enPassant !== "number" || snap.enPassant % 1 !== 0 ||
+       snap.enPassant < 0 || snap.enPassant >= 64)) return false;
+  if (snap.halfmoveClock !== undefined && snap.halfmoveClock !== null &&
+      (typeof snap.halfmoveClock !== "number" ||
+       snap.halfmoveClock < 0 || snap.halfmoveClock > 10000)) return false;
+  if (snap.lastMove !== null && snap.lastMove !== undefined){
+    var lm = snap.lastMove;
+    if (typeof lm !== "object" || seatKeys.indexOf(lm.seat) === -1)
+      return false;
+    var idxFields = [lm.from, lm.to];
+    for (i = 0; i < idxFields.length; i++)
+      if (!(idxFields[i] === null || idxFields[i] === undefined ||
+            (typeof idxFields[i] === "number" && idxFields[i] % 1 === 0 &&
+             idxFields[i] >= 0 && idxFields[i] < expected))) return false;
+    if (lm.path !== undefined){
+      if (!Array.isArray(lm.path) || lm.path.length > 40) return false;
+      for (i = 0; i < lm.path.length; i++)
+        if (typeof lm.path[i] !== "number" || lm.path[i] % 1 !== 0 ||
+            lm.path[i] < 0 || lm.path[i] >= expected) return false;
+    }
+    var revealPieces = [lm.ghost, lm.revealAttacker, lm.revealVictim];
+    for (i = 0; i < revealPieces.length; i++)
+      if (revealPieces[i] !== null && revealPieces[i] !== undefined &&
+          (typeof revealPieces[i] !== "object" ||
+           ["r","b"].indexOf(revealPieces[i].c) === -1 ||
+           !POWER.hasOwnProperty(revealPieces[i].k))) return false;
+    if (lm.revealKind !== null && lm.revealKind !== undefined &&
+        ["capture","death","same"].indexOf(lm.revealKind) === -1)
+      return false;
+    if (lm.at !== null && lm.at !== undefined &&
+        (typeof lm.at !== "number" || !(lm.at >= 0))) return false;
+    if (lm.promo !== undefined &&
+        ["Q","R","B","N"].indexOf(lm.promo) === -1) return false;
+  }
   return true;
 }
 function orderKey(s){ return [s.epoch || 0, s.rev || 0, s.updatedAt || 0, String(s.origin || "")]; }
@@ -1355,7 +1489,7 @@ var GAME_META = {
       "連吃的目標不論已翻開或未翻開都可以嘗試吃，但只能吃比自己小或同級的對方棋（將帥＞士仕＞象相＞車俥＞馬傌＞炮＞卒兵，同級可吃，兵卒可吃將帥、將帥不可吃兵卒），不能吃自己顏色的棋。已翻開的目標看得到大小：比自己大的、或自己顏色的已翻開棋不能選、不能吃。未翻開的蓋棋可直接吃，翻開結算：對方比自己小或同級（或兵吃將）就吃掉對方；對方比自己大（例如紅相吃到蓋著的黑士），自己的棋消失（吃錯的代價），對方棋翻開留在原地，回合結束換對方；蓋棋若是自己顏色的棋，不論大小都不會被吃掉，只是翻開留在原地，自己的棋不移動也不消失，連吃結束、換對方回合（等於這一下變成翻棋）。炮連吃是隔一子跳吃，目標已翻或未翻都可以，炮可吃任何大小的對方棋，不會吃錯消失，但同樣不能吃自己顏色的棋，吃到同色蓋棋也只是翻開換手。",
       "連吃顯示順序（不跳字幕蓋棋）：被吃的棋先翻開（已翻開的就直接顯示）留在原位置 2 秒，期間攻擊的棋仍留在自己原位不動；2 秒後被吃的棋消失，攻擊的棋才移動到它的位置，之後可繼續連吃或結束回合。例如黑士吃蓋著的紅車：紅車先翻開顯示 2 秒、黑士留在原位，紅車消失後黑士才顯示在紅車的位置。吃錯時對方棋翻開顯示 2 秒、自己的棋留在原位，2 秒後自己的棋消失、對方棋留在原地並換手。",
       "對方棋子全被吃光、或輪到對方卻無棋可走（沒得翻也沒得走），就獲勝。",
-      "求和與重新開局都要對方同意；認輸立刻判負。"
+      "悔棋：按「悔棋」回到自己上一手之前（對方已回應就連同對方那手一起退，對方還沒走就只退自己那手）。連線時要對方同意（對方畫面會跳同意／拒絕）；同機雙人與跟 AI 玩直接退。次數不限，但退完（或被拒絕）要先走一步才能再提出悔棋，不能連續悔棋一直往回洗。求和與重新開局也要對方同意；認輸立刻判負。"
     ]},
   checkers: { name:"跳棋",
     desc:"中國跳棋六角星盤，紅綠對角各 10 顆。走相鄰空位，或隔著一顆棋跳過去、連續連跳。誰先把 10 顆全部送進對面陣地就獲勝，房主執紅先行。",
@@ -1366,7 +1500,7 @@ var GAME_META = {
       "跳完之後若還能再跳，可以在同一回合連續連跳（點亮起的洞直接跳到那裡，路徑會標出來），也可以停在半路的洞結束回合。",
       "不能跳過空洞、不能落在有棋的洞，也不能吃掉被跳過的棋。",
       "誰先把自己的 10 顆棋全部送進對面陣地（對方的起始三角形）就獲勝。",
-      "求和與重新開局都要對方同意；認輸立刻判負。"
+      "悔棋：按「悔棋」回到自己上一手之前（對方已回應就連同對方那手一起退，對方還沒走就只退自己那手）。連線時要對方同意（對方畫面會跳同意／拒絕）；同機雙人與跟 AI 玩直接退。次數不限，但退完（或被拒絕）要先走一步才能再提出悔棋，不能連續悔棋一直往回洗。求和與重新開局也要對方同意；認輸立刻判負。"
     ]},
   gomoku: { name:"五子棋",
     desc:"15×15 棋盤，房主執黑、對手執白，輪流在交叉點落子。先連成五子（橫、直、斜都可以）獲勝。開房時可選黑先或白先。",
@@ -1375,7 +1509,7 @@ var GAME_META = {
       "先手可在開房時選「黑先」或「白先」；房主也能在開局前（還沒落子時）在房間裡切換，雙方同步。",
       "橫、直、斜任一方向先連成五子就獲勝，連成六子以上也算贏（無禁手規則）。",
       "棋盤下滿還沒人連五，就是和棋。",
-      "求和與重新開局都要對方同意；認輸立刻判負。"
+      "悔棋：按「悔棋」回到自己上一手之前（對方已回應就連同對方那手一起退，對方還沒走就只退自己那手）。連線時要對方同意（對方畫面會跳同意／拒絕）；同機雙人與跟 AI 玩直接退。次數不限，但退完（或被拒絕）要先走一步才能再提出悔棋，不能連續悔棋一直往回洗。求和與重新開局也要對方同意；認輸立刻判負。"
     ]},
   chess: { name:"西洋棋",
     desc:"8×8 標準西洋棋，房主執白先行。含王車易位、吃過路兵、兵升變（可選后／車／象／騎士），將死對方獲勝，逼和或無子可吃滿 50 步和棋。",
@@ -1387,7 +1521,7 @@ var GAME_META = {
       "兵走到對面底線升變，可選皇后、城堡、主教或騎士。",
       "國王被將軍必須解將；無路可走又被將軍是將死判負，沒被將軍卻無路可走是逼和。",
       "連續 50 步雙方都沒吃子也沒動兵，判和棋。",
-      "求和與重新開局都要對方同意；認輸立刻判負。"
+      "悔棋：按「悔棋」回到自己上一手之前（對方已回應就連同對方那手一起退，對方還沒走就只退自己那手）。連線時要對方同意（對方畫面會跳同意／拒絕）；同機雙人與跟 AI 玩直接退。次數不限，但退完（或被拒絕）要先走一步才能再提出悔棋，不能連續悔棋一直往回洗。求和與重新開局也要對方同意；認輸立刻判負。"
     ]},
   xiangqi: { name:"象棋",
     desc:"9×10 標準象棋，紅方先行。將帥照面、馬蹩腳、象塞眼不過河、炮隔子打、兵過河可橫走。絕殺或困斃對方獲勝。",
@@ -1398,7 +1532,7 @@ var GAME_META = {
       "兵卒未過河只能向前一格，過河後可向前或橫走一格，不能後退。",
       "將與帥不能在同一條直線上照面（中間無子），走完讓兩將照面的步不合法。",
       "被將軍必須解將；無路可走（絕殺或困斃）判負。",
-      "求和與重新開局都要對方同意；認輸立刻判負。"
+      "悔棋：按「悔棋」回到自己上一手之前（對方已回應就連同對方那手一起退，對方還沒走就只退自己那手）。連線時要對方同意（對方畫面會跳同意／拒絕）；同機雙人與跟 AI 玩直接退。次數不限，但退完（或被拒絕）要先走一步才能再提出悔棋，不能連續悔棋一直往回洗。求和與重新開局也要對方同意；認輸立刻判負。"
     ]},
   fishing: { name:"撿紅點", card:true, players:2,
     desc:"兩人撲克牌：桌上先放 4 張、手牌各 12 張，輪流打一張手牌配桌上的牌（點數相加 10，或 10/J/Q/K 同點配對），再從牌堆翻一張配對。紅牌分數高，牌堆抽完比總分。",
@@ -1412,15 +1546,15 @@ var GAME_META = {
       "連線時朋友加入就開局，房主也可以補 AI 開局；同機雙人輪流看自己的手牌出牌。"
     ]},
   big2: { name:"大老二", card:true, players:4,
-    desc:"三人或四人撲克牌（開房／開始前可選人數，不足由 AI 補）：4 人每人 13 張；3 人分 18／17／17 張，多出的 1 張隨機分配給其中一人。梅花 3 先出，單張/對子/三條/順子/同花/葫蘆/鐵支/同花順比大小，2 最大、黑桃最大花色。先出完第一名，依出完順序排名。",
+    desc:"三人或四人撲克牌（開房／開始前可選人數，不足由 AI 補）：4 人每人 13 張；3 人分 18／17／17 張，多出的 1 張隨機分配給其中一人。梅花 3 先出，牌型只有單張、對子與五張組合（順子＜同花＜葫蘆＜鐵支＜同花順），跟牌要同形式，2 最大、黑桃最大花色。先出完第一名，依出完順序排名。",
     rules:[
       "人數可在首頁選 3 人或 4 人。4 人每人 13 張；3 人 52 張分給 3 人，多出的 1 張隨機分配給其中一人，手牌是 18／17／17 張，其餘規則相同。",
       "跟 AI 玩：3 人局是你加 2 位 AI、4 人局是你加 3 位 AI；連線時你和朋友再補 AI 湊滿人數，房主也可以不等朋友、直接補 AI 開局。",
-      "拿到梅花 3 的人先出，第一手必須包含梅花 3（可以是單張、對子、三條或五張牌型）。",
-      "牌型：單張、對子、三條，以及五張的順子＜同花＜葫蘆＜鐵支（四條加一張）＜同花順。五張牌型可以壓較小的五張牌型；單張/對子/三條只能用同張數壓。",
-      "點數大小：3＜4＜…＜K＜A＜2；花色大小：梅花＜方塊＜紅心＜黑桃。單張先比點數再比花色，對子比點數再比最大花色，三條比點數。",
-      "順子最小 3-4-5-6-7、最大 J-Q-K-A-2（A-2-3-4-5 不是順子），比最大張點數、再比最大張花色；同花先比花色、再比最大張；葫蘆比三條點數，鐵支比四條點數，同花順比法同順子。",
-      "輪流出牌壓過上一手，或按「過」跳過；領出的人（上一手沒人壓得過）不能過，必須出牌。",
+      "拿到梅花 3 的人先出，第一手必須包含梅花 3（可以是單張、對子或五張組合）。",
+      "牌型只有三種形式：單張、對子、五張組合（順子＜同花＜葫蘆（3 張同點＋1 對）＜鐵支（四條加一張）＜同花順）。跟牌必須同形式：單張跟單張、對子跟對子、五張跟五張（五張可以壓較小的五張牌型）；不能用不同形式壓，例如對子不能壓單張、五張不能壓對子，三張也不是牌型。",
+      "點數大小：3＜4＜…＜K＜A＜2；花色大小：梅花＜方塊＜紅心＜黑桃。單張先比點數再比花色，對子比點數再比最大花色。",
+      "順子最小 3-4-5-6-7、最大 J-Q-K-A-2（A-2-3-4-5 不是順子），比最大張點數、再比最大張花色；同花先比花色、再比最大張；葫蘆比三張同點的點數，鐵支比四條點數，同花順比法同順子。",
+      "輪流出同形式、比上一手大的牌，或按「過」跳過。其他人都過（沒人壓得過）之後，那一手贏的人重新領出，這時才能改其他形式或花色任意出；領出的人不能過，必須出牌。",
       "手牌出完的人依序得到名次，剩下最後一人就是最後一名；結算會列出所有人名次。",
       "點手牌選牌（可多選），按「出牌」打出；按「提示」會幫你選一手建議的牌。"
     ]},
@@ -1583,6 +1717,7 @@ function seatLabel(seat, st){
 }
 function canActNow(){
   if (!state || state.phase !== "playing" || pendingPromotion) return false;
+  if (state.undoOffer) return false; /* 悔棋等對方回覆中，先不能走 */
   if (revealActive()) return false; /* 連吃 2 秒顯示中，先不能操作 */
   if (GAME_META[gameTypeOf(state)].card) return cardCanActNow();
   if (mode === "local") return true;
@@ -1627,6 +1762,22 @@ function mutate(fn){
     if (result && result.notice) setNotice(result.notice);
     renderAll();
     return false;
+  }
+  /* 棋類悔棋：每走一手（moveCount 增加）就把走之前的局面存進
+     undoStack。暗棋連吃中途的每一吃不另存，整串連吃算一手，
+     悔棋一次退回連吃開始前。只留最近幾手就夠：退完要先走一步
+     才能再悔，所以目標永遠在最後兩手之內，狀態也不會被快照撐大。 */
+  if (!GAME_META[gameTypeOf(draft)].card && state.phase === "playing" &&
+      (draft.moveCount || 0) > (state.moveCount || 0)){
+    if (!chainOf(state)){
+      draft.undoStack = (draft.undoStack || [])
+        .concat([snapshotForUndo(state)]).slice(-UNDO_STACK_MAX);
+    }
+    /* 冷卻只在「該走的那個人真的走了一步」時解除：被拒絕或剛退完
+       的人必須先走一步，才能再提出悔棋，避免連續悔棋洗狀態。 */
+    if (draft.undoCooldownSeat === state.turn)
+      draft.undoCooldownSeat = null;
+    draft.undoOffer = null;
   }
   draft.rev = (state.rev || 0) + 1;
   draft.updatedAt = Date.now();
@@ -1873,6 +2024,9 @@ function doEndChain(){
    ends the chain immediately and passes the turn. */
 function doSetCaptureMode(next){
   if (next !== "single" && next !== "chain") return;
+  if (state && state.undoOffer){
+    setNotice("悔棋還在等對方回覆，先處理悔棋再切換規則"); return;
+  }
   if (revealActive()) return; /* 連吃 2 秒顯示中，先不切換規則 */
   if (mode === "room" && mySeat() !== "A"){
     setNotice("只有房主（建立房間的人）可以切換吃子規則");
@@ -1906,6 +2060,12 @@ function doSetCaptureMode(next){
 /* Shared tap validation for gomoku / checkers. Returns seat or null. */
 function validateTurnTap(){
   if (!state) return null;
+  if (state.undoOffer){
+    setNotice(state.undoOffer === mySeat()
+      ? "悔棋等對方同意中，先不能走；不想等可以取消悔棋"
+      : "對方提出悔棋，先按同意或拒絕再走");
+    return null;
+  }
   if (mode === "room" && connStatus !== "online"){
     setNotice("目前離線或還在同步，先不能操作");
     return null;
@@ -1975,6 +2135,9 @@ function onGomokuTap(idx){
    first stone (or while waiting / finished, applying to the next game). */
 function doSetGomokuFirst(next){
   if (next !== "black" && next !== "white") return;
+  if (state && state.undoOffer){
+    setNotice("悔棋還在等對方回覆，先處理悔棋再切換先手"); return;
+  }
   if (mode === "room" && mySeat() !== "A"){
     setNotice("只有房主（建立房間的人）可以切換先手");
     return;
@@ -2576,6 +2739,164 @@ function doXiangqiMove(from, to){
   });
 }
 
+/* ===================== 棋類悔棋 =====================
+   回到請求者上一手之前：對方還沒回應就退一手，對方已回應就連同
+   對方那手一起退兩手，回到請求者回合。連線要對方同意（undoOffer
+   同步給對方跳同意/拒絕，等待期間雙方都不能走，免得局面變了）；
+   同機雙人直接退上一手；跟 AI 直接退回玩家上一手之前。
+   次數不限，但退完/被拒絕/取消後 undoCooldownSeat 會擋住下一次
+   悔棋，直到那個人真的走了一步才解除，不能連續悔棋往回洗。 */
+var UNDO_STACK_MAX = 8;
+function snapshotForUndo(st){
+  return clone({
+    actor: st.turn, turn: st.turn, board: st.board,
+    captured: st.captured || {A:[], B:[]},
+    colors: {A: st.seats.A ? st.seats.A.color : null,
+             B: st.seats.B ? st.seats.B.color : null},
+    chain: st.chain || null, winLine: st.winLine || null,
+    castling: st.castling || "",
+    enPassant: st.enPassant == null ? null : st.enPassant,
+    halfmoveClock: st.halfmoveClock || 0,
+    lastMove: st.lastMove || null, lastAction: st.lastAction || "",
+    moveCount: st.moveCount || 0
+  });
+}
+/* Index of the snapshot taken just before seat's most recent move. */
+function undoTargetIndex(st, seat){
+  var stack = (st && st.undoStack) || [];
+  for (var i = stack.length - 1; i >= 0; i--)
+    if (stack[i] && stack[i].actor === seat) return i;
+  return -1;
+}
+/* Restore draft to just before seat's last move. Settings the host
+   chose (單吃/連吃、先手) and seat identities stay as they are now;
+   only the position, turn and captured trays go back. */
+function applyUndoIn(draft, seat){
+  var idx = undoTargetIndex(draft, seat);
+  if (idx === -1) return false;
+  var snap = draft.undoStack[idx];
+  draft.board = clone(snap.board);
+  draft.captured = clone(snap.captured || {A:[], B:[]});
+  if (draft.seats.A) draft.seats.A.color = snap.colors.A;
+  if (draft.seats.B) draft.seats.B.color = snap.colors.B;
+  draft.chain = clone(snap.chain || null);
+  draft.winLine = clone(snap.winLine || null);
+  draft.castling = snap.castling || "";
+  draft.enPassant = snap.enPassant == null ? null : snap.enPassant;
+  draft.halfmoveClock = snap.halfmoveClock || 0;
+  draft.lastMove = clone(snap.lastMove || null);
+  draft.moveCount = snap.moveCount || 0;
+  draft.turn = snap.turn;
+  draft.phase = "playing";
+  draft.winner = null; draft.winReason = "";
+  draft.drawOffer = null; draft.restartOffer = null;
+  draft.undoOffer = null;
+  draft.undoStack = draft.undoStack.slice(0, idx);
+  draft.undoCooldownSeat = seat;
+  draft.lastAction = draft.seats[seat].name +
+    " 悔棋，回到上一手之前，輪到 " + draft.seats[draft.turn].name;
+  return true;
+}
+function undoBlockReason(){
+  if (!state) return "棋局還沒開始";
+  if (GAME_META[gameTypeOf(state)].card)
+    return "撲克牌遊戲沒有悔棋，打完結算或按重新開局";
+  if (state.phase !== "playing")
+    return state.phase === "waiting"
+      ? "等對手加入開局後才能悔棋" : "這一局結束了，按「重新開局」再來一局";
+  if (revealActive()) return "等被吃的棋顯示完（2 秒）再悔棋";
+  if (state.undoOffer)
+    return "已經提出悔棋，等對方同意或拒絕（也可以取消）";
+  if (state.undoCooldownSeat)
+    return "剛悔棋（或被拒絕），先走一步才能再提出悔棋，不能連續悔棋";
+  return "";
+}
+function doUndo(){
+  var blocked = undoBlockReason();
+  if (blocked){ setNotice(blocked); return; }
+  if (mode === "local"){
+    var stack = state.undoStack || [];
+    if (!stack.length){ setNotice("還沒有走過棋，沒有可以悔的"); return; }
+    var seat = stack[stack.length - 1].actor;
+    mutate(function(draft){
+      if (!applyUndoIn(draft, seat))
+        return {changed:false, notice:"還沒有走過棋，沒有可以悔的"};
+      return {changed:true, sound:"move",
+        notice:"已悔棋，回到 " + draft.seats[draft.turn].name + " 上一手之前",
+        sys:draft.lastAction};
+    });
+    return;
+  }
+  if (mode === "ai"){
+    if (undoTargetIndex(state, "A") === -1){
+      setNotice("你還沒有走過棋，沒有可以悔的"); return;
+    }
+    cancelAi(); /* AI 思考中/連吃中也先停下來再退 */
+    mutate(function(draft){
+      if (!applyUndoIn(draft, "A"))
+        return {changed:false, notice:"你還沒有走過棋，沒有可以悔的"};
+      return {changed:true, sound:"move",
+        notice:"已悔棋，回到你上一手之前，重新想一步",
+        sys:draft.lastAction};
+    });
+    return;
+  }
+  /* 連線：提出請求，等對方同意 */
+  var me = mySeat();
+  if (!me){ setNotice("你正在觀戰這一局，不能悔棋"); return; }
+  if (undoTargetIndex(state, me) === -1){
+    setNotice("你還沒有走過棋，沒有可以悔的"); return;
+  }
+  mutate(function(draft){
+    if (draft.phase !== "playing" || draft.undoOffer)
+      return {changed:false, notice:"現在不能提出悔棋"};
+    if (undoTargetIndex(draft, me) === -1)
+      return {changed:false, notice:"你還沒有走過棋，沒有可以悔的"};
+    draft.undoOffer = me;
+    draft.drawOffer = null; draft.restartOffer = null;
+    return {changed:true,
+      notice: opponentOnline()
+        ? "已提出悔棋，等對方同意…"
+        : "已提出悔棋，對方目前離線，上線後會看到；也可以先取消",
+      sys:draft.seats[me].name + " 提出悔棋，等對方同意"};
+  });
+}
+function doUndoRespond(accept){
+  var seat = actorSeatForAction();
+  if (!seat || !state || !state.undoOffer) return;
+  mutate(function(draft){
+    if (!draft.undoOffer || draft.undoOffer === seat)
+      return {changed:false};
+    var offerer = draft.undoOffer;
+    if (!accept){
+      draft.undoOffer = null;
+      draft.undoCooldownSeat = offerer;
+      return {changed:true,
+        notice:"已拒絕悔棋，繼續下",
+        sys:draft.seats[seat].name + " 拒絕了 " +
+          draft.seats[offerer].name + " 的悔棋，繼續這一局"};
+    }
+    if (!applyUndoIn(draft, offerer)){
+      draft.undoOffer = null;
+      return {changed:true, notice:"找不到可以退回的局面，悔棋取消"};
+    }
+    return {changed:true, sound:"move",
+      notice:"已同意悔棋，回到 " + draft.seats[offerer].name +
+        " 上一手之前",
+      sys:draft.seats[seat].name + " 同意悔棋，" + draft.lastAction};
+  });
+}
+function doUndoCancel(){
+  var seat = actorSeatForAction();
+  if (!seat) return;
+  mutate(function(draft){
+    if (draft.undoOffer !== seat) return {changed:false};
+    draft.undoOffer = null;
+    draft.undoCooldownSeat = seat;
+    return {changed:true, notice:"已取消悔棋，先走一步才能再提出"};
+  });
+}
+
 function doResign(){
   if (state && GAME_META[gameTypeOf(state)].card){
     var myIdx = myCardPlayerIndex();
@@ -2586,7 +2907,8 @@ function doResign(){
       var card = draft.card, gt = gameTypeOf(draft);
       var resigner = card.players[myIdx];
       draft.phase = "finished";
-      draft.drawOffer = null; draft.restartOffer = null; draft.chain = null;
+      draft.drawOffer = null; draft.restartOffer = null;
+      draft.undoOffer = null; draft.chain = null;
       if (gt === "fishing"){
         var foeIdx = myIdx === 0 ? 1 : 0;
         draft.winner = foeIdx === 0 ? "A" : "B";
@@ -2623,11 +2945,15 @@ function doResign(){
     draft.winner = otherSeat(seat);
     draft.winReason = draft.seats[seat].name + " 認輸";
     draft.lastAction = draft.winReason + "，" + seatLabel(draft.winner) + " 獲勝";
-    draft.drawOffer = null; draft.restartOffer = null; draft.chain = null;
+    draft.drawOffer = null; draft.restartOffer = null;
+    draft.undoOffer = null; draft.chain = null;
     return {changed:true, sound:"win", sys:draft.lastAction};
   });
 }
 function doDrawOffer(){
+  if (state && state.undoOffer){
+    setNotice("悔棋還在等對方回覆，先處理悔棋再求和"); return;
+  }
   if (state && GAME_META[gameTypeOf(state)].card){
     setNotice("撲克牌遊戲沒有求和，打完結算或按重新開局");
     return;
@@ -2683,6 +3009,9 @@ function opponentOnline(){
   return !!(foe && presence[foe.id]);
 }
 function doRestartRequest(){
+  if (state && state.undoOffer){
+    setNotice("悔棋還在等對方回覆，先處理悔棋再重新開局"); return;
+  }
   var seat = actorSeatForAction();
   if (!seat) return;
   if (mode === "ai"){ cancelAi(); doRestartNow(); return; }
@@ -2841,7 +3170,7 @@ function fishingCapturedScore(cards){
 
 /* ----- 大老二 combos ----- */
 var BIG2_TYPE_RANK = {straight:1, flush:2, full:3, four:4, straightflush:5};
-var BIG2_TYPE_LABEL = {single:"單張", pair:"對子", triple:"三條",
+var BIG2_TYPE_LABEL = {single:"單張", pair:"對子",
   straight:"順子", flush:"同花", full:"葫蘆", four:"鐵支", straightflush:"同花順"};
 var BIG2_STRAIGHTS = [
   [3,4,5,6,7],[4,5,6,7,8],[5,6,7,8,9],[6,7,8,9,10],[7,8,9,10,11],
@@ -2868,11 +3197,7 @@ function evaluateBig2(cards){
     return {type:"pair", size:2, label:"對子",
       key:[big2RankValue(ranks[0]), maxSuitOfRank(ranks[0])]};
   }
-  if (cards.length === 3){
-    if (distinct.length !== 1) return null;
-    return {type:"triple", size:3, label:"三條",
-      key:[big2RankValue(ranks[0])]};
-  }
+  /* 只有單張、對子、五張組合三種形式；三張、四張都不是牌型。 */
   if (cards.length !== 5) return null;
   var isFlush = cards.every(function(id){ return cardSuit(id) === cardSuit(cards[0]); });
   var seqIdx = -1, i;
@@ -2906,7 +3231,11 @@ function evaluateBig2(cards){
   }
   return null;
 }
-/* Can combo a be played over combo b? */
+/* Can combo a be played over combo b? Following must keep the same
+   form: single over single, pair over pair, five over five (where a
+   bigger five-card type beats a smaller one: 同花順>鐵支>葫蘆>同花>順子).
+   A different form can never beat the trick — only after everyone
+   passes does the trick winner lead again and may change form. */
 function big2Beats(a, b){
   if (!a || !b) return false;
   if (a.size !== b.size) return false;
@@ -3252,7 +3581,8 @@ function applyBig2Action(draft, idx, action){
       card.turn = leader;
       syncCardTurn(draft);
       draft.lastAction = name + " 過，沒人壓得過，由 " +
-        card.players[leader].name + " 領出";
+        card.players[leader].name +
+        " 領出，可以改形式任意出單張、對子或五張組合";
     } else {
       card.turn = big2NextActive(card, idx);
       syncCardTurn(draft);
@@ -3268,14 +3598,23 @@ function applyBig2Action(draft, idx, action){
       return {changed:false, notice:"選的牌不在你的手牌裡"};
   var combo = evaluateBig2(cards);
   if (!combo)
-    return {changed:false, notice:"這不是合法牌型（單張/對子/三條/順子/同花/葫蘆/鐵支/同花順）"};
+    return {changed:false, notice: cards.length === 3 || cards.length === 4
+      ? "三張、四張不是牌型：大老二只有單張、對子、五張組合（順子/同花/葫蘆/鐵支/同花順）"
+      : "這不是合法牌型（單張/對子/順子/同花/葫蘆/鐵支/同花順）"};
   if (card.firstMove && cards.indexOf(41) === -1)
     return {changed:false, notice:"第一手必須包含梅花 3"};
   if (card.trick){
     var trickCombo = evaluateBig2(card.trick.cards);
     if (!big2Beats(combo, trickCombo))
-      return {changed:false, notice:"這手" + combo.label + "壓不過桌上的" +
-        trickCombo.label + "，換大一點的或按「過」"};
+      return {changed:false, notice: trickCombo &&
+          combo.size !== trickCombo.size
+        ? "跟牌要同形式：桌上是" + trickCombo.label + "，要用" +
+          (trickCombo.size === 5 ? "五張組合" :
+           trickCombo.size === 2 ? "對子" : "單張") +
+          "壓，或按「過」；都過後贏家領出才能改形式"
+        : "這手" + combo.label + "壓不過桌上的" +
+          (trickCombo ? trickCombo.label : "牌") +
+          "，換大一點的同形式牌或按「過」"};
   }
   cards.forEach(function(id){ removeCardFrom(pl.hand, id); });
   if (card.trick) card.discard = card.discard.concat(card.trick.cards);
@@ -3479,15 +3818,6 @@ function big2Combinations(hand){
   for (i = 0; i < hand.length; i++) for (j = i + 1; j < hand.length; j++)
     if (cardRank(hand[i]) === cardRank(hand[j]))
       combos.push([hand[i], hand[j]]);
-  var byRank = {};
-  hand.forEach(function(id){
-    var r = cardRank(id);
-    (byRank[r] = byRank[r] || []).push(id);
-  });
-  Object.keys(byRank).forEach(function(r){
-    var group = byRank[r];
-    if (group.length >= 3) combos.push(group.slice(0, 3));
-  });
   if (hand.length >= 5){
     var idxs = [0,1,2,3,4];
     while (true){
@@ -3516,7 +3846,7 @@ function big2ComboCost(cards, hand, leading){
     if (cardRank(id) === 2) cost += leading ? 55 : 38; /* keep 2s */
     else if (cardRank(id) === 1) cost += 13;
   });
-  /* Breaking a pair/triple/quad to play part of it is wasteful. */
+  /* Breaking a pair/quad to play part of it is wasteful. */
   var handCounts = {}, useCounts = {};
   hand.forEach(function(id){
     handCounts[cardRank(id)] = (handCounts[cardRank(id)] || 0) + 1;
@@ -3682,8 +4012,8 @@ function cardStatusText(){
         ? "輪到你：翻到" + cardLabel(card.drawn) + "，點桌上能配的牌收走，或放到桌上"
         : "輪到你：點一張手牌，再點桌上能配的牌收走；不配就打到桌上";
     if (gt === "big2")
-      return card.trick ? "輪到你：選牌壓過桌上，或按「過」"
-        : "輪到你領出：選一手牌打出";
+      return card.trick ? "輪到你：選同形式的牌壓過桌上，或按「過」"
+        : "輪到你領出：可任意出單張、對子或五張組合";
     return sevensLegalMoves(card, cur.hand).length
       ? "輪到你：點亮金框的牌出牌"
       : "輪到你：沒有牌能接，選一張蓋牌扣分";
@@ -3782,7 +4112,8 @@ function renderCardBoard(){
       html += '<span class="gold">' +
         (state.phase === "playing"
           ? esc(card.players[card.turn].name) + " 領出" +
-            (card.firstMove ? "（第一手要含梅花 3）" : "")
+            (card.firstMove ? "（第一手要含梅花 3）"
+              : "（可任意出單張／對子／五張組合）")
           : "牌桌") + "</span>";
     }
     html += "</div><div class=\"card-row\">";
@@ -3895,8 +4226,8 @@ function renderCardBoard(){
           : "點一張手牌，桌上能配的牌會亮綠框，點它就收走兩張；不配就按「打到桌上」。";
       else if (myTurn && gt === "big2")
         hintText = card.trick
-          ? "選一手比桌上大的同型牌（五張可壓較小牌型），或按「過」。"
-          : "你是領出的人，選任意合法牌型打出" +
+          ? "跟牌要同形式：單張跟單張、對子跟對子、五張跟五張（同花順＞鐵支＞葫蘆＞同花＞順子），選比桌上大的，或按「過」。都過後贏家重新領出，才能改形式。"
+          : "你是領出的人，可改形式任意出單張、對子或五張組合" +
             (card.firstMove ? "，第一手要包含梅花 3。" : "。");
       else if (myTurn && gt === "sevens")
         hintText = legalSevens.length
@@ -4061,7 +4392,8 @@ function maybeScheduleAI(){
     return;
   }
   if (mode !== "ai" || !state || state.phase !== "playing" ||
-      state.turn !== "B" || aiThinking || pendingPromotion) return;
+      state.turn !== "B" || aiThinking || pendingPromotion ||
+      state.undoOffer) return;
   aiThinking = true;
   var token = aiToken, rev = state.rev;
   var delay = 550;
@@ -4725,7 +5057,22 @@ function adoptRemote(remote, retainFlag){
   if (cmp > 0){
     var prevTurn = state.turn, prevPhase = state.phase;
     var prevMode = captureModeOf(state);
+    var prevUndoOffer = state.undoOffer || null;
+    var prevMoveCount = state.moveCount || 0;
     state = clone(remote);
+    if (mode === "room" && mySeat()){
+      if (state.undoOffer && state.undoOffer !== mySeat() &&
+          prevUndoOffer !== state.undoOffer){
+        noticeText = "對方提出悔棋，請按同意或拒絕";
+        playMoveSound("chat");
+        if (navigator.vibrate) { try{ navigator.vibrate(60); }catch(e){} }
+      } else if (prevUndoOffer === mySeat() && !state.undoOffer){
+        noticeText = (state.moveCount || 0) < prevMoveCount
+          ? "對方同意悔棋，已回到你上一手之前"
+          : "對方拒絕悔棋，先走一步才能再提出";
+        playMoveSound("move");
+      }
+    }
     selected = null;
     if (captureModeOf(state) !== prevMode){
       noticeText = "房主已將吃子規則切換為「" +
@@ -5733,6 +6080,23 @@ function renderBanner(){
     html = '<div class="banner"><p>對方目前離線，確定要直接重新開局嗎？</p>' +
       '<button class="btn primary" data-banner="restart-now-yes" type="button">確定重開</button>' +
       '<button class="btn" data-banner="cancel" type="button">取消</button></div>';
+  } else if (state && state.undoOffer){
+    var meU = mySeat();
+    if (meU && state.undoOffer !== meU){
+      html = '<div class="banner"><p>' +
+        esc(state.seats[state.undoOffer].name) +
+        " 提出悔棋，同意回到他上一手之前嗎？" +
+        "（你若已回應，會連同你那手一起退）</p>" +
+        '<button class="btn primary" data-banner="undo-accept" type="button">同意悔棋</button>' +
+        '<button class="btn" data-banner="undo-decline" type="button">拒絕，繼續下</button></div>';
+    } else if (meU){
+      html = '<div class="banner"><p>已提出悔棋，等對方同意…</p>' +
+        '<button class="btn" data-banner="undo-cancel" type="button">取消悔棋</button></div>';
+    } else if (state.seats[state.undoOffer]){
+      html = '<div class="banner"><p>' +
+        esc(state.seats[state.undoOffer].name) +
+        " 提出悔棋，等對方回覆…</p></div>";
+    }
   } else if (state && state.drawOffer){
     var me = actorSeatForAction();
     if (mode === "local" || (me && state.drawOffer !== me)){
@@ -5789,7 +6153,7 @@ function renderRuleBar(){
     var cardHint = gt === "fishing"
       ? "配對相加 10 或 10/J/Q/K 同點，收紅牌得分，牌堆抽完比總分"
       : gt === "big2"
-        ? "梅花 3 先出，壓過上一手或過；2 最大、黑桃最大花色"
+        ? "梅花 3 先出；跟牌同形式（單張/對子/五張），都過後贏家領出可改形式"
         : "黑桃 7 先出，依花色上下接龍；不能出蓋一張扣分";
     var cardBadge = gt === "fishing" ? "兩人對戰"
       : ((state && state.card ? state.card.players.length
@@ -5862,6 +6226,10 @@ function renderControls(){
   var playing = state && state.phase === "playing";
   var onlineOk = isOfflineMode() || connStatus === "online";
   var isCard = !!(state && GAME_META[gameTypeOf(state)].card);
+  var undoBtn = document.getElementById("undoBtn");
+  undoBtn.disabled = !(seated && playing && onlineOk && !isCard);
+  undoBtn.textContent = state && state.undoOffer &&
+    state.undoOffer === mySeat() ? "悔棋等待中" : "悔棋";
   document.getElementById("drawBtn").disabled =
     !(seated && playing && onlineOk && !isCard);
   document.getElementById("resignBtn").disabled =
@@ -6019,6 +6387,12 @@ function onCellTap(idx){
   if (gt === "chess"){ onChessTap(idx); return; }
   if (gt === "xiangqi"){ onXiangqiTap(idx); return; }
   if (revealActive()) return; /* 連吃 2 秒顯示中，不跳字幕蓋棋 */
+  if (state.undoOffer){
+    setNotice(state.undoOffer === mySeat()
+      ? "悔棋等對方同意中，先不能走；不想等可以取消悔棋"
+      : "對方提出悔棋，先按同意或拒絕再走");
+    return;
+  }
   if (mode === "room" && connStatus !== "online"){
     setNotice("目前離線或還在同步，先不能操作");
     return;
@@ -6209,6 +6583,9 @@ document.getElementById("bannerSlot").addEventListener("click", function(e){
   if (action === "cancel"){ confirmAction = null; renderAll(); }
   else if (action === "resign-yes") doResign();
   else if (action === "restart-now-yes") doRestartNow();
+  else if (action === "undo-accept") doUndoRespond(true);
+  else if (action === "undo-decline") doUndoRespond(false);
+  else if (action === "undo-cancel") doUndoCancel();
   else if (action === "draw-accept") doDrawRespond(true);
   else if (action === "draw-decline") doDrawRespond(false);
   else if (action === "draw-cancel") doDrawCancel();
@@ -6244,6 +6621,7 @@ document.getElementById("ruleBar").addEventListener("click", function(e){
   else doSetGomokuFirst(value);
 });
 document.getElementById("endChainBtn").addEventListener("click", doEndChain);
+document.getElementById("undoBtn").addEventListener("click", doUndo);
 document.getElementById("drawBtn").addEventListener("click", doDrawOffer);
 document.getElementById("restartBtn").addEventListener("click", doRestartRequest);
 document.getElementById("resignBtn").addEventListener("click", function(){

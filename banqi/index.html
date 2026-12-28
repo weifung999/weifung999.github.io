@@ -1523,6 +1523,7 @@ function freshGame(seatA, epoch, gameType, opts){
     undoOffer:null, undoStack:[], undoCooldownSeat:null, /* 棋類悔棋 */
     captureMode:"single", /* anqi: single=單吃 | chain=連吃 */
     chain:null,           /* anqi: {seat, idx, count} while a 連吃 is in progress */
+    checkersChain:null,   /* checkers: {seat, idx, jumps, path} while 連跳 is in progress */
     gomokuFirst: opts.gomokuFirst === "white" ? "white" : "black",
     big2Players: opts.big2Players === 3 ? 3 : 4, /* 大老二 3|4 人 */
     winLine:null,         /* gomoku: winning five indices */
@@ -1542,7 +1543,7 @@ function initGameBoard(g, first){
   g.winner = null; g.winReason = "";
   g.drawOffer = null; g.restartOffer = null;
   g.undoOffer = null; g.undoStack = []; g.undoCooldownSeat = null;
-  g.chain = null; g.winLine = null;
+  g.chain = null; g.checkersChain = null; g.winLine = null;
   g.lastMove = null; g.moveCount = 0;
   if (gt === "gomoku"){
     g.board = [];
@@ -1669,6 +1670,20 @@ function isValidState(s){
           seatKeys.indexOf(offers[i]) !== -1)) return false;
   if (s.captureMode !== undefined && ["single","chain"].indexOf(s.captureMode) === -1)
     return false;
+  if (s.checkersChain !== null && s.checkersChain !== undefined){
+    var cc = s.checkersChain;
+    if (gt !== "checkers" || typeof cc !== "object" ||
+        seatKeys.indexOf(cc.seat) === -1 ||
+        typeof cc.idx !== "number" || cc.idx % 1 !== 0 ||
+        cc.idx < 0 || cc.idx >= expected ||
+        typeof cc.jumps !== "number" || cc.jumps % 1 !== 0 ||
+        cc.jumps < 1 || cc.jumps > 40 ||
+        !Array.isArray(cc.path) || cc.path.length < 2 || cc.path.length > 41)
+      return false;
+    for (i = 0; i < cc.path.length; i++)
+      if (typeof cc.path[i] !== "number" || cc.path[i] % 1 !== 0 ||
+          cc.path[i] < 0 || cc.path[i] >= expected) return false;
+  }
   if (s.gomokuFirst !== undefined && ["black","white"].indexOf(s.gomokuFirst) === -1)
     return false;
   if (s.big2Players !== undefined && s.big2Players !== null &&
@@ -1785,6 +1800,19 @@ function isValidUndoSnapshot(snap, gt, expected, colors){
         ch.idx < 0 || ch.idx >= expected ||
         typeof ch.count !== "number" || ch.count < 1 || ch.count > 32)
       return false;
+  }
+  if (snap.checkersChain !== null && snap.checkersChain !== undefined){
+    var scc = snap.checkersChain;
+    if (typeof scc !== "object" || seatKeys.indexOf(scc.seat) === -1 ||
+        typeof scc.idx !== "number" || scc.idx % 1 !== 0 ||
+        scc.idx < 0 || scc.idx >= expected ||
+        typeof scc.jumps !== "number" || scc.jumps % 1 !== 0 ||
+        scc.jumps < 1 || scc.jumps > 40 ||
+        !Array.isArray(scc.path) || scc.path.length < 2 ||
+        scc.path.length > 41) return false;
+    for (i = 0; i < scc.path.length; i++)
+      if (typeof scc.path[i] !== "number" || scc.path[i] % 1 !== 0 ||
+          scc.path[i] < 0 || scc.path[i] >= expected) return false;
   }
   if (snap.winLine !== null && snap.winLine !== undefined){
     if (!Array.isArray(snap.winLine) || snap.winLine.length > 15)
@@ -1930,13 +1958,13 @@ var GAME_META = {
       "悔棋：按「悔棋」回到自己上一手之前（對方已回應就連同對方那手一起退，對方還沒走就只退自己那手）。連線時要對方同意（對方畫面會跳同意／拒絕）；同機雙人與跟 AI 玩直接退。次數不限，但退完（或被拒絕）要先走一步才能再提出悔棋，不能連續悔棋一直往回洗。求和與重新開局也要對方同意；認輸立刻判負。"
     ]},
   checkers: { name:"跳棋",
-    desc:"中國跳棋六角星盤，紅綠對角各 10 顆。走相鄰空位，或隔著一顆棋跳過去、連續連跳。誰先把 10 顆全部送進對面陣地就獲勝，房主執紅先行。",
+    desc:"中國跳棋六角星盤，紅綠對角各 10 顆。走相鄰空位，或隔一顆棋等距跳到對面空位、連續連跳。誰先把 10 顆全部送進對面陣地就獲勝，房主執紅先行。",
     rules:[
       "六角星盤共 121 個洞，紅方在下方陣地、綠方在上方陣地，各 10 顆，房主執紅先行。",
       "輪流移動自己的一顆棋：走到相鄰的空洞（六個方向都可以）。",
-      "也可以跳：隔著相鄰的一顆棋（不分顏色）跳到它正後方的空洞。",
-      "跳完之後若還能再跳，可以在同一回合連續連跳（點亮起的洞直接跳到那裡，路徑會標出來），也可以停在半路的洞結束回合。",
-      "不能跳過空洞、不能落在有棋的洞，也不能吃掉被跳過的棋。",
+      "也可以跳：沿六個方向之一，隔著一顆棋（不分顏色）跳到它另一邊的空洞，落點與出發點到被跳棋的距離要相等（相鄰跳是距離 1，也可以隔著空洞等距遠跳）；出發點與被跳棋之間、被跳棋與落點之間都不能有其他棋。",
+      "跳完一步後若還能再跳，同一回合可以連續連跳：畫面會亮起下一步可跳的洞，點下去就繼續跳；不想再跳就按「結束回合」停下。連跳中只能動正在跳的那顆棋，也不能改走相鄰空位。",
+      "前方沒有棋可跳、或被連續兩顆棋擋住去路時，那個方向就跳不過去；不能落在有棋的洞，也不能吃掉被跳過的棋。",
       "誰先把自己的 10 顆棋全部送進對面陣地（對方的起始三角形）就獲勝。",
       "悔棋：按「悔棋」回到自己上一手之前（對方已回應就連同對方那手一起退，對方還沒走就只退自己那手）。連線時要對方同意（對方畫面會跳同意／拒絕）；同機雙人與跟 AI 玩直接退。次數不限，但退完（或被拒絕）要先走一步才能再提出悔棋，不能連續悔棋一直往回洗。求和與重新開局也要對方同意；認輸立刻判負。"
     ]},
@@ -2082,35 +2110,104 @@ function checkersProgress(board, color){
     if (board[i] === color && CHECKERS_CELLS[i].camp === target) n++;
   return n;
 }
-/* Destinations for the piece at idx: adjacent steps plus every hole
-   reachable by chained jumps (stopping mid-chain is allowed, so each
-   jump landing is a legal final destination). Returns {idx: path[]}. */
+/* One equidistant jump from idx in each of the 6 directions: the first
+   piece met along the line (any colour, any distance k >= 1, with only
+   empty holes before it) may be jumped to the hole the same distance k
+   beyond it, provided every hole between the jumped piece and the
+   landing hole is empty and the landing hole is empty and on the board.
+   Two pieces in a row block the direction (the symmetric landing or the
+   holes before it are occupied), as does having no piece ahead.
+   Returns {landingIdx: true}. The moving piece itself must already be
+   cleared from board[idx] by the caller when simulating a chain. */
+function checkersJumpLandings(board, idx){
+  var out = {}, cell = CHECKERS_CELLS[idx], dir, k, j, at, land;
+  for (dir = 0; dir < 6; dir++){
+    var d = CHECKERS_DIRS[dir];
+    for (k = 1; k <= 16; k++){
+      at = CHECKERS_INDEX[(cell.x + d[0] * k) + "," + (cell.z + d[1] * k)];
+      if (at === undefined) break;          /* ran off the board: no piece to jump */
+      if (!board[at]) continue;             /* empty hole before the jumped piece */
+      land = CHECKERS_INDEX[(cell.x + d[0] * 2 * k) + "," + (cell.z + d[1] * 2 * k)];
+      if (land !== undefined && !board[land]){
+        var clear = true;
+        for (j = k + 1; j < 2 * k; j++){
+          var between = CHECKERS_INDEX[(cell.x + d[0] * j) + "," + (cell.z + d[1] * j)];
+          if (between === undefined || board[between]){ clear = false; break; }
+        }
+        if (clear) out[land] = true;
+      }
+      break; /* only the first piece in this direction can be jumped */
+    }
+  }
+  return out;
+}
+/* Single-step moves for the piece at idx, for tap-by-tap play:
+   {landingIdx: "move"|"jump"}. With jumpsOnly (mid-連跳) only jumps. */
+function checkersStepMoves(board, idx, jumpsOnly){
+  var out = {};
+  if (!board[idx]) return out;
+  if (!jumpsOnly){
+    for (var dir = 0; dir < 6; dir++){
+      var mid = CHECKERS_NEIGHBORS[idx][dir];
+      if (mid >= 0 && !board[mid]) out[mid] = "move";
+    }
+  }
+  var sim = board.slice(); sim[idx] = null; /* origin hole is vacated */
+  var landings = checkersJumpLandings(sim, idx);
+  Object.keys(landings).forEach(function(key){ out[key] = "jump"; });
+  return out;
+}
+/* Every final destination for the piece at idx: adjacent steps plus
+   every hole reachable by chained jumps (stopping mid-chain is allowed,
+   so each jump landing is a legal final destination). Used by the AI,
+   which plans a whole 連跳 at once. Returns {idx: path[]}. */
 function checkersDestinations(board, idx){
   var dests = {};
   if (!board[idx]) return dests;
-  var dir, mid, land;
-  for (dir = 0; dir < 6; dir++){
-    mid = CHECKERS_NEIGHBORS[idx][dir];
-    if (mid >= 0 && !board[mid]) dests[mid] = [idx, mid];
+  var sim = board.slice(); sim[idx] = null; /* origin hole is vacated */
+  for (var dir = 0; dir < 6; dir++){
+    var mid = CHECKERS_NEIGHBORS[idx][dir];
+    if (mid >= 0 && !sim[mid]) dests[mid] = [idx, mid];
   }
   var visited = {}, parent = {}, queue = [idx];
   visited[idx] = true;
   while (queue.length){
     var cur = queue.shift();
-    for (dir = 0; dir < 6; dir++){
-      mid = CHECKERS_NEIGHBORS[cur][dir];
-      if (mid < 0 || mid === idx || !board[mid]) continue; /* start hole is vacated */
-      land = CHECKERS_NEIGHBORS[mid][dir];
-      if (land < 0 || board[land] || visited[land]) continue;
+    var landings = checkersJumpLandings(sim, cur);
+    Object.keys(landings).forEach(function(key){
+      var land = Number(key);
+      if (visited[land]) return;
       visited[land] = true;
       parent[land] = cur;
       queue.push(land);
-      var path = [land], p = cur;
-      while (p !== undefined){ path.unshift(p); p = parent[p]; }
+      var path = [land], q = cur;
+      while (q !== undefined){ path.unshift(q); q = parent[q]; }
       dests[land] = path;
-    }
+    });
   }
   return dests;
+}
+/* The 連跳 in progress, if the stored state is consistent. */
+function checkersChainOf(s){
+  if (!s || gameTypeOf(s) !== "checkers" || !s.checkersChain) return null;
+  var ch = s.checkersChain;
+  if ((ch.seat !== "A" && ch.seat !== "B") || s.turn !== ch.seat ||
+      typeof ch.idx !== "number" || ch.idx % 1 !== 0 ||
+      ch.idx < 0 || ch.idx >= CHECKERS_CELLS.length ||
+      typeof ch.jumps !== "number" || ch.jumps < 1 ||
+      !Array.isArray(ch.path) || ch.path.length !== ch.jumps + 1 ||
+      ch.path[ch.path.length - 1] !== ch.idx ||
+      !s.seats[ch.seat] || s.board[ch.idx] !== s.seats[ch.seat].color)
+    return null;
+  return ch;
+}
+/* Jump landings that continue a 連跳: like checkersStepMoves(jumpsOnly)
+   but a hole already visited in this chain cannot be landed on again,
+   so a piece cannot bounce back and forth forever. */
+function checkersChainJumps(board, chain){
+  var out = checkersStepMoves(board, chain.idx, true);
+  chain.path.forEach(function(idx){ delete out[idx]; });
+  return out;
 }
 
 /* ---------- gomoku helpers ---------- */
@@ -2212,7 +2309,7 @@ function mutate(fn){
      才能再悔，所以目標永遠在最後兩手之內，狀態也不會被快照撐大。 */
   if (!GAME_META[gameTypeOf(draft)].card && state.phase === "playing" &&
       (draft.moveCount || 0) > (state.moveCount || 0)){
-    if (!chainOf(state)){
+    if (!chainOf(state) && !checkersChainOf(state)){
       draft.undoStack = (draft.undoStack || [])
         .concat([snapshotForUndo(state)]).slice(-UNDO_STACK_MAX);
     }
@@ -2606,20 +2703,29 @@ function onCheckersTap(idx){
   var seat = validateTurnTap();
   if (!seat) return;
   var myColor = state.seats[seat].color;
+  var chain = checkersChainOf(state);
+  if (chain){
+    /* 連跳中：只能用正在跳的那顆棋繼續跳，或按「結束回合」停下。 */
+    if (chain.seat !== seat){ setNotice("對方連跳中，等他跳完或結束回合"); return; }
+    var jumps = checkersChainJumps(state.board, chain);
+    if (jumps[idx]){ doCheckersMove(chain.idx, idx); return; }
+    setNotice(idx === chain.idx
+      ? "連跳中：點亮起的洞繼續跳，或按「結束回合」停下"
+      : "連跳中只能動正在跳的那顆棋：點亮起的洞繼續跳，或按「結束回合」停下");
+    return;
+  }
   if (selected !== null){
-    var dests = checkersDestinations(state.board, selected);
-    if (dests[idx]){
-      doCheckersMove(selected, idx, dests[idx]);
-      return;
-    }
+    var dests = checkersStepMoves(state.board, selected, false);
+    if (dests[idx]){ doCheckersMove(selected, idx); return; }
   }
   var cell = state.board[idx];
   if (cell === myColor){
     if (selected === idx){ selected = null; renderBoard(); return; }
     selected = idx;
-    var count = Object.keys(checkersDestinations(state.board, idx)).length;
+    var count = Object.keys(checkersStepMoves(state.board, idx, false)).length;
     setNotice(count ? "已選這顆" + colorLabel("checkers", myColor) +
-      "棋，點亮起的洞移動或連跳" : "這顆棋目前沒有路可走，換一顆");
+      "棋，點亮起的洞走一格或跳過去（跳完還能連跳）"
+      : "這顆棋目前沒有路可走，換一顆");
     renderBoard();
     return;
   }
@@ -2630,6 +2736,13 @@ function onCheckersTap(idx){
   selected = null;
   renderBoard();
 }
+/* One tap = one step (adjacent move or a single jump). After a jump, if
+   the same piece can jump again the turn stays with the mover and
+   checkersChain records the 連跳 so the next tap continues it (or
+   「結束回合」 stops it); with no jump left the turn passes at once.
+   The AI instead passes its whole planned path at once (path length > 2
+   or a precomputed chain), which is validated segment by segment and
+   applied as one turn. */
 function doCheckersMove(from, to, path){
   var seat = actorSeatForAction();
   mutate(function(draft){
@@ -2637,33 +2750,108 @@ function doCheckersMove(from, to, path){
       return {changed:false, notice:"還沒輪到你"};
     var color = draft.seats[seat].color;
     if (draft.board[from] !== color) return {changed:false};
-    var dests = checkersDestinations(draft.board, from);
-    if (!dests[to]) return {changed:false, notice:"這一步不合規則"};
-    var realPath = dests[to];
-    var jumps = 0, i;
-    for (i = 1; i < realPath.length; i++)
-      if (CHECKERS_NEIGHBORS[realPath[i - 1]].indexOf(realPath[i]) === -1) jumps++;
-    draft.board[to] = color;
-    draft.board[from] = null;
-    draft.moveCount++;
-    draft.lastMove = {type: jumps ? "jump" : "move", from:from, to:to,
-      path:realPath, seat:seat, at:Date.now()};
+    var chain = checkersChainOf(draft);
     var name = draft.seats[seat].name;
-    var progress = checkersProgress(draft.board, color);
-    draft.lastAction = name + (jumps > 1 ? " 連跳 " + jumps + " 步" :
-      jumps === 1 ? " 跳了一步" : " 移動一格") +
-      "（已進對面陣地 " + progress + "/10）";
+    var jumps, fullPath, i;
+
+    if (path && path.length >= 2 && !chain){
+      /* AI whole move (it plans the full 連跳 at once): a lone adjacent
+         step, or every segment a legal jump. Ends the turn either way. */
+      var sim = draft.board.slice(); sim[from] = null;
+      var loneStep = path.length === 2 &&
+        CHECKERS_NEIGHBORS[from].indexOf(to) !== -1 && !sim[to];
+      if (!loneStep){
+        for (i = 1; i < path.length; i++){
+          if (!checkersJumpLandings(sim, path[i - 1])[path[i]])
+            return {changed:false, notice:"這一步不合規則"};
+        }
+      }
+      if (path[0] !== from || path[path.length - 1] !== to)
+        return {changed:false, notice:"這一步不合規則"};
+      jumps = loneStep ? 0 : path.length - 1;
+      fullPath = path.slice();
+      draft.board[from] = null;
+      draft.board[to] = color;
+      draft.moveCount++;
+    } else {
+      var steps = chain ? checkersChainJumps(draft.board, chain)
+      : checkersStepMoves(draft.board, from, false);
+      if (chain && (chain.seat !== seat || from !== chain.idx))
+        return {changed:false, notice:"連跳中只能動正在跳的那顆棋"};
+      if (!steps[to]) return {changed:false, notice:"這一步不合規則"};
+      var isJump = steps[to] === "jump";
+      draft.board[from] = null;
+      draft.board[to] = color;
+      if (!chain) draft.moveCount++; /* the whole 連跳 counts as one move */
+      jumps = chain ? chain.jumps + 1 : (isJump ? 1 : 0);
+      fullPath = chain ? chain.path.concat([to]) : [from, to];
+      if (!isJump){
+        draft.checkersChain = null;
+        draft.lastMove = {type:"move", from:from, to:to, path:fullPath,
+          seat:seat, at:Date.now()};
+        draft.lastAction = name + " 移動一格（已進對面陣地 " +
+          checkersProgress(draft.board, color) + "/10）";
+        draft.drawOffer = null; draft.restartOffer = null;
+        draft.turn = otherSeat(seat);
+        return {changed:true, sound:"move"};
+      }
+    }
+
+    draft.lastMove = {type: jumps ? "jump" : "move", from:fullPath[0], to:to, path:fullPath,
+      seat:seat, at:Date.now()};
     draft.drawOffer = null; draft.restartOffer = null;
+    var progress = checkersProgress(draft.board, color);
     if (progress >= 10){
+      draft.checkersChain = null;
       draft.phase = "finished"; draft.winner = seat;
       draft.winReason = "10 顆棋全部進入對面陣地";
       draft.lastAction = name + " 把 10 顆棋全部送進對面陣地，獲勝";
-      return {changed:true, sound:"win", sys:seatLabel(seat, draft) + " 獲勝：" + draft.winReason};
+      return {changed:true, sound:"win",
+        sys:seatLabel(seat, draft) + " 獲勝：" + draft.winReason};
     }
+    /* Can the same piece jump again from its landing hole? */
+    var more = (path && !chain) ? {} :
+      checkersChainJumps(draft.board,
+        {idx:to, path:fullPath});
+    if (Object.keys(more).length){
+      draft.checkersChain = {seat:seat, idx:to, jumps:jumps, path:fullPath};
+      draft.turn = seat;
+      draft.lastAction = name + " 連跳中（已跳 " + jumps +
+        " 步），可繼續跳或結束回合（已進對面陣地 " + progress + "/10）";
+      return {changed:true, sound:"capture",
+        notice:"跳了 " + jumps + " 步，還可以連跳：點亮起的洞繼續跳，或按「結束回合」停下"};
+    }
+    draft.checkersChain = null;
+    draft.lastAction = name + (jumps > 1 ? " 連跳 " + jumps + " 步" :
+      jumps === 1 ? " 跳了一步" : " 移動一格") +
+      "（已進對面陣地 " + progress + "/10）";
     draft.turn = otherSeat(seat);
     return {changed:true, sound: jumps > 1 ? "capture" : "move",
       notice: progress >= 8 ? "快到了，已進陣地 " + progress + "/10" : ""};
   });
+}
+/* Stop a 連跳 voluntarily and pass the turn. */
+function doEndCheckersChain(){
+  var seat = actorSeatForAction();
+  if (!seat) return;
+  mutate(function(draft){
+    var chain = checkersChainOf(draft);
+    if (!chain || chain.seat !== seat)
+      return {changed:false, notice:"現在沒有進行中的連跳"};
+    var color = draft.seats[seat].color;
+    draft.checkersChain = null;
+    draft.lastAction = draft.seats[seat].name + " 連跳 " + chain.jumps +
+      " 步後結束回合（已進對面陣地 " +
+      checkersProgress(draft.board, color) + "/10）";
+    draft.drawOffer = null; draft.restartOffer = null;
+    draft.turn = otherSeat(seat);
+    return {changed:true, sound:"move", notice:""};
+  });
+}
+/* The 「結束回合」 buttons serve anqi 連吃 and checkers 連跳 alike. */
+function doEndChainOrJump(){
+  if (state && gameTypeOf(state) === "checkers") doEndCheckersChain();
+  else doEndChain();
 }
 /* ===================== chess （西洋棋） ===================== */
 /* Board: 64 cells, idx=row*8+col, row0 = black back rank. Piece = "wK" etc. */
@@ -3196,7 +3384,8 @@ function snapshotForUndo(st){
     captured: st.captured || {A:[], B:[]},
     colors: {A: st.seats.A ? st.seats.A.color : null,
              B: st.seats.B ? st.seats.B.color : null},
-    chain: st.chain || null, winLine: st.winLine || null,
+    chain: st.chain || null, checkersChain: st.checkersChain || null,
+    winLine: st.winLine || null,
     castling: st.castling || "",
     enPassant: st.enPassant == null ? null : st.enPassant,
     halfmoveClock: st.halfmoveClock || 0,
@@ -3223,6 +3412,7 @@ function applyUndoIn(draft, seat){
   if (draft.seats.A) draft.seats.A.color = snap.colors.A;
   if (draft.seats.B) draft.seats.B.color = snap.colors.B;
   draft.chain = clone(snap.chain || null);
+  draft.checkersChain = clone(snap.checkersChain || null);
   draft.winLine = clone(snap.winLine || null);
   draft.castling = snap.castling || "";
   draft.enPassant = snap.enPassant == null ? null : snap.enPassant;
@@ -6709,6 +6899,20 @@ function renderStatus(){
     else if (mode !== "local" && me) el.textContent = "你輸了，再來一局？";
     else el.textContent = seatLabel(state.winner) + " 獲勝";
     if (state.winReason) el.textContent += "（" + state.winReason + "）";
+  } else if (checkersChainOf(state)) {
+    var jchain = checkersChainOf(state);
+    var jdesc = "已連跳 " + jchain.jumps + " 步";
+    if (mode === "local"){
+      el.textContent = "連跳中：" + seatLabel(jchain.seat) + " " + jdesc +
+        "，點亮起的洞繼續跳，或按「結束回合」";
+    } else if (me === jchain.seat){
+      el.innerHTML = '<span class="you">連跳中！</span>' + jdesc +
+        "，點亮起的洞繼續跳，或按「結束回合」停下";
+    } else if (me){
+      el.textContent = "對方連跳中（" + jdesc + "），等他跳完或結束回合…";
+    } else {
+      el.textContent = "連跳中：" + seatLabel(jchain.seat) + " " + jdesc;
+    }
   } else if (chainOf(state)) {
     var chain = chainOf(state);
     var chainPiece = state.board[chain.idx];
@@ -6964,15 +7168,19 @@ function renderCheckersBoard(){
   if (!el) return;
   var board = state ? state.board : checkersInitialBoard();
   var dests = {};
-  if (state && selected !== null && canActNow())
-    dests = checkersDestinations(state.board, selected);
+  var jumpChain = state ? checkersChainOf(state) : null;
+  if (state && canActNow()){
+    if (jumpChain) dests = checkersChainJumps(state.board, jumpChain);
+    else if (selected !== null)
+      dests = checkersStepMoves(state.board, selected, false);
+  }
   var path = state && state.lastMove && state.lastMove.path ? state.lastMove.path : [];
   var html = CHECKERS_LINES_SVG;
   for (var i = 0; i < CHECKERS_CELLS.length; i++){
     var cell = CHECKERS_CELLS[i], v = board[i];
     var cls = "hole";
     if (cell.camp) cls += " camp-" + cell.camp;
-    if (selected === i) cls += " selected";
+    if (selected === i || (jumpChain && jumpChain.idx === i)) cls += " selected";
     if (dests[i]) cls += " dest";
     else if (path.indexOf(i) !== -1)
       cls += state.lastMove.to === i ? " last-to" : " path";
@@ -7173,7 +7381,7 @@ function renderRuleBar(){
   }
   if (gt === "checkers"){
     bar.innerHTML = '<div class="rule-label"><b>跳棋目標</b>' +
-      "<small>10 顆全部進對面陣地獲勝；隔子可連跳，點亮起的洞直接跳過去</small></div>" +
+      "<small>10 顆全部進對面陣地獲勝；隔一子等距跳，跳完可連跳或按結束回合</small></div>" +
       '<span class="color-badge red">紅方先行</span>' + aiDiffHtml();
     return;
   }
@@ -7214,6 +7422,21 @@ function renderRuleBar(){
 function renderChainBar(){
   var bar = document.getElementById("chainBar");
   if (!bar) return;
+  var jumpChain = state && state.phase === "playing"
+    ? checkersChainOf(state) : null;
+  if (jumpChain){
+    bar.classList.remove("hidden");
+    var jmine = mode === "local" || mySeat() === jumpChain.seat;
+    document.getElementById("chainText").textContent =
+      (jmine ? "連跳中" : seatLabel(jumpChain.seat) + " 連跳中") +
+      "：已跳 " + jumpChain.jumps +
+      " 步，只能用這顆棋繼續跳（點亮起的洞）" +
+      (jmine ? "，或結束回合停下。" : "，等他決定。");
+    var jbtn = document.getElementById("endChainBtn");
+    jbtn.textContent = jmine ? "結束回合" : "等對方決定";
+    jbtn.disabled = !(jmine && canActNow());
+    return;
+  }
   var chain = state && state.phase === "playing" ? chainOf(state) : null;
   if (!chain){ bar.classList.add("hidden"); return; }
   bar.classList.remove("hidden");
@@ -7329,6 +7552,21 @@ function renderStatusBar(){
     else if (mode !== "local" && me) textEl.textContent = "你輸了";
     else textEl.textContent = seatLabel(state.winner) + " 獲勝";
     if (state.winReason) textEl.textContent += "（" + state.winReason + "）";
+    return;
+  }
+  var jumpChain = checkersChainOf(state);
+  if (jumpChain){
+    var jdesc2 = "已連跳 " + jumpChain.jumps + " 步";
+    if (mode === "local")
+      textEl.textContent = "連跳中：" + seatLabel(jumpChain.seat) + " " + jdesc2;
+    else if (me === jumpChain.seat)
+      textEl.innerHTML = '<span class="you">連跳中！</span>' + jdesc2 +
+        "，點亮起的洞繼續跳";
+    else textEl.textContent = "對方連跳中（" + jdesc2 + "）…";
+    if (mode === "local" || me === jumpChain.seat){
+      endBtn.classList.remove("hidden");
+      endBtn.disabled = !canActNow();
+    }
     return;
   }
   var chain = chainOf(state);
@@ -7648,7 +7886,7 @@ document.getElementById("ruleBar").addEventListener("click", function(e){
   if (value === "single" || value === "chain") doSetCaptureMode(value);
   else doSetGomokuFirst(value);
 });
-document.getElementById("endChainBtn").addEventListener("click", doEndChain);
+document.getElementById("endChainBtn").addEventListener("click", doEndChainOrJump);
 document.getElementById("undoBtn").addEventListener("click", doUndo);
 document.getElementById("drawBtn").addEventListener("click", doDrawOffer);
 document.getElementById("restartBtn").addEventListener("click", doRestartRequest);
@@ -7774,7 +8012,7 @@ document.getElementById("statusShrinkBtn").addEventListener("click", function(){
 document.getElementById("statusChatBtn").addEventListener("click", function(){
   setPanelOpen(!panelOpen);
 });
-document.getElementById("statusEndChainBtn").addEventListener("click", doEndChain);
+document.getElementById("statusEndChainBtn").addEventListener("click", doEndChainOrJump);
 document.getElementById("chatToggleBtn").addEventListener("click", function(){
   if (expanded){ setPanelOpen(false); return; }
   chatCollapsed = !chatCollapsed;

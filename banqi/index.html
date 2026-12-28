@@ -1,0 +1,1516 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>暗棋對戰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --felt:#17453a; --felt-2:#0f332a; --ink:#f4ecd9; --ink-dim:#c9bfa4;
+    --card:#1e5245; --card-2:#255d4e; --line:rgba(244,236,217,.18);
+    --gold:#e3b34c; --red:#c0271b; --black:#26221d;
+    --wood-1:#d9a86c; --wood-2:#c08b4a; --wood-line:#8a5a2b;
+    --piece:#f7ecd2; --piece-edge:#c9a86a;
+    --chat-mine:#2e7d5b; --chat-theirs:#f4ecd9; --chat-theirs-ink:#2a251c;
+    --danger:#d9534a;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --felt:#1d5a4a; --felt-2:#17453a; --card:#256656; --card-2:#2c7260; }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; min-height:100vh;
+    background:radial-gradient(120% 90% at 50% 0%, var(--felt) 0%, var(--felt-2) 78%);
+    color:var(--ink);
+    font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  main{max-width:600px;margin:0 auto;padding:14px 12px 28px}
+  button{font:inherit;cursor:pointer;min-height:40px}
+  button:disabled{opacity:.45;cursor:default}
+  input{font:inherit}
+  .hidden{display:none!important}
+
+  /* ---------- lobby ---------- */
+  .lobby{padding-top:6vh;text-align:center}
+  .lobby-discs{display:flex;justify-content:center;gap:14px;margin-bottom:10px}
+  .big-disc{
+    width:84px;height:84px;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 35% 30%, #fff6df, var(--piece) 55%, #e6d3a8);
+    border:3px solid var(--piece-edge);
+    box-shadow:0 6px 14px rgba(0,0,0,.35), inset 0 0 0 3px var(--piece), inset 0 0 0 5px currentColor;
+    font-family:"Noto Serif TC",serif;font-weight:900;font-size:42px;line-height:1;
+  }
+  .big-disc.red{color:var(--red)} .big-disc.black{color:var(--black)}
+  .big-disc.down{background:radial-gradient(circle at 35% 30%, #a8743c, #7d5226 70%);border-color:#5f3d1a;color:rgba(247,236,210,.85);font-size:30px;box-shadow:0 6px 14px rgba(0,0,0,.35), inset 0 0 0 3px #8a5f30, inset 0 0 0 5px rgba(247,236,210,.5)}
+  .lobby h1{font-family:"Noto Serif TC",serif;font-size:34px;margin:6px 0 4px;letter-spacing:.14em}
+  .lobby .sub{color:var(--ink-dim);margin:0 0 22px;font-size:15px}
+  .lobby-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+  .field label{display:block;font-size:13px;color:var(--ink-dim);margin-bottom:6px}
+  .field input{
+    width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(0,0,0,.22);color:var(--ink);padding:10px 14px;font-size:17px;outline:none;
+  }
+  .field input:focus{border-color:var(--gold)}
+  .field input::placeholder{color:rgba(244,236,217,.4)}
+  .btn{
+    border:1px solid var(--line);background:var(--card-2);color:var(--ink);
+    border-radius:12px;padding:10px 16px;font-weight:700;font-size:16px;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--gold);border-color:var(--gold);color:#3a2a08}
+  .btn.danger{background:transparent;border-color:rgba(217,83,74,.7);color:#ffb3ad}
+  .btn.small{min-height:38px;padding:6px 12px;font-size:14px;border-radius:10px}
+  .lobby .btn.primary{width:100%;min-height:54px;font-size:18px;margin-top:14px}
+  .join-row{display:flex;gap:10px;margin-top:16px}
+  .join-row .field{flex:1}
+  .join-row .btn{flex:0 0 auto;align-self:flex-end;min-height:48px}
+  #roomCodeInput{text-align:center;letter-spacing:.45em;font-size:22px;font-weight:700}
+  .or{display:flex;align-items:center;gap:12px;color:var(--ink-dim);font-size:13px;margin:18px 0 2px}
+  .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+  .lobby .local-btn{width:100%;margin-top:12px;min-height:48px}
+  .lobby-note{color:var(--ink-dim);font-size:13px;line-height:1.7;margin:16px 4px 0;text-align:left}
+  .error{color:#ffb3ad;font-size:14px;min-height:20px;margin:10px 0 0;text-align:center}
+
+  /* ---------- room header / players ---------- */
+  .room-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .room-code{font-size:15px;color:var(--ink-dim)}
+  .room-code b{font-size:24px;letter-spacing:.3em;color:var(--ink);margin-left:4px}
+  .conn{margin-left:auto;font-size:13px;color:var(--ink-dim);display:flex;align-items:center;gap:6px}
+  .conn .dot{width:9px;height:9px;border-radius:50%;background:#c9a227}
+  .conn.online .dot{background:#4ade80}
+  .conn.offline .dot{background:var(--danger)}
+  .players{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;margin-bottom:10px}
+  .player{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px;min-width:0;
+  }
+  .player.turn{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold), 0 4px 14px rgba(0,0,0,.25)}
+  .player .pname{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+  .player .pmeta{font-size:12.5px;color:var(--ink-dim);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap}
+  .online-dot{width:8px;height:8px;border-radius:50%;background:#6b7a72;flex:0 0 auto}
+  .online-dot.on{background:#4ade80}
+  .color-badge{display:inline-block;padding:0 7px;border-radius:99px;font-size:12px;font-weight:700;line-height:19px}
+  .color-badge.red{background:var(--red);color:#fff}
+  .color-badge.black{background:#26221d;color:#f4ecd9;border:1px solid rgba(244,236,217,.4)}
+  .color-badge.none{background:rgba(0,0,0,.25);color:var(--ink-dim)}
+  .vs{align-self:center;font-family:"Noto Serif TC",serif;font-weight:900;color:var(--gold);font-size:17px}
+  .status{
+    text-align:center;font-size:17px;font-weight:700;min-height:26px;margin:2px 0 2px;
+  }
+  .status .you{color:var(--gold)}
+  .last-action{text-align:center;color:var(--ink-dim);font-size:13.5px;min-height:20px;margin-bottom:8px}
+  .notice{text-align:center;color:#ffd98a;font-size:14px;min-height:20px;margin:6px 0 0}
+
+  /* ---------- board ---------- */
+  .tray{display:flex;align-items:center;gap:8px;min-height:34px;padding:3px 2px}
+  .tray .tray-label{font-size:12.5px;color:var(--ink-dim);flex:0 0 auto}
+  .tray .tray-pieces{display:flex;flex-wrap:wrap;gap:3px}
+  .mini-disc{
+    width:27px;height:27px;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 35% 30%, #fff6df, var(--piece) 60%, #e6d3a8);
+    border:1.5px solid var(--piece-edge);
+    font-family:"Noto Serif TC",serif;font-weight:900;font-size:14px;line-height:1;
+  }
+  .mini-disc.red{color:var(--red)} .mini-disc.black{color:var(--black)}
+  .board-wrap{
+    background:linear-gradient(145deg,var(--wood-1),var(--wood-2));
+    border-radius:14px;padding:10px;
+    box-shadow:0 14px 30px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .board{
+    display:grid;grid-template-columns:repeat(8,1fr);gap:2px;
+    background:var(--wood-line);border:2px solid var(--wood-line);border-radius:6px;overflow:hidden;
+  }
+  .cell{
+    aspect-ratio:1;background:linear-gradient(145deg,#e2b47c,#d3a05f);
+    display:grid;place-items:center;position:relative;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;user-select:none;
+  }
+  .cell .target-dot{width:26%;height:26%;border-radius:50%;background:rgba(23,69,58,.55);pointer-events:none}
+  .cell.target{cursor:pointer}
+  .cell.last-from{background:linear-gradient(145deg,#ecc98f,#e0b06a)}
+  .cell.last-to{background:linear-gradient(145deg,#f2d49c,#e8ba72)}
+  .piece{
+    width:90%;height:90%;border-radius:50%;display:grid;place-items:center;pointer-events:none;
+    background:radial-gradient(circle at 35% 28%, #fff8e6, var(--piece) 55%, #e2cd9e);
+    border:2px solid var(--piece-edge);
+    box-shadow:0 3px 6px rgba(80,50,10,.45), inset 0 0 0 2px var(--piece), inset 0 0 0 3.5px currentColor;
+    font-family:"Noto Serif TC",serif;font-weight:900;line-height:1;
+    font-size:clamp(19px,6.2vw,30px);
+  }
+  .piece.red{color:var(--red)} .piece.black{color:var(--black)}
+  .piece.down{
+    background:radial-gradient(circle at 35% 28%, #b07f45, #8a5f30 65%, #75501f);
+    border-color:#5f3d1a;color:rgba(247,236,210,.8);
+    box-shadow:0 3px 6px rgba(80,50,10,.5), inset 0 0 0 2px #96682f, inset 0 0 0 3.5px rgba(247,236,210,.45);
+    font-size:clamp(14px,4.4vw,20px);
+  }
+  .cell.selected .piece{transform:translateY(-4%) scale(1.07);box-shadow:0 8px 14px rgba(80,50,10,.55),0 0 0 3px var(--gold), inset 0 0 0 2px var(--piece), inset 0 0 0 3.5px currentColor}
+  .cell.capture-target .piece{box-shadow:0 3px 6px rgba(80,50,10,.45),0 0 0 3px var(--danger), inset 0 0 0 2px var(--piece), inset 0 0 0 3.5px currentColor}
+  @keyframes flipIn{0%{transform:rotateY(90deg) scale(.8)}100%{transform:rotateY(0) scale(1)}}
+  .piece.just-flipped{animation:flipIn .38s ease-out}
+  @media (prefers-reduced-motion: reduce){ .piece.just-flipped{animation:none} .btn:active{transform:none} }
+
+  /* ---------- controls / banner ---------- */
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .controls .btn{flex:1 1 auto}
+  .banner{
+    margin-top:12px;background:#3d2f10;border:1px solid var(--gold);border-radius:14px;
+    padding:12px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .banner p{margin:0;flex:1 1 160px;font-weight:700}
+  .banner .btn{min-height:42px}
+
+  /* ---------- chat ---------- */
+  .chat{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .chat-head{padding:10px 14px 6px;font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+  .chat-head .hint{font-size:12px;color:var(--ink-dim);font-weight:400}
+  .chat-msgs{height:216px;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:7px;scrollbar-width:thin}
+  .msg{max-width:82%;padding:7px 11px;border-radius:14px;font-size:15px;line-height:1.45;word-break:break-word}
+  .msg .who{display:block;font-size:11.5px;opacity:.75;margin-bottom:1px}
+  .msg.mine{align-self:flex-end;background:var(--chat-mine);color:#fff;border-bottom-right-radius:4px}
+  .msg.theirs{align-self:flex-start;background:var(--chat-theirs);color:var(--chat-theirs-ink);border-bottom-left-radius:4px}
+  .msg.sys{align-self:center;background:transparent;color:var(--ink-dim);font-size:12.5px;text-align:center;padding:2px 8px;max-width:94%}
+  .chat-empty{color:var(--ink-dim);font-size:13.5px;text-align:center;margin:auto}
+  .quick{display:flex;gap:7px;flex-wrap:wrap;padding:4px 12px 8px}
+  .quick button{
+    min-height:36px;border-radius:99px;border:1px solid var(--line);
+    background:rgba(0,0,0,.18);color:var(--ink);padding:5px 13px;font-size:14px;
+  }
+  .chat-form{display:flex;gap:8px;padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) * 0);border-top:1px solid var(--line)}
+  .chat-form input{
+    flex:1;min-width:0;min-height:46px;border-radius:12px;border:1px solid var(--line);
+    background:rgba(0,0,0,.22);color:var(--ink);padding:9px 13px;font-size:16px;outline:none;
+  }
+  .chat-form input:focus{border-color:var(--gold)}
+  .chat-form .btn{flex:0 0 auto;min-height:46px}
+
+  details.rules{margin-top:16px;background:rgba(0,0,0,.16);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+  details.rules summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
+  details.rules ul{margin:8px 0 4px;padding-left:20px;line-height:1.85;font-size:14.5px;color:var(--ink)}
+  .foot-note{color:var(--ink-dim);font-size:12.5px;line-height:1.7;margin-top:14px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <!-- Lobby -->
+  <section id="lobby" class="lobby">
+    <div class="lobby-discs" aria-hidden="true">
+      <span class="big-disc red">帥</span>
+      <span class="big-disc down">暗</span>
+      <span class="big-disc black">將</span>
+    </div>
+    <h1>暗棋對戰</h1>
+    <p class="sub">兩人連線翻棋，棋盤下面還能聊天</p>
+    <div class="lobby-card">
+      <div class="field">
+        <label for="nameInput">你的暱稱（聊天和棋局都會顯示）</label>
+        <input id="nameInput" type="text" maxlength="12" placeholder="例如：阿舫" autocomplete="nickname">
+      </div>
+      <button class="btn primary" id="createBtn" type="button">建立房間，邀朋友來下</button>
+      <div class="or">朋友已經開好房間？</div>
+      <div class="join-row">
+        <div class="field">
+          <label for="roomCodeInput">輸入 4 位數房號</label>
+          <input id="roomCodeInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000">
+        </div>
+        <button class="btn" id="joinBtn" type="button">加入房間</button>
+      </div>
+      <p class="error" id="lobbyError" role="alert"></p>
+      <div class="or">還沒約到人？</div>
+      <button class="btn local-btn" id="localBtn" type="button">同機雙人（一支手機輪流下）</button>
+    </div>
+    <p class="lobby-note">玩法：32 隻棋蓋著洗牌，輪流翻一隻或走一步。第一隻翻到什麼顏色，翻的人就執那個顏色。將帥最大、兵卒最小，但兵卒可以吃將帥；炮要隔一隻棋才能跳吃，而且什麼都吃得動。</p>
+  </section>
+
+  <!-- Room -->
+  <section id="room" class="hidden">
+    <div class="room-bar">
+      <span class="room-code" id="roomCodeLabel">房號<b id="roomCodeText">----</b></span>
+      <button class="btn small" id="copyCodeBtn" type="button">複製房號</button>
+      <span class="conn" id="connLabel"><span class="dot"></span><span id="connText">連線中…</span></span>
+    </div>
+
+    <div class="players" id="playersBar"></div>
+    <p class="status" id="statusText" role="status"></p>
+    <p class="last-action" id="lastAction"></p>
+
+    <div class="tray" id="trayTop"></div>
+    <div class="board-wrap"><div class="board" id="board" role="grid" aria-label="暗棋棋盤"></div></div>
+    <div class="tray" id="trayBottom"></div>
+    <p class="notice" id="notice" role="status"></p>
+
+    <div id="bannerSlot"></div>
+
+    <div class="controls">
+      <button class="btn" id="drawBtn" type="button">求和</button>
+      <button class="btn" id="restartBtn" type="button">重新開局</button>
+      <button class="btn danger" id="resignBtn" type="button">認輸</button>
+      <button class="btn" id="soundBtn" type="button">聲音：開</button>
+      <button class="btn" id="leaveBtn" type="button">離開房間</button>
+    </div>
+
+    <section class="chat" aria-label="對話視窗">
+      <div class="chat-head"><span>對話</span><span class="hint" id="chatHint"></span></div>
+      <div class="chat-msgs" id="chatMsgs"></div>
+      <div class="quick" id="quickRow">
+        <button type="button" data-quick="你好，來下棋！">你好，來下棋！</button>
+        <button type="button" data-quick="好棋！">好棋！</button>
+        <button type="button" data-quick="哎呀，被你吃掉了">哎呀，被你吃掉了</button>
+        <button type="button" data-quick="快一點啦，等你很久了">快一點啦</button>
+        <button type="button" data-quick="再來一局？">再來一局？</button>
+      </div>
+      <form class="chat-form" id="chatForm">
+        <input id="chatInput" type="text" maxlength="200" placeholder="輸入訊息，邊下邊聊…" autocomplete="off">
+        <button class="btn primary" type="submit">送出</button>
+      </form>
+    </section>
+
+    <details class="rules">
+      <summary>暗棋規則</summary>
+      <ul>
+        <li>4×8 棋盤，紅黑各 16 隻，全部蓋著隨機洗牌。</li>
+        <li>建立房間的人先翻第一隻，翻到紅棋就執紅、翻到黑棋就執黑，對方執另一色。</li>
+        <li>輪流行動：翻開一隻蓋著的棋，或把自己一隻已翻開的棋上下左右走一格。</li>
+        <li>大小：將帥 ＞ 士仕 ＞ 象相 ＞ 車俥 ＞ 馬傌 ＞ 炮 ＞ 卒兵。同級可以互吃。</li>
+        <li>兵卒可以吃將帥，但將帥不能吃兵卒。</li>
+        <li>炮走法同其他棋（一步），但吃子必須隔著恰好一隻棋跳吃，可以吃任何棋；炮不能貼身吃子，也不能隔子移動到空位。</li>
+        <li>不能吃自己顏色的棋，也不能吃還沒翻開的棋。</li>
+        <li>對方棋子全被吃光、或輪到對方卻無棋可走（沒得翻也沒得走），就獲勝。</li>
+        <li>求和與重新開局都要對方同意；認輸立刻判負。</li>
+      </ul>
+    </details>
+    <p class="foot-note">把房號告訴朋友，他在這個頁面輸入房號就能加入同一局。棋局即時同步，重新整理頁面後用同一個暱稱加入同一房號，可以接回自己的位置。</p>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* =====================================================================
+   台灣暗棋（半棋）兩人連線對戰 + 聊天
+   同步方式比照羽球紀錄：公開 EMQX MQTT broker（secure WebSocket），
+   棋局快照用 retained message，晚加入的人訂閱就拿到最新棋局；
+   聊天紀錄同樣 retained 保存最近 60 則。單一 HTML 檔，無後端依賴，
+   可直接放到 GitHub Pages。
+   ===================================================================== */
+var BROKER_URL = "wss://broker.emqx.io:8084/mqtt";
+var TOPIC_ROOT = "muse-anqi-v1/";
+
+function randId(prefix){
+  var s = "", bytes = new Uint8Array(8), i;
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+  else for (i = 0; i < 8; i++) bytes[i] = Math.floor(Math.random() * 256);
+  for (i = 0; i < bytes.length; i++) s += ("0" + bytes[i].toString(16)).slice(-2);
+  return prefix + s;
+}
+var CLIENT_ID = randId("c");
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+/* ===================== RULES START (pure, testable) ===================== */
+var ROWS = 4, COLS = 8, CELLS = ROWS * COLS;
+var POWER = { jiang:7, shi:6, xiang:5, che:4, ma:3, pao:2, zu:1 };
+var PIECE_COUNT = { jiang:1, shi:2, xiang:2, che:2, ma:2, pao:2, zu:5 };
+var CHAR = {
+  r:{ jiang:"帥", shi:"仕", xiang:"相", che:"俥", ma:"傌", pao:"炮", zu:"兵" },
+  b:{ jiang:"將", shi:"士", xiang:"象", che:"車", ma:"馬", pao:"炮", zu:"卒" }
+};
+function pieceChar(p){ return CHAR[p.c][p.k]; }
+function colorName(c){ return c === "r" ? "紅" : "黑"; }
+
+function shuffledBoard(){
+  var pieces = [];
+  ["r","b"].forEach(function(c){
+    Object.keys(PIECE_COUNT).forEach(function(k){
+      for (var i = 0; i < PIECE_COUNT[k]; i++) pieces.push({c:c, k:k, up:false});
+    });
+  });
+  for (var i = pieces.length - 1; i > 0; i--){
+    var j;
+    if (window.crypto && crypto.getRandomValues){
+      var buf = new Uint32Array(1); crypto.getRandomValues(buf);
+      j = buf[0] % (i + 1);
+    } else j = Math.floor(Math.random() * (i + 1));
+    var t = pieces[i]; pieces[i] = pieces[j]; pieces[j] = t;
+  }
+  return pieces;
+}
+/* Adjacent capture test (cannon never captures adjacent). */
+function canCaptureAdjacent(atk, def){
+  if (!atk || !def || !def.up || atk.c === def.c) return false;
+  if (atk.k === "pao") return false;
+  if (atk.k === "zu" && def.k === "jiang") return true;
+  if (atk.k === "jiang" && def.k === "zu") return false;
+  return POWER[atk.k] >= POWER[def.k];
+}
+/* All cells the face-up piece at idx may move to (empty step, adjacent
+   capture, or cannon jump-capture over exactly one screen). */
+function legalTargets(board, idx){
+  var p = board[idx];
+  if (!p || !p.up) return [];
+  var r = Math.floor(idx / COLS), c = idx % COLS, out = [];
+  var dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+  dirs.forEach(function(d){
+    var nr = r + d[0], nc = c + d[1];
+    if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) return;
+    var t = board[nr * COLS + nc];
+    if (!t) out.push(nr * COLS + nc);
+    else if (canCaptureAdjacent(p, t)) out.push(nr * COLS + nc);
+  });
+  if (p.k === "pao"){
+    dirs.forEach(function(d){
+      var screen = false, nr = r, nc = c;
+      while (true){
+        nr += d[0]; nc += d[1];
+        if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) break;
+        var t = board[nr * COLS + nc];
+        if (!screen){
+          if (t) screen = true;
+        } else if (t){
+          if (t.up && t.c !== p.c) out.push(nr * COLS + nc);
+          break;
+        }
+      }
+    });
+  }
+  return out;
+}
+function hasAnyMove(board, color){
+  var i, p;
+  for (i = 0; i < CELLS; i++){ p = board[i]; if (p && !p.up) return true; }
+  for (i = 0; i < CELLS; i++){
+    p = board[i];
+    if (p && p.up && p.c === color && legalTargets(board, i).length) return true;
+  }
+  return false;
+}
+function countColor(board, color){
+  var n = 0;
+  for (var i = 0; i < CELLS; i++) if (board[i] && board[i].c === color) n++;
+  return n;
+}
+/* ====================== RULES END ====================== */
+
+/* ---------- game state ---------- */
+function freshGame(seatA, epoch){
+  return {
+    v:1, epoch:epoch, rev:1, updatedAt:Date.now(), origin:CLIENT_ID, opId:randId("op"), history:[],
+    phase:"waiting", /* waiting | playing | finished */
+    seats:{ A:seatA, B:null }, /* {id,name,color:null|'r'|'b'} */
+    starter:"A", turn:"A",
+    board:shuffledBoard(),
+    captured:{ A:[], B:[] },
+    winner:null, winReason:"",
+    drawOffer:null, restartOffer:null,
+    lastMove:null, lastAction:"", moveCount:0
+  };
+}
+function isValidState(s){
+  return !!s && s.v === 1 && typeof s.rev === "number" &&
+    Array.isArray(s.board) && s.board.length === CELLS && !!s.seats;
+}
+function orderKey(s){ return [s.epoch || 0, s.rev || 0, s.updatedAt || 0, String(s.origin || "")]; }
+function compareState(a, b){
+  var ka = orderKey(a), kb = orderKey(b);
+  for (var i = 0; i < 3; i++) if (ka[i] !== kb[i]) return ka[i] - kb[i];
+  return ka[3] < kb[3] ? -1 : ka[3] > kb[3] ? 1 : 0;
+}
+function otherSeat(seat){ return seat === "A" ? "B" : "A"; }
+
+/* ---------- app globals ---------- */
+var mode = "lobby";            /* lobby | room | local */
+var intent = null;             /* create | join (first sync only) */
+var roomCode = "";
+var myName = "";
+var state = null;
+var chatMsgs = [];
+var presence = {};             /* clientId -> {name, seat} */
+var connStatus = "offline";    /* connecting | syncing | online | offline */
+var selected = null;
+var confirmAction = null;      /* resign | restart-now */
+var soundOn = true;
+var pendingRemote = null;
+var initialSyncDone = false;
+var createRetries = 0;
+var lastSeenMoveAt = 0;
+var noticeText = "";
+
+function topics(){
+  var base = TOPIC_ROOT + roomCode + "/";
+  return { state: base + "state", chat: base + "chat", presencePrefix: base + "presence/" };
+}
+function mySeat(){
+  if (!state) return null;
+  if (mode === "local") return state.turn;
+  if (state.seats.A && state.seats.A.id === CLIENT_ID) return "A";
+  if (state.seats.B && state.seats.B.id === CLIENT_ID) return "B";
+  return null;
+}
+function isSeated(){ return mode === "local" || !!mySeat(); }
+function seatLabel(seat){
+  if (!state || !state.seats[seat]) return "等待加入";
+  var s = state.seats[seat];
+  return s.name + (s.color ? "（" + colorName(s.color) + "方）" : "");
+}
+function canActNow(){
+  if (!state || state.phase !== "playing") return false;
+  if (mode === "local") return true;
+  return connStatus === "online" && mySeat() === state.turn;
+}
+
+/* ---------- sound ---------- */
+var audioCtx = null;
+function beep(freq, dur, delay){
+  if (!soundOn) return;
+  try{
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime + (delay || 0);
+    var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = "sine"; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.12, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + dur);
+  }catch(e){ /* no audio */ }
+}
+function playMoveSound(kind){
+  if (kind === "flip"){ beep(660, .12); beep(880, .14, .07); }
+  else if (kind === "capture"){ beep(220, .16); beep(160, .2, .08); }
+  else if (kind === "move"){ beep(440, .09); }
+  else if (kind === "win"){ beep(523, .16); beep(659, .16, .14); beep(784, .26, .28); }
+  else if (kind === "chat"){ beep(980, .07); }
+}
+
+/* ---------- mutation plumbing ---------- */
+function mutate(fn){
+  if (mode === "room" && connStatus !== "online"){
+    setNotice("目前離線或還在同步，先不能操作，連上後會自動同步最新棋局");
+    return false;
+  }
+  if (!state) return false;
+  var draft = clone(state);
+  var result = fn(draft);
+  if (!result || !result.changed){
+    if (result && result.notice) setNotice(result.notice);
+    renderAll();
+    return false;
+  }
+  draft.rev = (state.rev || 0) + 1;
+  draft.updatedAt = Date.now();
+  draft.origin = CLIENT_ID;
+  draft.opId = randId("op");
+  draft.history = (state.history || []).concat([draft.opId]).slice(-30);
+  state = draft;
+  selected = null;
+  confirmAction = null;
+  if (mode === "room"){ publishState(); publishPresence(); }
+  if (result.notice) setNotice(result.notice); else setNotice("");
+  if (result.sound) playMoveSound(result.sound);
+  if (result.sys) systemChat(result.sys);
+  renderAll();
+  return true;
+}
+/* After a flip/move by actorSeat inside draft: decide win or pass turn. */
+function settleTurn(draft, actorSeat){
+  draft.drawOffer = null;
+  draft.restartOffer = null;
+  var foe = otherSeat(actorSeat);
+  var foeColor = draft.seats[foe] ? draft.seats[foe].color : null;
+  if (foeColor && countColor(draft.board, foeColor) === 0){
+    draft.phase = "finished"; draft.winner = actorSeat;
+    draft.winReason = "吃光對方所有棋子";
+    return "win";
+  }
+  draft.turn = foe;
+  if (foeColor && !hasAnyMove(draft.board, foeColor)){
+    draft.phase = "finished"; draft.winner = actorSeat;
+    draft.winReason = "對方無棋可走";
+    return "win";
+  }
+  return null;
+}
+function resetBoardIn(draft){
+  draft.board = shuffledBoard();
+  draft.captured = { A:[], B:[] };
+  if (draft.seats.A) draft.seats.A.color = null;
+  if (draft.seats.B) draft.seats.B.color = null;
+  draft.starter = otherSeat(draft.starter || "A");
+  draft.turn = draft.starter;
+  draft.winner = null; draft.winReason = "";
+  draft.drawOffer = null; draft.restartOffer = null;
+  draft.lastMove = null; draft.moveCount = 0;
+  draft.phase = (draft.seats.A && draft.seats.B) ? "playing" : "waiting";
+  draft.lastAction = "新的一局開始，由 " + seatLabel(draft.turn) + " 先翻第一隻";
+}
+
+/* ---------- game actions ---------- */
+function actorSeatForAction(){
+  if (mode === "local") return state.turn;
+  return mySeat();
+}
+function doFlip(idx){
+  var seat = actorSeatForAction();
+  mutate(function(draft){
+    if (draft.phase !== "playing") return {changed:false, notice:"棋局還沒開始"};
+    if (draft.turn !== seat) return {changed:false, notice:"還沒輪到你"};
+    var cell = draft.board[idx];
+    if (!cell || cell.up) return {changed:false};
+    cell.up = true;
+    draft.moveCount++;
+    var name = draft.seats[seat].name;
+    var sys = null;
+    if (!draft.seats.A.color && !draft.seats.B.color){
+      draft.seats[seat].color = cell.c;
+      draft.seats[otherSeat(seat)].color = cell.c === "r" ? "b" : "r";
+      draft.lastAction = name + " 翻開" + colorName(cell.c) + pieceChar(cell) +
+        "，由 " + name + " 執" + colorName(cell.c) + "方";
+      sys = draft.lastAction + "，" + draft.seats[otherSeat(seat)].name +
+        " 執" + colorName(draft.seats[otherSeat(seat)].color) + "方";
+    } else {
+      draft.lastAction = name + " 翻開" + colorName(cell.c) + pieceChar(cell);
+    }
+    draft.lastMove = {type:"flip", from:null, to:idx, seat:seat, at:Date.now()};
+    var end = settleTurn(draft, seat);
+    if (end === "win") sys = seatLabel(seat) + " 獲勝：" + draft.winReason;
+    return {changed:true, sound: end === "win" ? "win" : "flip", sys:sys};
+  });
+}
+function doMove(from, to){
+  var seat = actorSeatForAction();
+  mutate(function(draft){
+    if (draft.phase !== "playing") return {changed:false, notice:"棋局還沒開始"};
+    if (draft.turn !== seat) return {changed:false, notice:"還沒輪到你"};
+    var piece = draft.board[from];
+    if (!piece || !piece.up) return {changed:false};
+    if (piece.c !== draft.seats[seat].color) return {changed:false, notice:"那不是你的棋"};
+    if (legalTargets(draft.board, from).indexOf(to) === -1)
+      return {changed:false, notice:"這一步不合規則"};
+    var target = draft.board[to];
+    var name = draft.seats[seat].name;
+    var sys = null, sound = "move";
+    if (target){
+      draft.captured[seat].push({c:target.c, k:target.k});
+      draft.lastAction = name + " 用" + colorName(piece.c) + pieceChar(piece) +
+        " 吃掉" + colorName(target.c) + pieceChar(target);
+      sound = "capture";
+    } else {
+      draft.lastAction = name + " 移動" + colorName(piece.c) + pieceChar(piece);
+    }
+    draft.board[to] = piece;
+    draft.board[from] = null;
+    draft.moveCount++;
+    draft.lastMove = {type: target ? "capture" : "move", from:from, to:to, seat:seat, at:Date.now()};
+    var end = settleTurn(draft, seat);
+    if (end === "win"){ sound = "win"; sys = seatLabel(seat) + " 獲勝：" + draft.winReason; }
+    return {changed:true, sound:sound, sys:sys};
+  });
+}
+function doResign(){
+  var seat = actorSeatForAction();
+  if (!seat) return;
+  mutate(function(draft){
+    if (draft.phase !== "playing") return {changed:false, notice:"棋局進行中才能認輸"};
+    draft.phase = "finished";
+    draft.winner = otherSeat(seat);
+    draft.winReason = draft.seats[seat].name + " 認輸";
+    draft.lastAction = draft.winReason + "，" + seatLabel(draft.winner) + " 獲勝";
+    draft.drawOffer = null; draft.restartOffer = null;
+    return {changed:true, sound:"win", sys:draft.lastAction};
+  });
+}
+function doDrawOffer(){
+  var seat = actorSeatForAction();
+  if (!seat) return;
+  mutate(function(draft){
+    if (draft.phase !== "playing") return {changed:false, notice:"棋局進行中才能求和"};
+    if (draft.drawOffer === seat) return {changed:false, notice:"已經送出求和，等對方回覆"};
+    draft.drawOffer = seat;
+    return {changed:true, notice:"已送出求和，等對方同意", sys:draft.seats[seat].name + " 提出求和"};
+  });
+}
+function doDrawRespond(accept){
+  var seat = mode === "local" && state.drawOffer ? otherSeat(state.drawOffer) : actorSeatForAction();
+  if (!seat) return;
+  mutate(function(draft){
+    if (!draft.drawOffer || draft.drawOffer === seat) return {changed:false};
+    var offerer = draft.drawOffer;
+    draft.drawOffer = null;
+    if (accept){
+      draft.phase = "finished"; draft.winner = "draw"; draft.winReason = "雙方同意和棋";
+      draft.lastAction = "雙方同意和棋";
+      return {changed:true, sound:"win", sys:"雙方同意和棋，這局平手"};
+    }
+    return {changed:true, notice:"已拒絕求和，繼續下", sys:draft.seats[seat].name + " 拒絕了 " + draft.seats[offerer].name + " 的求和"};
+  });
+}
+function doDrawCancel(){
+  var seat = actorSeatForAction();
+  mutate(function(draft){
+    if (draft.drawOffer !== seat) return {changed:false};
+    draft.drawOffer = null;
+    return {changed:true, notice:"已取消求和"};
+  });
+}
+function opponentOnline(){
+  if (mode === "local") return true;
+  if (!state) return false;
+  var me = mySeat(); if (!me) return false;
+  var foe = state.seats[otherSeat(me)];
+  return !!(foe && presence[foe.id]);
+}
+function doRestartRequest(){
+  var seat = actorSeatForAction();
+  if (!seat) return;
+  if (mode === "room" && !opponentOnline()){
+    confirmAction = "restart-now";
+    renderAll();
+    return;
+  }
+  mutate(function(draft){
+    if (draft.restartOffer === seat) return {changed:false, notice:"已經提出重新開局，等對方同意"};
+    draft.restartOffer = seat;
+    return {changed:true, notice:"已提出重新開局，等對方同意", sys:draft.seats[seat].name + " 提出重新開局"};
+  });
+}
+function doRestartRespond(accept){
+  var seat = mode === "local" && state.restartOffer ? otherSeat(state.restartOffer) : actorSeatForAction();
+  if (!seat) return;
+  mutate(function(draft){
+    if (!draft.restartOffer || draft.restartOffer === seat) return {changed:false};
+    var offerer = draft.restartOffer;
+    if (!accept){
+      draft.restartOffer = null;
+      return {changed:true, notice:"已拒絕重新開局", sys:draft.seats[seat].name + " 拒絕重新開局，繼續這一局"};
+    }
+    resetBoardIn(draft);
+    return {changed:true, sound:"flip", sys:draft.seats[offerer].name + " 與 " + draft.seats[seat].name + " 同意重新開局，新的一局開始"};
+  });
+}
+function doRestartCancel(){
+  var seat = actorSeatForAction();
+  mutate(function(draft){
+    if (draft.restartOffer !== seat) return {changed:false};
+    draft.restartOffer = null;
+    return {changed:true, notice:"已取消重新開局的要求"};
+  });
+}
+function doRestartNow(){
+  mutate(function(draft){
+    resetBoardIn(draft);
+    return {changed:true, sound:"flip", sys:"重新開局，新的一局開始"};
+  });
+}
+
+/* Claim a seat after joining / adopting a state where we have none. */
+function claimSeatIfNeeded(){
+  if (mode !== "room" || !state || connStatus !== "online") return;
+  if (mySeat()) return;
+  var seats = state.seats, claim = null, reclaim = false;
+  ["A","B"].forEach(function(s){
+    if (!claim && seats[s] && seats[s].name === myName && seats[s].id !== CLIENT_ID && !presence[seats[s].id]){
+      claim = s; reclaim = true;
+    }
+  });
+  if (!claim && !seats.B) claim = "B";
+  if (!claim && !seats.A) claim = "A";
+  if (!claim) { renderAll(); return; } /* spectator */
+  mutate(function(draft){
+    if (reclaim){
+      if (!draft.seats[claim] || draft.seats[claim].name !== myName) return {changed:false};
+      draft.seats[claim].id = CLIENT_ID;
+      draft.lastAction = myName + " 回到棋局";
+      return {changed:true, sys:myName + " 回到棋局"};
+    }
+    if (draft.seats[claim]) return {changed:false};
+    draft.seats[claim] = {id:CLIENT_ID, name:myName, color:null};
+    if (draft.seats.A && draft.seats.B && draft.phase === "waiting"){
+      draft.phase = "playing";
+      draft.turn = draft.starter;
+      draft.lastAction = myName + " 加入棋局，由 " + seatLabel(draft.turn) + " 先翻第一隻";
+    } else {
+      draft.lastAction = myName + " 加入棋局";
+    }
+    return {changed:true, sys:myName + " 加入棋局"};
+  });
+}
+
+/* ---------- chat ---------- */
+function addChatMsg(msg, publish){
+  if (chatMsgs.some(function(m){ return m.id === msg.id; })) return;
+  chatMsgs.push(msg);
+  chatMsgs.sort(function(a,b){ return a.at - b.at; });
+  chatMsgs = chatMsgs.slice(-60);
+  renderChat(true);
+  if (publish && mode === "room") publishChat();
+}
+function sendChat(text){
+  text = String(text || "").trim().slice(0, 200);
+  if (!text) return;
+  var seat = mode === "local" ? state.turn : mySeat();
+  var name = mode === "local" && state && state.seats[seat] ? state.seats[seat].name : myName;
+  addChatMsg({id:randId("m"), from:CLIENT_ID, name:name, seat:seat, text:text, at:Date.now()}, true);
+}
+function systemChat(text){
+  if (!text) return;
+  addChatMsg({id:randId("m"), from:"sys", name:"", seat:null, text:text, at:Date.now(), sys:true}, true);
+}
+function mergeChat(remoteMsgs){
+  if (!Array.isArray(remoteMsgs)) return;
+  var before = chatMsgs.length;
+  var ids = {};
+  chatMsgs.forEach(function(m){ ids[m.id] = true; });
+  var added = false;
+  remoteMsgs.forEach(function(m){
+    if (m && m.id && !ids[m.id]){ chatMsgs.push(m); ids[m.id] = true; added = true; }
+  });
+  if (added){
+    chatMsgs.sort(function(a,b){ return a.at - b.at; });
+    chatMsgs = chatMsgs.slice(-60);
+    renderChat(false);
+    var last = chatMsgs[chatMsgs.length - 1];
+    if (last && last.from !== CLIENT_ID && last.from !== "sys" && Date.now() - last.at < 8000) playMoveSound("chat");
+  }
+  /* If we hold messages the retained log lacks, heal it. */
+  if (chatMsgs.length > remoteMsgs.length && before > 0) scheduleChatHeal();
+}
+var chatHealTimer = null;
+function scheduleChatHeal(){
+  if (chatHealTimer) return;
+  chatHealTimer = setTimeout(function(){
+    chatHealTimer = null;
+    if (mode === "room" && connStatus === "online") publishChat();
+  }, 400 + Math.random() * 600);
+}
+
+/* ---------- minimal MQTT 3.1.1 client (same approach as badminton sync) ---------- */
+var enc = new TextEncoder(), dec = new TextDecoder();
+function rlBytes(n){
+  var o = [];
+  do { var b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 0x80; o.push(b); } while (n > 0);
+  return o;
+}
+function strBytes(s){
+  var b = enc.encode(s), o = [b.length >> 8, b.length & 255];
+  for (var i = 0; i < b.length; i++) o.push(b[i]);
+  return o;
+}
+function mqttPacket(type, body){
+  var head = [type].concat(rlBytes(body.length));
+  var out = new Uint8Array(head.length + body.length);
+  out.set(head, 0); out.set(body, head.length);
+  return out;
+}
+var ws = null, wsBuf = new Uint8Array(0), packetId = 1;
+var reconnectDelay = 1000, reconnectTimer = null, pingTimer = null, syncTimer = null;
+var intentionalClose = false, publishedSinceSubscribe = false;
+var healTimer = null, lastHealForOp = null;
+
+function wsSend(bytes){ if (ws && ws.readyState === WebSocket.OPEN) ws.send(bytes); }
+function mqttPublish(topic, payload, retain){
+  var id = packetId = (packetId % 60000) + 1;
+  var body = strBytes(topic).concat([id >> 8, id & 255]);
+  wsSend(mqttPacket(retain ? 0x33 : 0x32, body.concat(Array.from(enc.encode(payload)))));
+}
+function mqttSubscribe(topic){
+  var id = packetId = (packetId % 60000) + 1;
+  wsSend(mqttPacket(0x82, [id >> 8, id & 255].concat(strBytes(topic), [1])));
+}
+function publishState(){
+  if (!state) return;
+  publishedSinceSubscribe = true;
+  mqttPublish(topics().state, JSON.stringify(state), true);
+}
+function publishChat(){
+  mqttPublish(topics().chat, JSON.stringify({msgs:chatMsgs.slice(-60)}), true);
+}
+function publishPresence(){
+  if (mode !== "room") return;
+  mqttPublish(topics().presencePrefix + CLIENT_ID,
+    JSON.stringify({name:myName, seat:mySeat()}), true);
+}
+function scheduleHeal(forOp){
+  if (connStatus !== "online" && connStatus !== "syncing") return;
+  if (lastHealForOp === forOp && healTimer) return;
+  lastHealForOp = forOp;
+  if (healTimer) clearTimeout(healTimer);
+  healTimer = setTimeout(function(){
+    healTimer = null;
+    if (connStatus === "online" || connStatus === "syncing") publishState();
+  }, 250 + Math.random() * 600);
+}
+function adoptRemote(remote, retainFlag){
+  if (!isValidState(remote)) return false;
+  if (!state){ state = clone(remote); renderAll(); return true; }
+  if (remote.opId && remote.opId === state.opId) return false;
+  var cmp = compareState(remote, state);
+  if (cmp > 0){
+    var prevTurn = state.turn, prevPhase = state.phase;
+    state = clone(remote);
+    selected = null;
+    if (state.lastMove && state.lastMove.at > lastSeenMoveAt){
+      lastSeenMoveAt = state.lastMove.at;
+      if (mode === "room" && state.lastMove.seat !== mySeat()){
+        playMoveSound(state.phase === "finished" && prevPhase !== "finished" ? "win" : state.lastMove.type);
+        if (navigator.vibrate) { try{ navigator.vibrate(40); }catch(e){} }
+      }
+    }
+    if (prevTurn !== state.turn) confirmAction = null;
+    renderAll();
+    if (retainFlag && publishedSinceSubscribe) scheduleHeal(remote.opId);
+    claimSeatIfNeeded();
+    return true;
+  }
+  if (cmp < 0) scheduleHeal(remote.opId || "old");
+  return false;
+}
+function onMqttMessage(topic, payload, retainFlag){
+  var t = topics();
+  if (topic === t.state){
+    if (!payload) return;
+    var remote = null;
+    try{ remote = JSON.parse(payload); }catch(e){ return; }
+    if (!isValidState(remote)) return;
+    if (connStatus === "syncing" && !initialSyncDone){
+      pendingRemote = remote;
+      return;
+    }
+    var wasSyncing = connStatus === "syncing";
+    adoptRemote(remote, retainFlag);
+    if (wasSyncing) finishReconnectSync();
+  } else if (topic === t.chat){
+    if (!payload) return;
+    try{
+      var data = JSON.parse(payload);
+      mergeChat(data.msgs || []);
+    }catch(e){ /* ignore */ }
+  } else if (topic.indexOf(t.presencePrefix) === 0){
+    var cid = topic.slice(t.presencePrefix.length);
+    if (payload){
+      try{ presence[cid] = JSON.parse(payload); }catch(e){ presence[cid] = {}; }
+    } else delete presence[cid];
+    renderPlayers(); renderConn();
+  }
+}
+function onPacket(type, body){
+  var kind = type >> 4;
+  if (kind === 2){ /* CONNACK */
+    if (body[1] !== 0){ try{ ws.close(); }catch(e){} return; }
+    reconnectDelay = 1000;
+    publishedSinceSubscribe = false;
+    presence = {};
+    presence[CLIENT_ID] = {name:myName, seat:mySeat()};
+    connStatus = "syncing";
+    renderConn();
+    var t = topics();
+    mqttSubscribe(t.state);
+    mqttSubscribe(t.chat);
+    mqttSubscribe(t.presencePrefix + "+");
+    publishPresence();
+    if (syncTimer) clearTimeout(syncTimer);
+    syncTimer = setTimeout(function(){
+      syncTimer = null;
+      if (connStatus !== "syncing") return;
+      if (!initialSyncDone) finishInitialSync();
+      else finishReconnectSync();
+    }, 1600);
+    if (pingTimer) clearInterval(pingTimer);
+    pingTimer = setInterval(function(){ wsSend(mqttPacket(0xc0, [])); }, 20000);
+  } else if (kind === 3){ /* PUBLISH */
+    var qos = (type >> 1) & 3, retainFlag = !!(type & 1);
+    var tlen = (body[0] << 8) | body[1];
+    var topic = dec.decode(body.subarray(2, 2 + tlen));
+    var off = 2 + tlen;
+    if (qos > 0){ wsSend(mqttPacket(0x40, [body[off], body[off + 1]])); off += 2; }
+    onMqttMessage(topic, dec.decode(body.subarray(off)), retainFlag);
+  }
+}
+function onWsData(data){
+  var merged = new Uint8Array(wsBuf.length + data.length);
+  merged.set(wsBuf); merged.set(data, wsBuf.length);
+  wsBuf = merged;
+  while (true){
+    if (wsBuf.length < 2) return;
+    var mult = 1, len = 0, idx = 1;
+    while (true){
+      if (idx >= wsBuf.length) return;
+      var b = wsBuf[idx++];
+      len += (b & 127) * mult;
+      if (!(b & 128)) break;
+      mult *= 128;
+    }
+    if (wsBuf.length < idx + len) return;
+    var type = wsBuf[0], body = wsBuf.subarray(idx, idx + len);
+    wsBuf = wsBuf.subarray(idx + len);
+    onPacket(type, body);
+  }
+}
+function connect(){
+  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+  intentionalClose = false;
+  if (connStatus !== "online") connStatus = connStatus === "offline" && initialSyncDone ? "offline" : "connecting";
+  renderConn();
+  var socket;
+  try{ socket = new WebSocket(BROKER_URL, "mqtt"); }
+  catch(e){ scheduleReconnect(); return; }
+  ws = socket;
+  socket.binaryType = "arraybuffer";
+  socket.onopen = function(){
+    if (ws !== socket) return;
+    var flags = 0x02 | 0x04 | 0x08 | 0x20; /* clean, will, will QoS1, will retain */
+    var body = strBytes("MQTT").concat([4, flags, 0, 30],
+      strBytes("anqi-" + CLIENT_ID),
+      strBytes(topics().presencePrefix + CLIENT_ID),
+      strBytes(""));
+    socket.send(mqttPacket(0x10, body));
+  };
+  socket.onmessage = function(e){ if (ws === socket) onWsData(new Uint8Array(e.data)); };
+  socket.onclose = function(){
+    if (ws !== socket) return;
+    ws = null;
+    if (pingTimer){ clearInterval(pingTimer); pingTimer = null; }
+    if (syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
+    presence = {};
+    if (!intentionalClose && mode === "room"){
+      connStatus = "offline";
+      renderConn(); renderPlayers(); renderControls();
+      scheduleReconnect();
+    }
+  };
+  socket.onerror = function(){ try{ socket.close(); }catch(e){} };
+}
+function scheduleReconnect(){
+  if (reconnectTimer) return;
+  var delay = reconnectDelay + Math.random() * 500;
+  reconnectDelay = Math.min(reconnectDelay * 2, 10000);
+  reconnectTimer = setTimeout(function(){ reconnectTimer = null; connect(); }, delay);
+}
+function disconnect(){
+  intentionalClose = true;
+  if (reconnectTimer){ clearTimeout(reconnectTimer); reconnectTimer = null; }
+  if (pingTimer){ clearInterval(pingTimer); pingTimer = null; }
+  if (syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
+  if (ws){
+    try{ mqttPublish(topics().presencePrefix + CLIENT_ID, "", true); }catch(e){}
+    var old = ws; ws = null;
+    try{ old.close(); }catch(e){}
+  }
+  presence = {};
+  connStatus = "offline";
+}
+var hiddenAt = null;
+document.addEventListener("visibilitychange", function(){
+  if (mode !== "room") return;
+  if (document.hidden){ hiddenAt = Date.now(); return; }
+  if (hiddenAt && Date.now() - hiddenAt > 15000){
+    /* Phones drop WebSockets in background: resync before allowing moves. */
+    disconnect();
+    connStatus = "connecting";
+    connect();
+  } else if (!ws) connect();
+  else wsSend(mqttPacket(0xc0, []));
+  hiddenAt = null;
+});
+window.addEventListener("online", function(){
+  if (mode === "room" && !ws){ reconnectDelay = 1000; connect(); }
+});
+
+/* ---------- room entry / exit ---------- */
+function setUrlRoom(code){
+  try{
+    var url = code ? ("?room=" + code) : location.pathname;
+    history.replaceState(null, "", url);
+  }catch(e){ /* sandboxed iframe may refuse */ }
+}
+function enterRoom(code, intentKind){
+  roomCode = code;
+  intent = intentKind;
+  mode = "room";
+  state = null;
+  chatMsgs = [];
+  pendingRemote = null;
+  initialSyncDone = false;
+  selected = null; confirmAction = null; noticeText = "";
+  document.getElementById("lobby").classList.add("hidden");
+  document.getElementById("room").classList.remove("hidden");
+  document.getElementById("roomCodeLabel").classList.remove("hidden");
+  document.getElementById("copyCodeBtn").classList.remove("hidden");
+  document.getElementById("roomCodeText").textContent = code;
+  document.getElementById("chatHint").textContent = "訊息會即時傳給對方";
+  setUrlRoom(code);
+  renderAll();
+  connect();
+}
+function finishInitialSync(){
+  initialSyncDone = true;
+  connStatus = "online";
+  if (intent === "create"){
+    var othersHere = Object.keys(presence).some(function(id){ return id !== CLIENT_ID; });
+    var occupied = pendingRemote && othersHere &&
+      Date.now() - (pendingRemote.updatedAt || 0) < 30 * 60 * 1000;
+    if (occupied && createRetries < 6){
+      /* Someone is actively using this code: quietly pick another. */
+      createRetries++;
+      disconnect();
+      enterRoom(String(1000 + Math.floor(Math.random() * 9000)), "create");
+      return;
+    }
+    state = freshGame({id:CLIENT_ID, name:myName, color:null}, Date.now());
+    chatMsgs = [];
+    publishState();
+    publishChat();
+    publishPresence();
+    intent = null;
+    setNotice("房間開好了，把房號 " + roomCode + " 告訴朋友，等他加入就能開始");
+    renderAll();
+    systemChat(myName + " 建立了房間 " + roomCode + "，等對手加入");
+    return;
+  }
+  /* join */
+  if (!pendingRemote){
+    var code = roomCode;
+    disconnect();
+    mode = "lobby"; intent = null; state = null;
+    document.getElementById("room").classList.add("hidden");
+    document.getElementById("lobby").classList.remove("hidden");
+    document.getElementById("lobbyError").textContent =
+      "找不到房號 " + code + "，請確認朋友已經建立房間、房號沒有打錯";
+    setUrlRoom("");
+    return;
+  }
+  state = clone(pendingRemote);
+  pendingRemote = null;
+  intent = null;
+  publishPresence();
+  renderAll();
+  claimSeatIfNeeded();
+  if (!mySeat()) setNotice("這一局已經有兩位玩家，你先觀戰，也可以在下面聊天");
+}
+function finishReconnectSync(){
+  if (connStatus === "syncing") connStatus = "online";
+  if (state) publishState();
+  publishPresence();
+  renderAll();
+  claimSeatIfNeeded();
+}
+function leaveRoom(){
+  if (mode === "room") disconnect();
+  mode = "lobby"; intent = null; state = null; chatMsgs = [];
+  selected = null; confirmAction = null;
+  document.getElementById("room").classList.add("hidden");
+  document.getElementById("lobby").classList.remove("hidden");
+  document.getElementById("lobbyError").textContent = "";
+  setUrlRoom("");
+}
+function startLocal(){
+  mode = "local"; intent = null;
+  state = freshGame({id:"localA", name:myName || "玩家一", color:null}, Date.now());
+  state.seats.B = {id:"localB", name:"玩家二", color:null};
+  state.phase = "playing";
+  state.lastAction = "同機雙人：由 " + state.seats.A.name + " 先翻第一隻";
+  chatMsgs = [];
+  selected = null; confirmAction = null; noticeText = "";
+  document.getElementById("lobby").classList.add("hidden");
+  document.getElementById("room").classList.remove("hidden");
+  document.getElementById("roomCodeLabel").classList.add("hidden");
+  document.getElementById("copyCodeBtn").classList.add("hidden");
+  document.getElementById("chatHint").textContent = "同機模式，訊息留在這支手機";
+  renderAll();
+}
+
+/* ---------- rendering ---------- */
+function setNotice(msg){
+  noticeText = msg || "";
+  var el = document.getElementById("notice");
+  if (el) el.textContent = noticeText;
+}
+function renderConn(){
+  var el = document.getElementById("connLabel");
+  var text = document.getElementById("connText");
+  if (!el) return;
+  if (mode === "local"){
+    el.className = "conn online"; text.textContent = "同機雙人模式";
+    return;
+  }
+  el.className = "conn " + (connStatus === "online" ? "online" : connStatus === "offline" ? "offline" : "");
+  text.textContent =
+    connStatus === "online" ? "已連線同步中" :
+    connStatus === "syncing" ? "同步棋局中…" :
+    connStatus === "offline" ? "離線，重連中…" : "連線中…";
+}
+function seatOnline(seat){
+  if (mode === "local") return true;
+  if (!state || !state.seats[seat]) return false;
+  if (state.seats[seat].id === CLIENT_ID) return connStatus === "online";
+  return !!presence[state.seats[seat].id];
+}
+function playerCard(seat){
+  var s = state ? state.seats[seat] : null;
+  var isTurn = state && state.phase === "playing" && state.turn === seat;
+  var mine = mode !== "local" && s && s.id === CLIENT_ID;
+  var html = '<div class="player' + (isTurn ? " turn" : "") + '">';
+  if (!s){
+    html += '<div class="pname"><span class="online-dot"></span>等待對手加入</div>' +
+      '<div class="pmeta"><span>把房號告訴朋友</span></div>';
+  } else {
+    var remaining = s.color ? countColor(state.board, s.color) : null;
+    html += '<div class="pname"><span class="online-dot' + (seatOnline(seat) ? " on" : "") + '"></span>' +
+      esc(s.name) + (mine ? "（你）" : "") + "</div>";
+    html += '<div class="pmeta">';
+    if (s.color) html += '<span class="color-badge ' + (s.color === "r" ? "red" : "black") + '">' + colorName(s.color) + "方</span>";
+    else html += '<span class="color-badge none">顏色未定</span>';
+    if (remaining !== null) html += "<span>剩 " + remaining + " 子</span>";
+    html += "<span>" + (seatOnline(seat) ? "在線" : "離線") + "</span>";
+    if (isTurn) html += "<span>輪到他</span>";
+    html += "</div>";
+  }
+  return html + "</div>";
+}
+function renderPlayers(){
+  var bar = document.getElementById("playersBar");
+  if (!bar || !state){ if (bar) bar.innerHTML = ""; return; }
+  /* Put opponent on top-left, me bottom-right in reading order: A vs B,
+     but swap so "me" is always the second card when seated. */
+  var me = mode === "local" ? null : mySeat();
+  var first = me === "B" ? "A" : "B";
+  var second = otherSeat(first);
+  if (mode === "local"){ first = "A"; second = "B"; }
+  bar.innerHTML = playerCard(first) + '<div class="vs">對</div>' + playerCard(second);
+}
+function renderStatus(){
+  var el = document.getElementById("statusText");
+  var last = document.getElementById("lastAction");
+  if (!state){
+    el.textContent = mode === "room" ? "連線中，正在進入房間 " + roomCode + "…" : "";
+    last.textContent = "";
+    return;
+  }
+  var me = mySeat();
+  if (state.phase === "waiting"){
+    el.textContent = mode === "local" ? "" :
+      (me === "A" ? "等對手加入，把房號 " + roomCode + " 告訴朋友" : "等另一位玩家加入…");
+  } else if (state.phase === "finished"){
+    if (state.winner === "draw") el.textContent = "和棋";
+    else if (mode !== "local" && me && state.winner === me) el.innerHTML = '<span class="you">你贏了！</span>';
+    else if (mode !== "local" && me) el.textContent = "你輸了，再來一局？";
+    else el.textContent = seatLabel(state.winner) + " 獲勝";
+    if (state.winReason) el.textContent += "（" + state.winReason + "）";
+  } else {
+    var colorsKnown = state.seats.A && state.seats.A.color;
+    if (mode === "local"){
+      el.textContent = "輪到 " + seatLabel(state.turn) + (colorsKnown ? "" : " 翻第一隻棋");
+    } else if (!me){
+      el.textContent = "觀戰中：輪到 " + seatLabel(state.turn);
+    } else if (state.turn === me){
+      el.innerHTML = '<span class="you">輪到你了</span>' +
+        (colorsKnown ? "（" + colorName(state.seats[me].color) + "方）" : "，翻一隻棋決定顏色");
+    } else {
+      el.textContent = "輪到對方 " + seatLabel(state.turn) + "…";
+    }
+  }
+  last.textContent = state.lastAction || "";
+}
+function trayHtml(seat){
+  if (!state || !state.seats[seat]) return "";
+  var pieces = (state.captured[seat] || []).slice()
+    .sort(function(a,b){ return POWER[b.k] - POWER[a.k]; });
+  var label = state.seats[seat].name + " 吃掉";
+  var html = '<span class="tray-label">' + esc(label) + "</span>" + '<span class="tray-pieces">';
+  if (!pieces.length) html += '<span class="tray-label">還沒吃到子</span>';
+  pieces.forEach(function(p){
+    html += '<span class="mini-disc ' + (p.c === "r" ? "red" : "black") + '">' + pieceChar(p) + "</span>";
+  });
+  return html + "</span>";
+}
+function renderTrays(){
+  var top = document.getElementById("trayTop");
+  var bottom = document.getElementById("trayBottom");
+  if (!state){ top.innerHTML = ""; bottom.innerHTML = ""; return; }
+  var me = mode === "local" ? null : mySeat();
+  var topSeat = me === "B" ? "A" : "B";
+  var bottomSeat = otherSeat(topSeat);
+  if (mode === "local"){ topSeat = "B"; bottomSeat = "A"; }
+  top.innerHTML = trayHtml(topSeat);
+  bottom.innerHTML = trayHtml(bottomSeat);
+}
+function renderBoard(){
+  var boardEl = document.getElementById("board");
+  if (!boardEl) return;
+  var targets = [];
+  if (state && selected !== null && canActNow()) targets = legalTargets(state.board, selected);
+  var html = "";
+  for (var i = 0; i < CELLS; i++){
+    var cell = state ? state.board[i] : null;
+    var cls = "cell";
+    if (state && state.lastMove){
+      if (state.lastMove.from === i) cls += " last-from";
+      if (state.lastMove.to === i) cls += " last-to";
+    }
+    if (selected === i) cls += " selected";
+    var isTarget = targets.indexOf(i) !== -1;
+    if (isTarget) cls += cell ? " capture-target" : " target";
+    html += '<div class="' + cls + '" data-cell="' + i + '" role="gridcell" aria-label="' + cellLabel(i, cell) + '">';
+    if (cell){
+      if (cell.up){
+        var just = state.lastMove && state.lastMove.type === "flip" && state.lastMove.to === i &&
+          Date.now() - state.lastMove.at < 1200;
+        html += '<span class="piece ' + (cell.c === "r" ? "red" : "black") + (just ? " just-flipped" : "") + '">' +
+          pieceChar(cell) + "</span>";
+      } else {
+        html += '<span class="piece down">暗</span>';
+      }
+    } else if (isTarget){
+      html += '<span class="target-dot"></span>';
+    }
+    html += "</div>";
+  }
+  boardEl.innerHTML = html;
+}
+function cellLabel(i, cell){
+  var pos = "第" + (Math.floor(i / COLS) + 1) + "列第" + (i % COLS + 1) + "格";
+  if (!cell) return pos + "，空位";
+  if (!cell.up) return pos + "，蓋著的棋，點一下翻開";
+  return pos + "，" + colorName(cell.c) + pieceChar(cell);
+}
+function renderBanner(){
+  var slot = document.getElementById("bannerSlot");
+  if (!slot) return;
+  var html = "";
+  if (confirmAction === "resign"){
+    html = '<div class="banner"><p>確定要認輸嗎？這一局會立刻判負。</p>' +
+      '<button class="btn danger" data-banner="resign-yes" type="button">確定認輸</button>' +
+      '<button class="btn" data-banner="cancel" type="button">再想想</button></div>';
+  } else if (confirmAction === "restart-now"){
+    html = '<div class="banner"><p>對方目前離線，確定要直接重新開局嗎？</p>' +
+      '<button class="btn primary" data-banner="restart-now-yes" type="button">確定重開</button>' +
+      '<button class="btn" data-banner="cancel" type="button">取消</button></div>';
+  } else if (state && state.drawOffer){
+    var me = actorSeatForAction();
+    if (mode === "local" || (me && state.drawOffer !== me)){
+      html = '<div class="banner"><p>' + esc(state.seats[state.drawOffer].name) + " 提出求和，要同意和棋嗎？</p>" +
+        '<button class="btn primary" data-banner="draw-accept" type="button">同意和棋</button>' +
+        '<button class="btn" data-banner="draw-decline" type="button">拒絕，繼續下</button></div>';
+    } else if (me){
+      html = '<div class="banner"><p>已送出求和，等對方回覆…</p>' +
+        '<button class="btn" data-banner="draw-cancel" type="button">取消求和</button></div>';
+    }
+  } else if (state && state.restartOffer){
+    var me2 = actorSeatForAction();
+    if (mode === "local" || (me2 && state.restartOffer !== me2)){
+      html = '<div class="banner"><p>' + esc(state.seats[state.restartOffer].name) + " 提出重新開局，要同意嗎？</p>" +
+        '<button class="btn primary" data-banner="restart-accept" type="button">同意重開</button>' +
+        '<button class="btn" data-banner="restart-decline" type="button">拒絕</button></div>';
+    } else if (me2){
+      html = '<div class="banner"><p>已提出重新開局，等對方同意…</p>' +
+        '<button class="btn" data-banner="restart-cancel" type="button">取消</button></div>';
+    }
+  }
+  slot.innerHTML = html;
+}
+function renderControls(){
+  var seated = isSeated();
+  var playing = state && state.phase === "playing";
+  var onlineOk = mode === "local" || connStatus === "online";
+  document.getElementById("drawBtn").disabled = !(seated && playing && onlineOk);
+  document.getElementById("resignBtn").disabled = !(seated && playing && onlineOk);
+  document.getElementById("restartBtn").disabled = !(seated && state && state.phase !== "waiting" && onlineOk);
+  document.getElementById("soundBtn").textContent = "聲音：" + (soundOn ? "開" : "關");
+}
+function renderChat(scrollToBottom){
+  var box = document.getElementById("chatMsgs");
+  if (!box) return;
+  var nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+  if (!chatMsgs.length){
+    box.innerHTML = '<p class="chat-empty">還沒有訊息，跟對方打個招呼吧</p>';
+    return;
+  }
+  box.innerHTML = chatMsgs.map(function(m){
+    if (m.sys) return '<div class="msg sys">' + esc(m.text) + "</div>";
+    var mine = mode === "local" ? (state && m.seat === state.turn) : m.from === CLIENT_ID;
+    return '<div class="msg ' + (mine ? "mine" : "theirs") + '">' +
+      '<span class="who">' + esc(m.name) + "</span>" + esc(m.text) + "</div>";
+  }).join("");
+  if (scrollToBottom || nearBottom) box.scrollTop = box.scrollHeight;
+}
+function renderAll(){
+  renderConn();
+  renderPlayers();
+  renderStatus();
+  renderTrays();
+  renderBoard();
+  renderBanner();
+  renderControls();
+  setNotice(noticeText);
+}
+
+/* ---------- board interaction ---------- */
+function onCellTap(idx){
+  if (!state) return;
+  if (mode === "room" && connStatus !== "online"){
+    setNotice("目前離線或還在同步，先不能操作");
+    return;
+  }
+  if (state.phase === "waiting"){
+    setNotice(mode === "local" ? "" : "等對手加入後就能開始翻棋");
+    return;
+  }
+  if (state.phase === "finished"){
+    setNotice("這一局結束了，按「重新開局」再來一局");
+    return;
+  }
+  var seat = actorSeatForAction();
+  if (mode === "room" && !seat){
+    setNotice("你正在觀戰這一局");
+    return;
+  }
+  if (state.turn !== seat){
+    setNotice("還沒輪到你，等對方走完");
+    return;
+  }
+  var cell = state.board[idx];
+  if (selected !== null){
+    if (idx === selected){ selected = null; renderBoard(); return; }
+    if (legalTargets(state.board, selected).indexOf(idx) !== -1){
+      doMove(selected, idx);
+      return;
+    }
+  }
+  if (cell && !cell.up){ doFlip(idx); return; }
+  if (cell && cell.up && cell.c === state.seats[seat].color){
+    selected = idx;
+    setNotice("已選" + colorName(cell.c) + pieceChar(cell) + "，點亮起的格子移動或吃子");
+    renderBoard();
+    return;
+  }
+  if (selected !== null && cell && cell.up && cell.c !== state.seats[seat].color){
+    var atk = state.board[selected];
+    if (atk.k === "pao") setNotice("炮不能貼身吃子，要隔一隻棋跳吃");
+    else if (atk.k === "jiang" && cell.k === "zu") setNotice("將帥不能吃兵卒，反過來才可以");
+    else setNotice(colorName(atk.c) + pieceChar(atk) + " 吃不動" + colorName(cell.c) + pieceChar(cell));
+    return;
+  }
+  selected = null;
+  renderBoard();
+}
+
+/* ---------- wire up UI ---------- */
+function readName(){
+  var v = document.getElementById("nameInput").value.trim().slice(0, 12);
+  if (!v) v = "棋手" + (10 + Math.floor(Math.random() * 90));
+  myName = v;
+  document.getElementById("nameInput").value = v;
+  return v;
+}
+document.getElementById("createBtn").addEventListener("click", function(){
+  readName();
+  createRetries = 0;
+  document.getElementById("lobbyError").textContent = "";
+  enterRoom(String(1000 + Math.floor(Math.random() * 9000)), "create");
+});
+document.getElementById("joinBtn").addEventListener("click", function(){
+  var code = document.getElementById("roomCodeInput").value.trim();
+  if (!/^\d{4}$/.test(code)){
+    document.getElementById("lobbyError").textContent = "房號是 4 位數字，請再確認一次";
+    return;
+  }
+  readName();
+  document.getElementById("lobbyError").textContent = "";
+  enterRoom(code, "join");
+});
+document.getElementById("roomCodeInput").addEventListener("keydown", function(e){
+  if (e.key === "Enter") document.getElementById("joinBtn").click();
+});
+document.getElementById("localBtn").addEventListener("click", function(){
+  readName();
+  startLocal();
+});
+document.getElementById("board").addEventListener("click", function(e){
+  var cellEl = e.target.closest("[data-cell]");
+  if (cellEl) onCellTap(Number(cellEl.getAttribute("data-cell")));
+});
+document.getElementById("bannerSlot").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-banner]");
+  if (!btn) return;
+  var action = btn.getAttribute("data-banner");
+  if (action === "cancel"){ confirmAction = null; renderAll(); }
+  else if (action === "resign-yes") doResign();
+  else if (action === "restart-now-yes") doRestartNow();
+  else if (action === "draw-accept") doDrawRespond(true);
+  else if (action === "draw-decline") doDrawRespond(false);
+  else if (action === "draw-cancel") doDrawCancel();
+  else if (action === "restart-accept") doRestartRespond(true);
+  else if (action === "restart-decline") doRestartRespond(false);
+  else if (action === "restart-cancel") doRestartCancel();
+});
+document.getElementById("drawBtn").addEventListener("click", doDrawOffer);
+document.getElementById("restartBtn").addEventListener("click", doRestartRequest);
+document.getElementById("resignBtn").addEventListener("click", function(){
+  confirmAction = "resign";
+  renderAll();
+});
+document.getElementById("soundBtn").addEventListener("click", function(){
+  soundOn = !soundOn;
+  renderControls();
+  if (soundOn) playMoveSound("move");
+});
+document.getElementById("leaveBtn").addEventListener("click", leaveRoom);
+document.getElementById("copyCodeBtn").addEventListener("click", function(){
+  var btn = this;
+  function done(){ btn.textContent = "已複製"; setTimeout(function(){ btn.textContent = "複製房號"; }, 1600); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(roomCode).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = roomCode;
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); done(); }catch(e){ setNotice("房號是 " + roomCode + "，手動告訴朋友也可以"); }
+    document.body.removeChild(ta);
+  }
+});
+document.getElementById("chatForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var input = document.getElementById("chatInput");
+  if (mode === "room" && connStatus !== "online"){
+    setNotice("目前離線，訊息送不出去，連上後再試");
+    return;
+  }
+  sendChat(input.value);
+  input.value = "";
+  input.focus();
+});
+document.getElementById("quickRow").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-quick]");
+  if (!btn) return;
+  if (mode === "room" && connStatus !== "online"){
+    setNotice("目前離線，訊息送不出去，連上後再試");
+    return;
+  }
+  sendChat(btn.getAttribute("data-quick"));
+});
+
+/* Prefill room code from ?room=1234 so a shared link lands ready to join. */
+(function initFromUrl(){
+  try{
+    var params = new URLSearchParams(location.search);
+    var code = params.get("room");
+    if (code && /^\d{4}$/.test(code)){
+      document.getElementById("roomCodeInput").value = code;
+      document.getElementById("lobbyError").textContent = "朋友邀你加入房號 " + code + "，填好暱稱後按「加入房間」";
+    }
+  }catch(e){ /* ignore */ }
+})();
+</script>
+</body>
+</html>

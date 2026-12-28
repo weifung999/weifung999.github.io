@@ -107,6 +107,41 @@
   .last-action{text-align:center;color:var(--ink-dim);font-size:13.5px;min-height:20px;margin-bottom:8px}
   .notice{text-align:center;color:#ffd98a;font-size:14px;min-height:20px;margin:6px 0 0}
 
+  /* ---------- capture rule toggle (單吃 / 連吃) ---------- */
+  .rule-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    background:rgba(0,0,0,.16);border:1px solid var(--line);border-radius:14px;
+    padding:8px 10px 8px 14px;margin:4px 0 8px;
+  }
+  .rule-label{display:flex;flex-direction:column;min-width:0;flex:1 1 140px}
+  .rule-label b{font-size:15px}
+  .rule-label small{color:var(--ink-dim);font-size:12.5px;line-height:1.45}
+  .segmented{
+    display:flex;gap:3px;padding:3px;border-radius:99px;flex:0 0 auto;
+    background:rgba(0,0,0,.3);border:1px solid var(--line);
+  }
+  .segmented button{
+    min-height:42px;border:0;border-radius:99px;background:transparent;
+    color:var(--ink-dim);padding:6px 22px;font-weight:700;font-size:16px;
+  }
+  .segmented button.active{background:var(--gold);color:#3a2a08;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  .segmented button:disabled{cursor:default}
+  .segmented button.active:disabled{opacity:1}
+  .segmented button:not(.active):disabled{opacity:.55}
+  @media (max-width:420px){ .segmented button{padding:6px 17px} }
+  .chain-bar{
+    margin-top:10px;background:#3d2f10;border:1px solid var(--gold);border-radius:14px;
+    padding:10px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .chain-bar p{margin:0;flex:1 1 200px;font-weight:700;font-size:15px;line-height:1.5}
+  .chain-bar .btn{min-height:44px;flex:0 0 auto}
+  .chain-badge{
+    position:absolute;top:2px;right:2px;z-index:2;pointer-events:none;
+    background:var(--gold);color:#3a2a08;font-size:11px;font-weight:900;line-height:1;
+    padding:3px 5px;border-radius:99px;box-shadow:0 1px 4px rgba(0,0,0,.35);
+  }
+  .cell.chain .piece{box-shadow:0 8px 14px rgba(80,50,10,.55),0 0 0 3px var(--gold),0 0 0 5px rgba(227,179,76,.45), inset 0 0 0 2px var(--piece), inset 0 0 0 3.5px currentColor}
+
   /* ---------- board ---------- */
   .tray{display:flex;align-items:center;gap:8px;min-height:34px;padding:3px 2px}
   .tray .tray-label{font-size:12.5px;color:var(--ink-dim);flex:0 0 auto}
@@ -241,9 +276,24 @@
     <p class="status" id="statusText" role="status"></p>
     <p class="last-action" id="lastAction"></p>
 
+    <div class="rule-bar">
+      <div class="rule-label">
+        <b>吃子規則</b>
+        <small id="ruleHint">單吃：吃一子換對方</small>
+      </div>
+      <div class="segmented" role="group" aria-label="切換單吃或連吃">
+        <button type="button" id="modeSingleBtn" data-capture-mode="single" aria-pressed="true">單吃</button>
+        <button type="button" id="modeChainBtn" data-capture-mode="chain" aria-pressed="false">連吃</button>
+      </div>
+    </div>
+
     <div class="tray" id="trayTop"></div>
     <div class="board-wrap"><div class="board" id="board" role="grid" aria-label="暗棋棋盤"></div></div>
     <div class="tray" id="trayBottom"></div>
+    <div class="chain-bar hidden" id="chainBar">
+      <p id="chainText"></p>
+      <button class="btn primary" id="endChainBtn" type="button">結束回合</button>
+    </div>
     <p class="notice" id="notice" role="status"></p>
 
     <div id="bannerSlot"></div>
@@ -282,6 +332,7 @@
         <li>兵卒可以吃將帥，但將帥不能吃兵卒。</li>
         <li>炮走法同其他棋（一步），但吃子必須隔著恰好一隻棋跳吃，可以吃任何棋；炮不能貼身吃子，也不能隔子移動到空位。</li>
         <li>不能吃自己顏色的棋，也不能吃還沒翻開的棋。</li>
+        <li>吃子規則可在棋盤上方切換（房主切換，雙方同步）：「單吃」吃一子就換對方；「連吃」吃掉一子後，若同一顆棋還能再吃，可以繼續連續吃，也可以按「結束回合」停下。翻棋不觸發連吃，只有吃子後才可連；連吃進行中只能動那一顆棋。</li>
         <li>對方棋子全被吃光、或輪到對方卻無棋可走（沒得翻也沒得走），就獲勝。</li>
         <li>求和與重新開局都要對方同意；認輸立刻判負。</li>
       </ul>
@@ -385,6 +436,11 @@ function legalTargets(board, idx){
   }
   return out;
 }
+/* Capture-only targets (連吃 continuation): occupied legal targets,
+   i.e. adjacent captures and cannon jump-captures; empty steps excluded. */
+function captureTargets(board, idx){
+  return legalTargets(board, idx).filter(function(t){ return !!board[t]; });
+}
 function hasAnyMove(board, color){
   var i, p;
   for (i = 0; i < CELLS; i++){ p = board[i]; if (p && !p.up) return true; }
@@ -412,6 +468,8 @@ function freshGame(seatA, epoch){
     captured:{ A:[], B:[] },
     winner:null, winReason:"",
     drawOffer:null, restartOffer:null,
+    captureMode:"single", /* single=單吃 | chain=連吃 */
+    chain:null,           /* {seat, idx, count} while a 連吃 is in progress */
     lastMove:null, lastAction:"", moveCount:0
   };
 }
@@ -426,6 +484,17 @@ function compareState(a, b){
   return ka[3] < kb[3] ? -1 : ka[3] > kb[3] ? 1 : 0;
 }
 function otherSeat(seat){ return seat === "A" ? "B" : "A"; }
+/* Older retained states may lack these fields: default to 單吃, no chain. */
+function captureModeOf(s){ return s && s.captureMode === "chain" ? "chain" : "single"; }
+function chainOf(s){
+  if (!s || !s.chain) return null;
+  var ch = s.chain;
+  if ((ch.seat !== "A" && ch.seat !== "B") || typeof ch.idx !== "number" ||
+      ch.idx % 1 !== 0 || ch.idx < 0 || ch.idx >= CELLS ||
+      typeof ch.count !== "number" || ch.count < 1 ||
+      !s.board[ch.idx] || !s.board[ch.idx].up) return null;
+  return ch;
+}
 
 /* ---------- app globals ---------- */
 var mode = "lobby";            /* lobby | room | local */
@@ -525,6 +594,7 @@ function mutate(fn){
 function settleTurn(draft, actorSeat){
   draft.drawOffer = null;
   draft.restartOffer = null;
+  draft.chain = null;
   var foe = otherSeat(actorSeat);
   var foeColor = draft.seats[foe] ? draft.seats[foe].color : null;
   if (foeColor && countColor(draft.board, foeColor) === 0){
@@ -549,6 +619,8 @@ function resetBoardIn(draft){
   draft.turn = draft.starter;
   draft.winner = null; draft.winReason = "";
   draft.drawOffer = null; draft.restartOffer = null;
+  draft.chain = null;
+  draft.captureMode = captureModeOf(draft); /* keep 單吃/連吃 choice across games */
   draft.lastMove = null; draft.moveCount = 0;
   draft.phase = (draft.seats.A && draft.seats.B) ? "playing" : "waiting";
   draft.lastAction = "新的一局開始，由 " + seatLabel(draft.turn) + " 先翻第一隻";
@@ -564,6 +636,7 @@ function doFlip(idx){
   mutate(function(draft){
     if (draft.phase !== "playing") return {changed:false, notice:"棋局還沒開始"};
     if (draft.turn !== seat) return {changed:false, notice:"還沒輪到你"};
+    if (chainOf(draft)) return {changed:false, notice:"連吃進行中，不能翻棋，只能繼續吃或按「結束回合」"};
     var cell = draft.board[idx];
     if (!cell || cell.up) return {changed:false};
     cell.up = true;
@@ -591,6 +664,9 @@ function doMove(from, to){
   mutate(function(draft){
     if (draft.phase !== "playing") return {changed:false, notice:"棋局還沒開始"};
     if (draft.turn !== seat) return {changed:false, notice:"還沒輪到你"};
+    var chain = chainOf(draft);
+    if (chain && (chain.seat !== seat || from !== chain.idx || !draft.board[to]))
+      return {changed:false, notice:"連吃進行中，只能用這顆棋繼續吃，或按「結束回合」"};
     var piece = draft.board[from];
     if (!piece || !piece.up) return {changed:false};
     if (piece.c !== draft.seats[seat].color) return {changed:false, notice:"那不是你的棋"};
@@ -598,7 +674,7 @@ function doMove(from, to){
       return {changed:false, notice:"這一步不合規則"};
     var target = draft.board[to];
     var name = draft.seats[seat].name;
-    var sys = null, sound = "move";
+    var sys = null, sound = "move", notice = "";
     if (target){
       draft.captured[seat].push({c:target.c, k:target.k});
       draft.lastAction = name + " 用" + colorName(piece.c) + pieceChar(piece) +
@@ -611,9 +687,80 @@ function doMove(from, to){
     draft.board[from] = null;
     draft.moveCount++;
     draft.lastMove = {type: target ? "capture" : "move", from:from, to:to, seat:seat, at:Date.now()};
+    /* 連吃: after a capture, if the same piece can capture again the turn
+       stays with the attacker until they stop or run out of captures.
+       Flips and plain moves never start a chain. */
+    if (target && captureModeOf(draft) === "chain"){
+      var foeColor = draft.seats[otherSeat(seat)] ? draft.seats[otherSeat(seat)].color : null;
+      var chainCount = (chain ? chain.count : 0) + 1;
+      if (!foeColor || countColor(draft.board, foeColor) > 0){
+        if (captureTargets(draft.board, to).length){
+          draft.chain = {seat:seat, idx:to, count:chainCount};
+          draft.turn = seat;
+          draft.drawOffer = null;
+          draft.restartOffer = null;
+          draft.lastAction += "，連吃中（已連吃 " + chainCount + " 子），可繼續吃或結束回合";
+          notice = "連吃！還能再吃，點紅圈的棋繼續，或按「結束回合」停下";
+          return {changed:true, sound:sound, sys:sys, notice:notice};
+        }
+        draft.lastAction += chainCount > 1
+          ? "，連吃結束（共吃 " + chainCount + " 子）"
+          : "，無法再連吃";
+      }
+    }
     var end = settleTurn(draft, seat);
     if (end === "win"){ sound = "win"; sys = seatLabel(seat) + " 獲勝：" + draft.winReason; }
-    return {changed:true, sound:sound, sys:sys};
+    return {changed:true, sound:sound, sys:sys, notice:notice};
+  });
+}
+/* Stop a 連吃 voluntarily and pass the turn. */
+function doEndChain(){
+  var seat = actorSeatForAction();
+  if (!seat) return;
+  mutate(function(draft){
+    var chain = chainOf(draft);
+    if (!chain || chain.seat !== seat)
+      return {changed:false, notice:"現在沒有進行中的連吃"};
+    draft.chain = null;
+    draft.lastAction = draft.seats[seat].name + " 結束連吃（共吃 " + chain.count + " 子）";
+    var end = settleTurn(draft, seat);
+    if (end === "win")
+      return {changed:true, sound:"win", sys:seatLabel(seat) + " 獲勝：" + draft.winReason};
+    return {changed:true, sound:"move", notice:"已結束回合，換對方"};
+  });
+}
+/* Host (seat A / room creator) switches 單吃 <-> 連吃; synced via state.
+   In local mode either player may switch. Switching to 單吃 mid-chain
+   ends the chain immediately and passes the turn. */
+function doSetCaptureMode(next){
+  if (next !== "single" && next !== "chain") return;
+  if (mode === "room" && mySeat() !== "A"){
+    setNotice("只有房主（建立房間的人）可以切換吃子規則");
+    return;
+  }
+  mutate(function(draft){
+    if (captureModeOf(draft) === next)
+      return {changed:false, notice:"目前就是" + (next === "chain" ? "連吃" : "單吃") + "模式"};
+    draft.captureMode = next;
+    var label = next === "chain" ? "連吃" : "單吃";
+    var explain = next === "chain"
+      ? "吃掉一子後，同一顆棋還能再吃就可以繼續連續吃，也可以按「結束回合」停下"
+      : "吃一子就換對方";
+    var sys = (mode === "local" ? "吃子規則" : draft.seats.A.name + "（房主）將吃子規則") +
+      "切換為「" + label + "」：" + explain;
+    var notice = "已切換為" + label + "模式";
+    var chain = chainOf(draft);
+    if (next === "single" && chain){
+      var actor = chain.seat;
+      draft.chain = null;
+      draft.lastAction = "切換為單吃，" + draft.seats[actor].name +
+        " 的連吃結束（共吃 " + chain.count + " 子）";
+      var end = settleTurn(draft, actor);
+      if (end === "win") sys += "；" + seatLabel(actor) + " 獲勝：" + draft.winReason;
+      return {changed:true, sound:"move", sys:sys, notice:notice + "，連吃已結束"};
+    }
+    if (draft.phase === "playing") draft.lastAction = "吃子規則切換為「" + label + "」";
+    return {changed:true, sound:"move", sys:sys, notice:notice};
   });
 }
 function doResign(){
@@ -625,7 +772,7 @@ function doResign(){
     draft.winner = otherSeat(seat);
     draft.winReason = draft.seats[seat].name + " 認輸";
     draft.lastAction = draft.winReason + "，" + seatLabel(draft.winner) + " 獲勝";
-    draft.drawOffer = null; draft.restartOffer = null;
+    draft.drawOffer = null; draft.restartOffer = null; draft.chain = null;
     return {changed:true, sound:"win", sys:draft.lastAction};
   });
 }
@@ -648,6 +795,7 @@ function doDrawRespond(accept){
     draft.drawOffer = null;
     if (accept){
       draft.phase = "finished"; draft.winner = "draw"; draft.winReason = "雙方同意和棋";
+      draft.chain = null;
       draft.lastAction = "雙方同意和棋";
       return {changed:true, sound:"win", sys:"雙方同意和棋，這局平手"};
     }
@@ -856,8 +1004,14 @@ function adoptRemote(remote, retainFlag){
   var cmp = compareState(remote, state);
   if (cmp > 0){
     var prevTurn = state.turn, prevPhase = state.phase;
+    var prevMode = captureModeOf(state);
     state = clone(remote);
     selected = null;
+    if (captureModeOf(state) !== prevMode){
+      noticeText = "房主已將吃子規則切換為「" +
+        (captureModeOf(state) === "chain" ? "連吃" : "單吃") + "」模式";
+      playMoveSound("move");
+    }
     if (state.lastMove && state.lastMove.at > lastSeenMoveAt){
       lastSeenMoveAt = state.lastMove.at;
       if (mode === "room" && state.lastMove.seat !== mySeat()){
@@ -1205,6 +1359,22 @@ function renderStatus(){
     else if (mode !== "local" && me) el.textContent = "你輸了，再來一局？";
     else el.textContent = seatLabel(state.winner) + " 獲勝";
     if (state.winReason) el.textContent += "（" + state.winReason + "）";
+  } else if (chainOf(state)) {
+    var chain = chainOf(state);
+    var chainPiece = state.board[chain.idx];
+    var chainDesc = colorName(chainPiece.c) + pieceChar(chainPiece) +
+      "已連吃 " + chain.count + " 子";
+    if (mode === "local"){
+      el.textContent = "連吃中：" + seatLabel(chain.seat) + " 的" + chainDesc +
+        "，可繼續吃或按「結束回合」";
+    } else if (me === chain.seat){
+      el.innerHTML = '<span class="you">連吃中！</span>你的' + chainDesc +
+        "，可繼續吃或結束回合";
+    } else if (me){
+      el.textContent = "對方連吃中（" + chainDesc + "），等他繼續吃或結束回合…";
+    } else {
+      el.textContent = "連吃中：" + seatLabel(chain.seat) + " 的" + chainDesc;
+    }
   } else {
     var colorsKnown = state.seats.A && state.seats.A.color;
     if (mode === "local"){
@@ -1247,7 +1417,9 @@ function renderBoard(){
   var boardEl = document.getElementById("board");
   if (!boardEl) return;
   var targets = [];
-  if (state && selected !== null && canActNow()) targets = legalTargets(state.board, selected);
+  var chain = chainOf(state);
+  if (chain && canActNow()) targets = captureTargets(state.board, chain.idx);
+  else if (state && selected !== null && canActNow()) targets = legalTargets(state.board, selected);
   var html = "";
   for (var i = 0; i < CELLS; i++){
     var cell = state ? state.board[i] : null;
@@ -1257,6 +1429,7 @@ function renderBoard(){
       if (state.lastMove.to === i) cls += " last-to";
     }
     if (selected === i) cls += " selected";
+    if (chain && chain.idx === i) cls += " chain";
     var isTarget = targets.indexOf(i) !== -1;
     if (isTarget) cls += cell ? " capture-target" : " target";
     html += '<div class="' + cls + '" data-cell="' + i + '" role="gridcell" aria-label="' + cellLabel(i, cell) + '">';
@@ -1272,6 +1445,7 @@ function renderBoard(){
     } else if (isTarget){
       html += '<span class="target-dot"></span>';
     }
+    if (chain && chain.idx === i) html += '<span class="chain-badge">連吃</span>';
     html += "</div>";
   }
   boardEl.innerHTML = html;
@@ -1317,6 +1491,42 @@ function renderBanner(){
   }
   slot.innerHTML = html;
 }
+function renderRuleBar(){
+  var modeNow = captureModeOf(state);
+  var singleBtn = document.getElementById("modeSingleBtn");
+  var chainBtn = document.getElementById("modeChainBtn");
+  var hint = document.getElementById("ruleHint");
+  if (!singleBtn || !chainBtn || !hint) return;
+  singleBtn.classList.toggle("active", modeNow === "single");
+  chainBtn.classList.toggle("active", modeNow === "chain");
+  singleBtn.setAttribute("aria-pressed", modeNow === "single" ? "true" : "false");
+  chainBtn.setAttribute("aria-pressed", modeNow === "chain" ? "true" : "false");
+  var isHost = mode === "local" || mySeat() === "A";
+  var onlineOk = mode === "local" || connStatus === "online";
+  var canToggle = !!state && isHost && onlineOk;
+  singleBtn.disabled = !canToggle;
+  chainBtn.disabled = !canToggle;
+  hint.textContent = (modeNow === "chain"
+    ? "連吃：吃子後同一顆可繼續吃"
+    : "單吃：吃一子換對方") +
+    (mode === "room" && state && !isHost ? "（房主可切換）" : "");
+}
+function renderChainBar(){
+  var bar = document.getElementById("chainBar");
+  if (!bar) return;
+  var chain = state && state.phase === "playing" ? chainOf(state) : null;
+  if (!chain){ bar.classList.add("hidden"); return; }
+  bar.classList.remove("hidden");
+  var piece = state.board[chain.idx];
+  var mine = mode === "local" || mySeat() === chain.seat;
+  document.getElementById("chainText").textContent =
+    (mine ? "連吃中" : seatLabel(chain.seat) + " 連吃中") + "：" +
+    colorName(piece.c) + pieceChar(piece) + "已連吃 " + chain.count +
+    " 子，只能用這顆棋繼續吃" + (mine ? "，或結束回合。" : "，等他決定。");
+  var btn = document.getElementById("endChainBtn");
+  btn.textContent = mine ? "結束回合" : "等對方決定";
+  btn.disabled = !(mine && canActNow());
+}
 function renderControls(){
   var seated = isSeated();
   var playing = state && state.phase === "playing";
@@ -1325,6 +1535,8 @@ function renderControls(){
   document.getElementById("resignBtn").disabled = !(seated && playing && onlineOk);
   document.getElementById("restartBtn").disabled = !(seated && state && state.phase !== "waiting" && onlineOk);
   document.getElementById("soundBtn").textContent = "聲音：" + (soundOn ? "開" : "關");
+  renderRuleBar();
+  renderChainBar();
 }
 function renderChat(scrollToBottom){
   var box = document.getElementById("chatMsgs");
@@ -1371,6 +1583,19 @@ function onCellTap(idx){
   var seat = actorSeatForAction();
   if (mode === "room" && !seat){
     setNotice("你正在觀戰這一局");
+    return;
+  }
+  var chain = chainOf(state);
+  if (chain){
+    if (seat !== chain.seat){
+      setNotice("對方連吃中，等他繼續吃或結束回合");
+      return;
+    }
+    if (captureTargets(state.board, chain.idx).indexOf(idx) !== -1){
+      doMove(chain.idx, idx);
+    } else {
+      setNotice("連吃進行中，只能用這顆棋吃紅圈的棋，或按「結束回合」停下");
+    }
     return;
   }
   if (state.turn !== seat){
@@ -1452,6 +1677,9 @@ document.getElementById("bannerSlot").addEventListener("click", function(e){
   else if (action === "restart-decline") doRestartRespond(false);
   else if (action === "restart-cancel") doRestartCancel();
 });
+document.getElementById("modeSingleBtn").addEventListener("click", function(){ doSetCaptureMode("single"); });
+document.getElementById("modeChainBtn").addEventListener("click", function(){ doSetCaptureMode("chain"); });
+document.getElementById("endChainBtn").addEventListener("click", doEndChain);
 document.getElementById("drawBtn").addEventListener("click", doDrawOffer);
 document.getElementById("restartBtn").addEventListener("click", doRestartRequest);
 document.getElementById("resignBtn").addEventListener("click", function(){

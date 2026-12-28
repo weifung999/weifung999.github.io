@@ -349,6 +349,128 @@
   .hole.path{box-shadow:inset 0 2px 4px rgba(40,20,0,.6),0 0 0 2.5px rgba(227,179,76,.85)}
   .hole.last-to{box-shadow:inset 0 2px 4px rgba(40,20,0,.6),0 0 0 3px #fff2cf}
 
+/* ---------- playing cards （撿紅點 / 大老二 / 牌七） ---------- */
+  .playing-card-icon{
+    width:30px;height:42px;border-radius:5px;display:inline-grid;place-items:center;
+    background:linear-gradient(160deg,#fffdf4,#f0e4c4);color:#26221d;
+    border:1px solid #c9bfa4;box-shadow:0 3px 7px rgba(0,0,0,.35);
+    font-size:14px;font-weight:900;letter-spacing:-.02em;
+  }
+  .playing-card-icon.red{color:var(--red)}
+  .card-board{
+    background:radial-gradient(120% 100% at 50% 0%, #22634f 0%, #14402f 80%);
+    border-radius:10px;padding:10px;color:var(--ink);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 2px rgba(244,236,217,.14);
+  }
+  body.expanded .card-board{height:100%;overflow-y:auto;scrollbar-width:thin}
+  .card-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:7px;margin-bottom:9px}
+  .card-player{
+    background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;
+    padding:7px 10px;min-width:0;
+  }
+  .card-player.turn{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+  .card-player .cp-name{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card-player .cp-meta{font-size:12.5px;color:var(--ink-dim);margin-top:1px;line-height:1.5}
+  .card-table-zone{
+    background:rgba(0,0,0,.18);border:1px dashed rgba(244,236,217,.3);
+    border-radius:12px;padding:9px 10px;margin-bottom:9px;min-height:104px;
+  }
+  .card-zone-label{font-size:13px;font-weight:700;color:var(--ink-dim);margin-bottom:7px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .card-zone-label .gold{color:var(--gold)}
+  .card-row{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
+  .card-empty{color:var(--ink-dim);font-size:14px;padding:14px 2px}
+  .playing-card{
+    position:relative;flex:0 0 auto;width:clamp(48px,13.5vw,60px);aspect-ratio:5/7;
+    min-height:0;border-radius:8px;border:1.5px solid #c9bfa4;padding:4px 5px;
+    background:linear-gradient(160deg,#fffdf4,#f3e8c8);color:#26221d;
+    box-shadow:0 3px 7px rgba(0,0,0,.4);text-align:left;
+    font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    transition:transform .12s ease;
+  }
+  .playing-card.red{color:var(--red)}
+  .playing-card .pc-corner{display:block;font-weight:900;font-size:16px;line-height:1.05;letter-spacing:-.03em}
+  .playing-card .pc-corner small{display:block;font-size:14px;line-height:1}
+  .playing-card .pc-center{
+    position:absolute;inset:0;display:grid;place-items:center;
+    font-size:30px;pointer-events:none;opacity:.92;
+  }
+  .playing-card.small{width:clamp(40px,11vw,50px)}
+  .playing-card.small .pc-corner{font-size:14px}
+  .playing-card.small .pc-center{font-size:23px}
+  .playing-card.selected{transform:translateY(-11px);border-color:var(--gold);box-shadow:0 9px 14px rgba(0,0,0,.45),0 0 0 2.5px var(--gold)}
+  .playing-card.playable{box-shadow:0 3px 7px rgba(0,0,0,.4),0 0 0 2.5px rgba(227,179,76,.9)}
+  .playing-card.pair-hint{box-shadow:0 3px 7px rgba(0,0,0,.4),0 0 0 2.5px #4ade80}
+  .playing-card:disabled{cursor:default;opacity:1}
+  .playing-card.dim{opacity:.55}
+  .card-back{
+    flex:0 0 auto;width:clamp(40px,11vw,50px);aspect-ratio:5/7;border-radius:8px;
+    border:1.5px solid #e8dcbc;
+    background:repeating-linear-gradient(45deg,#8f1a10 0 6px,#c0271b 6px 12px);
+    box-shadow:0 3px 7px rgba(0,0,0,.4), inset 0 0 0 3px #f4ecd9;
+    display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px;
+  }
+  .card-hand-zone{padding-top:2px}
+  .card-hand{padding-top:13px}
+  .card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+  .card-actions .btn{flex:1 1 auto;min-height:48px}
+  .card-hint{font-size:13.5px;color:var(--ink-dim);line-height:1.6;margin:8px 2px 0}
+  .sevens-piles{display:grid;gap:6px}
+  .sevens-pile{display:flex;align-items:center;gap:8px;min-height:52px}
+  .sevens-pile .pile-suit{flex:0 0 30px;font-size:24px;text-align:center}
+  .sevens-pile .pile-suit.red{color:#ff9d94}
+  .sevens-pile .pile-range{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+  .pile-chip{
+    min-width:34px;text-align:center;padding:4px 5px;border-radius:7px;
+    background:linear-gradient(160deg,#fffdf4,#f3e8c8);color:#26221d;
+    font-weight:900;font-size:14px;border:1px solid #c9bfa4;
+  }
+  .pile-chip.red{color:var(--red)}
+  .pile-chip.next{outline:2px dashed var(--gold);background:rgba(227,179,76,.16);color:var(--gold)}
+  .pile-dots{color:var(--ink-dim);font-weight:900}
+  .card-result{
+    background:#3d2f10;border:1px solid var(--gold);border-radius:12px;
+    padding:10px 13px;font-weight:700;line-height:1.75;margin-bottom:9px;
+  }
+  /* Expanded landscape: compact card table so hand + table fit the
+     short stage height without scrolling in most cases. */
+  body.expanded .card-board{padding:6px 8px}
+  body.expanded .card-players{
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:5px;margin-bottom:5px;
+  }
+  body.expanded .card-player{padding:4px 8px;border-radius:9px}
+  body.expanded .card-player .cp-name{font-size:13.5px}
+  body.expanded .card-player .cp-meta{font-size:11.5px;line-height:1.35}
+  body.expanded .card-table-zone{padding:6px 8px;margin-bottom:5px;min-height:0}
+  body.expanded .card-zone-label{font-size:12px;margin-bottom:4px}
+  body.expanded .playing-card{width:50px}
+  body.expanded .playing-card.small{width:42px}
+  body.expanded .playing-card .pc-center{font-size:24px}
+  body.expanded .card-hand{padding-top:9px}
+  body.expanded .card-actions{margin-top:6px}
+  body.expanded .card-actions .btn{min-height:40px}
+  body.expanded .card-hint{display:none}
+  body.expanded .card-result{padding:6px 10px;margin-bottom:5px;line-height:1.5}
+  body.expanded .sevens-piles{gap:3px}
+  body.expanded .sevens-pile{min-height:34px}
+  body.expanded .sevens-pile .pile-suit{font-size:19px;flex-basis:24px}
+  body.expanded .pile-chip{min-width:29px;padding:2px 4px;font-size:13px}
+  body.expanded .card-empty{padding:6px 2px}
+  body.expanded .card-player{padding:3px 7px}
+  body.expanded .card-player .cp-name{font-size:12.5px;line-height:1.25}
+  body.expanded .card-player .cp-meta{font-size:10.5px;line-height:1.3}
+  body.expanded .card-table-zone{padding:4px 7px}
+  body.expanded .card-zone-label{margin-bottom:2px}
+  body.expanded .sevens-piles{gap:2px}
+  body.expanded .sevens-pile{min-height:29px}
+  body.expanded .sevens-pile .pile-suit{font-size:16px}
+  body.expanded .pile-chip{min-width:26px;padding:1px 3px;font-size:12px}
+  body.expanded .playing-card{width:46px}
+  body.expanded .playing-card.small{width:38px}
+  body.expanded .card-hand{padding-top:7px}
+  body.expanded .chat-toggle{min-height:28px;padding:2px 10px;font-size:12px}
+  @media (prefers-reduced-motion: reduce){ .playing-card{transition:none} }
+
   /* ---------- expanded landscape: board fills the phone ----------
      Only a one-line status bar stays (whose turn / mode / 聊天 / 縮小).
      Everything else (players, rule toggle, controls, chat) lives in a
@@ -417,20 +539,50 @@
   body[data-game="checkers"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 62px)*0.875));width:min(100cqw,calc((100cqh - 20px)*0.875))}
   body[data-game="chess"].expanded .game-board-wrap{width:min(100%,calc(var(--stage-h) - 62px));width:min(100cqw,calc(100cqh - 20px))}
   body[data-game="xiangqi"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 62px)*0.9));width:min(100cqw,calc((100cqh - 20px)*0.9))}
-
-  /* ---------- anqi chain-capture ghost (eaten piece lingers 3s) ---------- */
-  .cell .ghost-piece{
-    position:absolute;inset:5%;z-index:3;pointer-events:none;
-    box-shadow:0 6px 14px rgba(80,50,10,.6),0 0 0 3px var(--danger), inset 0 0 0 2px var(--piece), inset 0 0 0 3.5px currentColor;
-    animation:ghostLinger 3s ease-in forwards;
+  body[data-game="fishing"].expanded .game-board-wrap,
+  body[data-game="big2"].expanded .game-board-wrap,
+  body[data-game="sevens"].expanded .game-board-wrap{
+    width:min(100cqw,1020px);height:calc(100cqh - 10px);padding:5px;
   }
-  @keyframes ghostLinger{
-    0%{opacity:1;transform:scale(1.06)}
-    12%{opacity:1;transform:scale(1)}
-    72%{opacity:1;transform:scale(1)}
+
+  /* ---------- anqi chain-capture reveal (2s display sequence) ----------
+     The eaten piece stays on its own cell for 2s while the attacker
+     waits on its original cell; only then does the eaten piece vanish
+     and the attacker appear on the target cell. On a wrong eat the
+     attacker (still on its original cell) fades out instead. */
+  .cell .reveal-attacker{
+    box-shadow:0 8px 14px rgba(80,50,10,.55),0 0 0 3px var(--gold), inset 0 0 0 2px var(--piece), inset 0 0 0 3.5px currentColor;
+  }
+  .cell .reveal-victim{
+    box-shadow:0 6px 14px rgba(80,50,10,.6),0 0 0 3px var(--danger), inset 0 0 0 2px var(--piece), inset 0 0 0 3.5px currentColor;
+  }
+  .cell .reveal-stays{
+    box-shadow:0 6px 14px rgba(80,50,10,.6),0 0 0 3px var(--gold), inset 0 0 0 2px var(--piece), inset 0 0 0 3.5px currentColor;
+  }
+  .cell .reveal-eaten-down{animation:revealEatenDown 2s ease-in forwards}
+  .cell .reveal-eaten-up{animation:revealEatenUp 2s ease-in forwards}
+  .cell .reveal-dies{animation:revealDies 2s ease-in forwards}
+  @keyframes revealEatenDown{
+    0%{opacity:1;transform:rotateY(90deg) scale(.82)}
+    18%{opacity:1;transform:rotateY(0) scale(1.05)}
+    28%{opacity:1;transform:scale(1)}
+    84%{opacity:1;transform:scale(1)}
     100%{opacity:0;transform:scale(.72)}
   }
-  @media (prefers-reduced-motion: reduce){ .cell .ghost-piece{animation:none} }
+  @keyframes revealEatenUp{
+    0%{opacity:1;transform:scale(1.06)}
+    14%{opacity:1;transform:scale(1)}
+    84%{opacity:1;transform:scale(1)}
+    100%{opacity:0;transform:scale(.72)}
+  }
+  @keyframes revealDies{
+    0%{opacity:1;transform:scale(1)}
+    84%{opacity:1;transform:scale(1)}
+    100%{opacity:0;transform:scale(.72)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .cell .reveal-eaten-down,.cell .reveal-eaten-up,.cell .reveal-dies{animation:none}
+  }
 
   /* ---------- chess ---------- */
   .chess-board{
@@ -536,8 +688,8 @@
       <span class="big-disc down">暗</span>
       <span class="big-disc black">將</span>
     </div>
-    <h1>暗棋對戰</h1>
-    <p class="sub">暗棋、跳棋、五子棋、西洋棋、象棋，跟 AI 下或兩人連線邊下邊聊</p>
+    <h1>棋牌對戰</h1>
+    <p class="sub">五款棋類＋撿紅點、大老二、牌七，跟 AI 玩或連線邊玩邊聊</p>
     <div class="lobby-card">
       <div class="field">
         <label>選擇遊戲（開房時選，加入的朋友會自動進入同一款）</label>
@@ -562,6 +714,18 @@
             <span class="game-icon"><span class="mini-disc red">車</span><span class="mini-disc black">馬</span></span>
             <b>象棋</b><small>9×10 楚河漢界</small>
           </button>
+          <button type="button" class="game-option" data-game="fishing" aria-pressed="false">
+            <span class="game-icon"><span class="playing-card-icon red">A♥</span><span class="playing-card-icon">9♠</span></span>
+            <b>撿紅點</b><small>兩人配對吃紅牌</small>
+          </button>
+          <button type="button" class="game-option" data-game="big2" aria-pressed="false">
+            <span class="game-icon"><span class="playing-card-icon">2♠</span><span class="playing-card-icon red">A♥</span></span>
+            <b>大老二</b><small>四人比牌型大小</small>
+          </button>
+          <button type="button" class="game-option" data-game="sevens" aria-pressed="false">
+            <span class="game-icon"><span class="playing-card-icon">7♠</span><span class="playing-card-icon red">7♥</span></span>
+            <b>牌七</b><small>四人接龍蓋牌扣分</small>
+          </button>
         </div>
       </div>
       <p class="game-desc" id="gameDesc"></p>
@@ -574,15 +738,15 @@
         <small>房主執黑、對手執白</small>
       </div>
       <div class="field">
-        <label for="nameInput">你的暱稱（聊天和棋局都會顯示）</label>
+        <label for="nameInput">你的暱稱（聊天和對局都會顯示）</label>
         <input id="nameInput" type="text" maxlength="12" placeholder="例如：阿舫" autocomplete="nickname">
       </div>
       <div class="field" style="margin-top:14px">
         <label>對戰方式</label>
         <div class="mode-picker" id="modePicker" role="group" aria-label="選擇對戰方式">
-          <button type="button" class="mode-option" data-mode="ai" aria-pressed="false">跟 AI 下</button>
-          <button type="button" class="mode-option active" data-mode="online" aria-pressed="true">兩人連線</button>
-          <button type="button" class="mode-option" data-mode="local" aria-pressed="false">同機雙人</button>
+          <button type="button" class="mode-option" data-mode="ai" aria-pressed="false">跟 AI 玩</button>
+          <button type="button" class="mode-option active" data-mode="online" aria-pressed="true">連線對戰</button>
+          <button type="button" class="mode-option" data-mode="local" aria-pressed="false">同機玩</button>
         </div>
       </div>
       <div id="aiSection" class="hidden">
@@ -612,7 +776,7 @@
         <button class="btn local-btn" id="localBtn" type="button">同機雙人（一支手機輪流下）</button>
       </div>
     </div>
-    <p class="lobby-note">五款遊戲都可以跟 AI 下、兩人連線或同機雙人，共用同一套房號與對話視窗：開房的人選遊戲，把 4 位數房號告訴朋友，朋友輸入房號就會自動進入同一款遊戲，不用再選。進房後按「放大橫式」，棋盤會轉橫式塞滿手機、只留一行狀態列，按「聊天」對話再從側邊滑入。</p>
+    <p class="lobby-note">八款遊戲都可以跟 AI 玩、連線對戰或同機玩，共用同一套房號與對話視窗：開房的人選遊戲，把 4 位數房號告訴朋友，朋友輸入房號就會自動進入同一款遊戲，不用再選。大老二與牌七是四人局：跟 AI 玩是你加 3 位 AI，連線時朋友加入後再補 2 位 AI 湊滿四人（房主也可以不等朋友、直接補 AI 開局）。進房後按「放大橫式」，牌桌會轉橫式塞滿手機、只留一行狀態列，按「聊天」對話再從側邊滑入。</p>
   </section>
 
   <!-- Room -->
@@ -633,6 +797,7 @@
       <div class="board-wrap game-board-wrap hidden" id="checkersWrap"><div class="checkers-board" id="checkersBoard" role="grid" aria-label="跳棋棋盤"></div></div>
       <div class="board-wrap game-board-wrap hidden" id="chessWrap"><div class="chess-board" id="chessBoard" role="grid" aria-label="西洋棋棋盤"></div></div>
       <div class="board-wrap game-board-wrap hidden" id="xiangqiWrap"><div class="xiangqi-board" id="xiangqiBoard" role="grid" aria-label="象棋棋盤"></div></div>
+      <div class="board-wrap game-board-wrap hidden" id="cardWrap"><div class="card-board" id="cardBoard" aria-label="撲克牌牌桌"></div></div>
       <div class="tray" id="trayBottom"></div>
       <div class="chain-bar hidden" id="chainBar">
         <p id="chainText"></p>
@@ -663,14 +828,14 @@
         <div class="chat-head"><span>對話</span><span class="hint" id="chatHint"></span><button class="chat-toggle" id="chatToggleBtn" type="button" aria-expanded="true">收合</button></div>
         <div class="chat-msgs" id="chatMsgs"></div>
         <div class="quick" id="quickRow">
-          <button type="button" data-quick="你好，來下棋！">你好，來下棋！</button>
-          <button type="button" data-quick="好棋！">好棋！</button>
+          <button type="button" data-quick="你好，來玩一局！">你好，來玩一局！</button>
+          <button type="button" data-quick="好牌！">好牌！</button>
           <button type="button" data-quick="哎呀，被你吃掉了">哎呀，被你吃掉了</button>
           <button type="button" data-quick="快一點啦，等你很久了">快一點啦</button>
           <button type="button" data-quick="再來一局？">再來一局？</button>
         </div>
         <form class="chat-form" id="chatForm">
-          <input id="chatInput" type="text" maxlength="200" placeholder="輸入訊息，邊下邊聊…" autocomplete="off">
+          <input id="chatInput" type="text" maxlength="200" placeholder="輸入訊息，邊玩邊聊…" autocomplete="off">
           <button class="btn primary" type="submit">送出</button>
         </form>
       </section>
@@ -678,7 +843,7 @@
         <summary id="rulesSummary">暗棋規則</summary>
         <ul id="rulesList"></ul>
       </details>
-      <p class="foot-note">五款遊戲都能跟 AI 下（難度簡單／普通／困難，房間裡也能切換）、兩人連線或同機雙人。連線時把房號告訴朋友，他輸入房號就會自動加入同一款遊戲。按「放大橫式」棋盤會塞滿手機、只留一行狀態列，按狀態列的「聊天」對話會從側邊滑入（棋盤跟著縮小），關閉後棋盤恢復最大，再按「縮小」回到直式。重新整理後用同一個暱稱加入同一房號，可以接回自己的位置。</p>
+      <p class="foot-note">八款遊戲都能跟 AI 玩（難度簡單／普通／困難）、連線對戰或同機玩；大老二與牌七四人局不足的人數由 AI 補上。連線時把房號告訴朋友，他輸入房號就會自動加入同一款遊戲。按「放大橫式」牌桌會塞滿手機、只留一行狀態列，按狀態列的「聊天」對話會從側邊滑入（牌桌跟著縮小），關閉後恢復最大，再按「縮小」回到直式。重新整理後用同一個暱稱加入同一房號，可以接回自己的位置。</p>
     </aside>
    </div>
   </section>
@@ -794,15 +959,19 @@ function legalTargets(board, idx){
 /* Capture-only targets under 連吃 rules. In 連吃 mode, selecting one of
    your face-up pieces is enough to start chain-capturing — no first
    capture is needed to trigger it. Targets may be face-up or face-down,
-   but every attempt settles by size (beatsBySize):
+   but you can only ever eat a smaller/equal opponent — never your own
+   color:
    - Face-up: only a weaker/equal opponent is a target (canCaptureAdjacent);
      a stronger face-up piece or your own face-up piece is never offered.
    - Face-down: always offered (adjacent for non-cannons, behind exactly
      one screen for a cannon) because its size/color is unknown. On the
-     attempt it is revealed and settled by size in doMove: smaller/equal
-     (or 兵卒 taking 將帥) is eaten, bigger means the attacker disappears
-     and the revealed piece stays. Own-color face-down pieces settle the
-     same way. A cannon jump-capture beats any size, so it never dies. */
+     attempt it is revealed and settled in doMove: an opponent that is
+     smaller/equal (or 兵卒 taking 將帥) is eaten; a bigger opponent means
+     the attacker disappears and the revealed piece stays; your own color
+     is never eaten — it is simply flipped face-up in place, the attacker
+     stays put, and the turn passes (the attempt becomes a flip).
+     A cannon jump-capture beats any opponent size, so it never dies,
+     but it still cannot eat its own color. */
 function captureTargets(board, idx){
   var p = board[idx];
   if (!p || !p.up) return [];
@@ -880,6 +1049,7 @@ function freshGame(seatA, epoch, gameType, opts){
     gomokuFirst: opts.gomokuFirst === "white" ? "white" : "black",
     winLine:null,         /* gomoku: winning five indices */
     castling:"KQkq", enPassant:null, halfmoveClock:0, /* chess */
+    card:null,            /* 撿紅點/大老二/牌七 state, see card section */
     aiDifficulty: opts.aiDifficulty || null,
     lastMove:null, lastAction:"", moveCount:0
   };
@@ -917,6 +1087,13 @@ function initGameBoard(g, first){
     if (g.seats.A) g.seats.A.color = "r";
     if (g.seats.B) g.seats.B.color = "b";
     g.starter = "A";
+  } else if (GAME_META[gt].card){
+    g.board = [];
+    if (g.seats.A) g.seats.A.color = null;
+    if (g.seats.B) g.seats.B.color = null;
+    if (gt === "fishing" && !first) g.starter = otherSeat(g.starter || "A");
+    dealCardGame(g, gt);
+    g.turn = cardTurnSeat(g);
   } else {
     g.board = shuffledBoard();
     if (g.seats.A) g.seats.A.color = null;
@@ -924,7 +1101,7 @@ function initGameBoard(g, first){
     g.captureMode = captureModeOf(g);
     if (!first) g.starter = otherSeat(g.starter || "A");
   }
-  g.turn = g.starter;
+  if (!GAME_META[gt].card) g.turn = g.starter;
   g.phase = (g.seats.A && g.seats.B) ? "playing" : "waiting";
 }
 function gameStartText(g){
@@ -938,6 +1115,15 @@ function gameStartText(g){
     return "新的一局，由 " + seatLabel(g.turn, g) + " 執白先行，將死對方獲勝";
   if (gt === "xiangqi")
     return "新的一局，由 " + seatLabel(g.turn, g) + " 執紅先行，絕殺對方獲勝";
+  if (gt === "fishing")
+    return "新的一局撿紅點，桌上 4 張、手牌各 12 張，由 " +
+      cardPlayerName(g, g.card.turn) + " 先出";
+  if (gt === "big2")
+    return "新的一局大老二，每人 13 張，梅花 3 在 " +
+      cardPlayerName(g, g.card.turn) + " 手上，由他先出";
+  if (gt === "sevens")
+    return "新的一局牌七，每人 13 張，黑桃 7 在 " +
+      cardPlayerName(g, g.card.turn) + " 手上，由他先出";
   return "新的一局開始，由 " + seatLabel(g.turn, g) + " 先翻第一隻";
 }
 /* Remote state comes from a public broker: validate every field against
@@ -949,7 +1135,8 @@ function isValidState(s){
   var gt = s.gameType === undefined ? "anqi" : s.gameType; /* old rooms: anqi */
   var expected = gt === "gomoku" ? GOMOKU_SIZE * GOMOKU_SIZE :
     gt === "checkers" ? CHECKERS_CELLS.length :
-    gt === "chess" ? 64 : gt === "xiangqi" ? 90 : gt === "anqi" ? CELLS : -1;
+    gt === "chess" ? 64 : gt === "xiangqi" ? 90 : gt === "anqi" ? CELLS :
+    (gt === "fishing" || gt === "big2" || gt === "sevens") ? 0 : -1;
   if (s.board.length !== expected) return false;
   var colors = gt === "gomoku" ? ["black","white"] :
     gt === "checkers" ? ["red","green"] :
@@ -1025,6 +1212,18 @@ function isValidState(s){
           ["r","b"].indexOf(lm.ghost.c) === -1 ||
           !POWER.hasOwnProperty(lm.ghost.k)) return false;
     }
+    if (lm.revealKind !== null && lm.revealKind !== undefined &&
+        ["capture","death","same"].indexOf(lm.revealKind) === -1) return false;
+    var revealPieces = [lm.revealAttacker, lm.revealVictim];
+    for (i = 0; i < revealPieces.length; i++)
+      if (revealPieces[i] !== null && revealPieces[i] !== undefined &&
+          (typeof revealPieces[i] !== "object" ||
+           ["r","b"].indexOf(revealPieces[i].c) === -1 ||
+           !POWER.hasOwnProperty(revealPieces[i].k))) return false;
+    if (lm.revealWasDown !== undefined && typeof lm.revealWasDown !== "boolean")
+      return false;
+    if (lm.at !== null && lm.at !== undefined &&
+        (typeof lm.at !== "number" || !(lm.at >= 0))) return false;
     if (lm.promo !== undefined &&
         ["Q","R","B","N"].indexOf(lm.promo) === -1) return false;
   }
@@ -1033,13 +1232,15 @@ function isValidState(s){
     for (i = 0; i < seatKeys.length; i++){
       var cap = s.captured[seatKeys[i]];
       if (cap === undefined) continue;
-      if (!Array.isArray(cap) || cap.length > 32) return false; /* 誤吃隊友/吃錯消失也會進托盤 */
+      if (!Array.isArray(cap) || cap.length > 32) return false; /* 吃錯消失的棋也會進對方托盤 */
       for (var j = 0; j < cap.length; j++)
         if (!cap[j] || ["r","b","w"].indexOf(cap[j].c) === -1 ||
             typeof cap[j].k !== "string" ||
             !/^[A-Za-z]{1,8}$/.test(cap[j].k)) return false;
     }
   }
+  if ((gt === "fishing" || gt === "big2" || gt === "sevens") &&
+      !isValidCardState(s, gt)) return false;
   return true;
 }
 function orderKey(s){ return [s.epoch || 0, s.rev || 0, s.updatedAt || 0, String(s.origin || "")]; }
@@ -1060,6 +1261,26 @@ function chainOf(s){
       !s.board[ch.idx] || !s.board[ch.idx].up) return null;
   return ch;
 }
+/* 連吃 display sequence: the settled board is stored immediately (so
+   sync and win/chain logic are already final), but for REVEAL_MS the
+   board is drawn as it was at the moment of the attempt — victim
+   flipped/shown on its own cell, attacker still on its original cell —
+   and input is locked. After that the settled board shows: victim gone
+   and attacker on the target cell (capture), attacker gone and the
+   revealed defender staying (death), or both staying with the own-color
+   piece now face-up (same). Derived from lastMove.at so both online
+   clients run the same sequence. */
+var REVEAL_MS = 2000;
+function revealActive(s){
+  s = s || state;
+  if (!s || gameTypeOf(s) !== "anqi" || !s.lastMove) return null;
+  var lm = s.lastMove;
+  if (["capture","death","same"].indexOf(lm.revealKind) === -1 ||
+      !lm.revealAttacker || !lm.revealVictim || !lm.at ||
+      typeof lm.from !== "number" || typeof lm.to !== "number") return null;
+  if (Date.now() - lm.at >= REVEAL_MS) return null;
+  return lm;
+}
 
 /* ---------- app globals ---------- */
 var mode = "lobby";            /* lobby | room | local | ai */
@@ -1078,7 +1299,7 @@ var initialSyncDone = false;
 var createRetries = 0;
 var lastSeenMoveAt = 0;
 var noticeText = "";
-var selectedGame = "anqi";       /* lobby: anqi|checkers|gomoku|chess|xiangqi */
+var selectedGame = "anqi";       /* lobby game type, see GAME_META */
 var gomokuFirstChoice = "black"; /* lobby choice: black | white */
 var lobbyMode = "online";        /* lobby choice: ai | online | local */
 var aiDifficulty = "normal";     /* easy | normal | hard */
@@ -1086,7 +1307,9 @@ var aiThinking = false;
 var aiActing = false;            /* true while the AI executes its move */
 var aiTimer = null, aiToken = 0;
 var pendingPromotion = null;     /* chess: {from,to} awaiting piece choice */
-var ghostTimer = null;
+var revealTimer = null;
+var cardSelected = [];        /* selected hand card ids (big2 / sevens cover) */
+var fishingSel = {hand:null, table:null}; /* 撿紅點 selection */
 var expanded = false;            /* landscape fill-screen mode */
 var chatCollapsed = false;
 var panelOpen = false;           /* expanded: slide-in chat/controls panel */
@@ -1095,7 +1318,7 @@ var chatSeenIds = {};
 
 var GAME_META = {
   anqi: { name:"暗棋",
-    desc:"4×8 棋盤，紅黑各 16 隻蓋著洗牌。先翻的人決定顏色；將帥最大、兵卒可吃將帥、炮隔一子跳吃。吃光對方或讓對方無棋可走獲勝，可切換單吃／連吃（連吃可吃蓋棋，照大小結算，吃錯自己的棋消失）。",
+    desc:"4×8 棋盤，紅黑各 16 隻蓋著洗牌。先翻的人決定顏色；將帥最大、兵卒可吃將帥、炮隔一子跳吃。吃光對方或讓對方無棋可走獲勝，可切換單吃／連吃（連吃可吃蓋棋，只能吃比自己小的對方棋；吃到同色只是翻開換手，吃到更大的對方棋自己的棋消失）。",
     rules:[
       "4×8 棋盤，紅黑各 16 隻，全部蓋著隨機洗牌。",
       "建立房間的人先翻第一隻，翻到紅棋就執紅、翻到黑棋就執黑，對方執另一色。",
@@ -1105,7 +1328,8 @@ var GAME_META = {
       "炮走法同其他棋（一步），但吃子必須隔著恰好一隻棋跳吃，可以吃任何棋；炮不能貼身吃子，也不能隔子移動到空位。",
       "單吃模式與一般移動不能吃自己顏色的棋，也不能吃還沒翻開的棋；連吃模式例外（見下一條）。",
       "吃子規則可在棋盤上方切換（房主切換，雙方同步）：「單吃」吃一子就換對方，也不能吃蓋著的棋。「連吃」點選自己一隻已翻開的棋就能開始連吃相鄰的棋，不必先吃一子；吃成功後同一顆棋還能再吃就可以繼續連續吃，也可以按「結束回合」停下，連吃中只能動那一顆棋。",
-      "連吃的目標不論已翻開或未翻開都可以嘗試吃，一律照大小規則結算（將帥＞士仕＞象相＞車俥＞馬傌＞炮＞卒兵，同級可吃，兵卒可吃將帥、將帥不可吃兵卒）。已翻開的目標看得到大小：比自己大的、或自己顏色的已翻開棋不能選、不能吃。未翻開的蓋棋可直接吃，翻開結算：對方比自己小或同級（或兵吃將）就吃掉對方、自己移過去，被吃掉的棋會翻開留在原地 3 秒再消失（不跳字幕蓋棋），可繼續連吃或結束回合；對方比自己大（例如紅相吃到蓋著的黑士），自己的棋停留顯示 3 秒後消失（吃錯的代價），對方棋翻開留在原地，回合結束換對方。蓋棋若是自己顏色的棋也照大小結算：比自己小或同級會被自己誤吃掉，比自己大則自己消失、隊友翻開保留。炮連吃是隔一子跳吃，目標已翻或未翻都可以，炮可吃任何大小，不會吃錯消失。",
+      "連吃的目標不論已翻開或未翻開都可以嘗試吃，但只能吃比自己小或同級的對方棋（將帥＞士仕＞象相＞車俥＞馬傌＞炮＞卒兵，同級可吃，兵卒可吃將帥、將帥不可吃兵卒），不能吃自己顏色的棋。已翻開的目標看得到大小：比自己大的、或自己顏色的已翻開棋不能選、不能吃。未翻開的蓋棋可直接吃，翻開結算：對方比自己小或同級（或兵吃將）就吃掉對方；對方比自己大（例如紅相吃到蓋著的黑士），自己的棋消失（吃錯的代價），對方棋翻開留在原地，回合結束換對方；蓋棋若是自己顏色的棋，不論大小都不會被吃掉，只是翻開留在原地，自己的棋不移動也不消失，連吃結束、換對方回合（等於這一下變成翻棋）。炮連吃是隔一子跳吃，目標已翻或未翻都可以，炮可吃任何大小的對方棋，不會吃錯消失，但同樣不能吃自己顏色的棋，吃到同色蓋棋也只是翻開換手。",
+      "連吃顯示順序（不跳字幕蓋棋）：被吃的棋先翻開（已翻開的就直接顯示）留在原位置 2 秒，期間攻擊的棋仍留在自己原位不動；2 秒後被吃的棋消失，攻擊的棋才移動到它的位置，之後可繼續連吃或結束回合。例如黑士吃蓋著的紅車：紅車先翻開顯示 2 秒、黑士留在原位，紅車消失後黑士才顯示在紅車的位置。吃錯時對方棋翻開顯示 2 秒、自己的棋留在原位，2 秒後自己的棋消失、對方棋留在原地並換手。",
       "對方棋子全被吃光、或輪到對方卻無棋可走（沒得翻也沒得走），就獲勝。",
       "求和與重新開局都要對方同意；認輸立刻判負。"
     ]},
@@ -1151,6 +1375,39 @@ var GAME_META = {
       "將與帥不能在同一條直線上照面（中間無子），走完讓兩將照面的步不合法。",
       "被將軍必須解將；無路可走（絕殺或困斃）判負。",
       "求和與重新開局都要對方同意；認輸立刻判負。"
+    ]},
+  fishing: { name:"撿紅點", card:true, players:2,
+    desc:"兩人撲克牌：桌上先放 4 張、手牌各 12 張，輪流打一張手牌配桌上的牌（點數相加 10，或 10/J/Q/K 同點配對），再從牌堆翻一張配對。紅牌分數高，牌堆抽完比總分。",
+    rules:[
+      "52 張牌：桌上先放 4 張明牌，兩人手牌各 12 張，剩下 24 張是牌堆，房主（或同機的玩家一）先出，重新開局換另一人先出。",
+      "輪到你時先打一張手牌：若與桌上某張配對，就把兩張一起收進自己的得分堆；不配對（或沒得配）就留在桌上。",
+      "配對規則：點數相加等於 10（A+9、2+8、3+7、4+6、5+5），或 10/J/Q/K 同點配對（10 配 10、J 配 J、Q 配 Q、K 配 K）。",
+      "打完手牌後再從牌堆翻一張：能與桌上配對就收走兩張，不能配就留在桌上，然後換對方。",
+      "計分：紅心/方塊 A 各 20 分，紅 2~9 依點數，紅 10/J/Q/K 各 10 分；黑桃/梅花 A 各 10 分，黑 10/J/Q/K 各 10 分，其餘黑牌 0 分。",
+      "牌堆與手牌都用完就結算，桌上剩下的牌不計分，總分高的人獲勝，同分平手。",
+      "連線時朋友加入就開局，房主也可以補 AI 開局；同機雙人輪流看自己的手牌出牌。"
+    ]},
+  big2: { name:"大老二", card:true, players:4,
+    desc:"四人撲克牌（不足的人數由 AI 補）：每人 13 張，梅花 3 先出，單張/對子/三條/順子/同花/葫蘆/鐵支/同花順比大小，2 最大、黑桃最大花色。先出完第一名，依出完順序排名。",
+    rules:[
+      "四人每人 13 張：跟 AI 玩是你加 3 位 AI；連線時你和朋友再補 2 位 AI，房主也可以不等朋友、直接補 3 位 AI 開局。",
+      "拿到梅花 3 的人先出，第一手必須包含梅花 3（可以是單張、對子、三條或五張牌型）。",
+      "牌型：單張、對子、三條，以及五張的順子＜同花＜葫蘆＜鐵支（四條加一張）＜同花順。五張牌型可以壓較小的五張牌型；單張/對子/三條只能用同張數壓。",
+      "點數大小：3＜4＜…＜K＜A＜2；花色大小：梅花＜方塊＜紅心＜黑桃。單張先比點數再比花色，對子比點數再比最大花色，三條比點數。",
+      "順子最小 3-4-5-6-7、最大 J-Q-K-A-2（A-2-3-4-5 不是順子），比最大張點數、再比最大張花色；同花先比花色、再比最大張；葫蘆比三條點數，鐵支比四條點數，同花順比法同順子。",
+      "輪流出牌壓過上一手，或按「過」跳過；領出的人（上一手沒人壓得過）不能過，必須出牌。",
+      "手牌出完的人依序得到名次，剩下最後一人第四名；結算會列出四人名次。",
+      "點手牌選牌（可多選），按「出牌」打出；按「提示」會幫你選一手建議的牌。"
+    ]},
+  sevens: { name:"牌七", card:true, players:4,
+    desc:"四人接龍（排七，不足的人數由 AI 補）：每人 13 張，黑桃 7 先出，依花色從 7 往上（8→K）往下（6→A）接龍；不能出要蓋一張扣分，蓋牌點數少的人獲勝。",
+    rules:[
+      "四人每人 13 張：跟 AI 玩是你加 3 位 AI；連線時你和朋友再補 2 位 AI，房主也可以不等朋友、直接補 3 位 AI 開局。",
+      "拿到黑桃 7 的人先出黑桃 7。之後輪流出牌：任一花色的 7 可以先出開新排，已開的花色要接上目前的上下端（例如紅心已接到 5~9，下一步只能出紅心 4 或紅心 10）。",
+      "有牌可以出就必須出；完全不能出時，選一張手牌蓋起來（蓋牌），扣該牌點數：A=1、2~10 依點數、J=11、Q=12、K=13。",
+      "蓋掉的牌不會再出現，那個花色的接龍就卡在那裡，後面的牌也接不上去，選蓋哪張很重要。",
+      "手牌先出完的人跳過回合，等其他人也出完或蓋完；全部結束後結算，蓋牌總點數最少的人獲勝，依點數排名。",
+      "手牌中亮金框的是現在能出的牌，點它就直接出；不能出時點一張手牌再按「蓋這張」。"
     ]}
 };
 function gameTypeOf(s){ return s && GAME_META[s.gameType] ? s.gameType : "anqi"; }
@@ -1296,10 +1553,13 @@ function seatLabel(seat, st){
   st = st || state;
   if (!st || !st.seats[seat]) return "等待加入";
   var s = st.seats[seat];
+  if (GAME_META[gameTypeOf(st)].card) return s.name;
   return s.name + (s.color ? "（" + colorLabel(gameTypeOf(st), s.color) + "方）" : "");
 }
 function canActNow(){
   if (!state || state.phase !== "playing" || pendingPromotion) return false;
+  if (revealActive()) return false; /* 連吃 2 秒顯示中，先不能操作 */
+  if (GAME_META[gameTypeOf(state)].card) return cardCanActNow();
   if (mode === "local") return true;
   if (mode === "ai") return state.turn === "A" && !aiThinking;
   return connStatus === "online" && mySeat() === state.turn;
@@ -1332,7 +1592,7 @@ function playMoveSound(kind){
 /* ---------- mutation plumbing ---------- */
 function mutate(fn){
   if (mode === "room" && connStatus !== "online"){
-    setNotice("目前離線或還在同步，先不能操作，連上後會自動同步最新棋局");
+    setNotice("目前離線或還在同步，先不能操作，連上後會自動同步最新對局");
     return false;
   }
   if (!state) return false;
@@ -1350,6 +1610,8 @@ function mutate(fn){
   draft.history = (state.history || []).concat([draft.opId]).slice(-30);
   state = draft;
   selected = null;
+  cardSelected = [];
+  fishingSel = {hand:null, table:null};
   confirmAction = null;
   if (mode === "room"){ publishState(); publishPresence(); }
   if (result.notice) setNotice(result.notice); else setNotice("");
@@ -1398,6 +1660,7 @@ function actorSeatForAction(){
   return mySeat();
 }
 function doFlip(idx){
+  if (revealActive()) return; /* 連吃 2 秒顯示中 */
   var seat = actorSeatForAction();
   mutate(function(draft){
     if (draft.phase !== "playing") return {changed:false, notice:"棋局還沒開始"};
@@ -1426,6 +1689,7 @@ function doFlip(idx){
   });
 }
 function doMove(from, to){
+  if (revealActive()) return; /* 連吃 2 秒顯示中，顯示完才能再操作 */
   var seat = actorSeatForAction();
   mutate(function(draft){
     if (draft.phase !== "playing") return {changed:false, notice:"棋局還沒開始"};
@@ -1448,28 +1712,52 @@ function doMove(from, to){
     if (!isLegal)
       return {changed:false, notice:"這一步不合規則"};
     var target = draft.board[to];
+    var targetWasUp = !!(target && target.up);
     var name = draft.seats[seat].name;
     var sys = null, sound = "move", notice = "";
-    /* 連吃吃蓋棋照大小結算：翻開比自己大（將帥吃到卒兵也算吃不動；
-       炮跳吃任何大小都吃得動，永遠不會吃錯），自己的棋直接消失，
-       對方棋翻開留在原地，回合結束換對方。自己顏色的蓋棋同樣結算：
-       比自己大就自己消失、隊友翻開保留。 */
+    /* 連吃不能吃同色：吃到蓋著的同色棋（不論大小，炮也一樣）只是把
+       它翻開留在原地，自己的棋不移動、不消失，連吃結束、換對方
+       回合——等於這一下變成翻棋。 */
+    if (target && chainMode && !target.up && target.c === piece.c){
+      target.up = true;
+      draft.moveCount++;
+      draft.lastMove = {type:"flip", sameColor:true, from:from, to:to, seat:seat,
+        at:Date.now(), ghost:{c:target.c, k:target.k}, revealKind:"same",
+        revealAttacker:{c:piece.c, k:piece.k},
+        revealVictim:{c:target.c, k:target.k}, revealWasDown:true};
+      draft.lastAction = name + " 用" + colorName(piece.c) + pieceChar(piece) +
+        " 吃蓋著的棋，翻開是同色的" + colorName(target.c) + pieceChar(target) +
+        "，不能吃同色，" + colorName(target.c) + pieceChar(target) +
+        "翻開留在原地，" + colorName(piece.c) + pieceChar(piece) + "不移動" +
+        (chain ? "，連吃結束（已連吃 " + chain.count + " 子）" : "") +
+        "，換對方";
+      sys = draft.lastAction;
+      sound = "flip";
+      var sameEnd = settleTurn(draft, seat);
+      if (sameEnd === "win"){
+        sound = "win";
+        sys += "；" + seatLabel(draft.winner, draft) + " 獲勝：" + draft.winReason;
+      }
+      return {changed:true, sound:sound, sys:sys, notice:notice};
+    }
+    /* 連吃吃蓋棋照大小結算（同色已在上面處理）：對方翻開比自己大
+       （將帥吃到卒兵也算吃不動；炮跳吃任何大小都吃得動，永遠不會
+       吃錯），自己的棋消失，對方棋翻開留在原地，回合結束換對方。
+       顯示上對方棋先翻開顯示 2 秒、自己的棋留在原位，2 秒後自己
+       的棋才消失（revealKind:"death"，見 revealActive）。 */
     if (target && chainMode && !target.up && !beatsBySize(piece, target)){
       target.up = true;
       draft.board[from] = null;
-      var defenderSeat = draft.seats.A && draft.seats.A.color === target.c ? "A" :
-        draft.seats.B && draft.seats.B.color === target.c ? "B" : otherSeat(seat);
-      draft.captured[defenderSeat].push({c:piece.c, k:piece.k});
+      draft.captured[otherSeat(seat)].push({c:piece.c, k:piece.k});
       draft.moveCount++;
-      /* No subtitle over the board: the attacker's piece lingers as a
-         ghost on the defender's cell for 3s, then disappears. */
       draft.lastMove = {type:"capture", death:true, from:from, to:to, seat:seat,
-        at:Date.now(), ghost:{c:piece.c, k:piece.k}};
+        at:Date.now(), ghost:{c:piece.c, k:piece.k}, revealKind:"death",
+        revealAttacker:{c:piece.c, k:piece.k},
+        revealVictim:{c:target.c, k:target.k}, revealWasDown:true};
       notice = "";
       draft.lastAction = name + " 用" + colorName(piece.c) + pieceChar(piece) +
         " 吃蓋著的棋，翻開是" + colorName(target.c) + pieceChar(target) +
-        (target.c === piece.c ? "（自己顏色的棋）" : "") +
-        "，吃錯了，" + colorName(piece.c) + pieceChar(piece) + "消失" +
+        "，比自己大，吃錯了，" + colorName(piece.c) + pieceChar(piece) + "消失" +
         (chain ? "，連吃中斷（已連吃 " + chain.count + " 子）" : "") +
         "，換對方";
       sys = draft.lastAction;
@@ -1485,11 +1773,10 @@ function doMove(from, to){
     if (target){
       draft.captured[seat].push({c:target.c, k:target.k});
       draft.lastAction = name + " 用" + colorName(piece.c) + pieceChar(piece) +
-        (target.up
+        (targetWasUp
           ? " 吃掉" + colorName(target.c) + pieceChar(target)
-          : " 吃掉一隻蓋著的棋，翻開是" + colorName(target.c) + pieceChar(target) +
-            (target.c === piece.c ? "（誤吃自己顏色的棋）" : ""));
-      if (chainMode && !target.up) sys = draft.lastAction; /* chat log only */
+          : " 吃掉一隻蓋著的棋，翻開是" + colorName(target.c) + pieceChar(target));
+      if (chainMode && !targetWasUp) sys = draft.lastAction; /* chat log only */
       sound = "capture";
     } else {
       draft.lastAction = name + " 移動" + colorName(piece.c) + pieceChar(piece);
@@ -1498,10 +1785,17 @@ function doMove(from, to){
     draft.board[from] = null;
     draft.moveCount++;
     draft.lastMove = {type: target ? "capture" : "move", from:from, to:to, seat:seat, at:Date.now()};
-    /* Chain-eating a face-down piece: it is revealed and lingers on its
-       cell for 3s (ghost overlay) instead of a subtitle covering pieces. */
-    if (target && chainMode && !target.up)
+    /* 連吃吃子（蓋棋或已翻開都一樣）的 2 秒顯示順序：被吃的棋先
+       翻開/顯示在原位置 2 秒，攻擊棋仍留在原位；2 秒後被吃的棋
+       消失，攻擊棋才顯示在目標位置（revealKind:"capture"）。
+       單吃不套用，照舊立刻移過去。 */
+    if (target && chainMode){
       draft.lastMove.ghost = {c:target.c, k:target.k};
+      draft.lastMove.revealKind = "capture";
+      draft.lastMove.revealAttacker = {c:piece.c, k:piece.k};
+      draft.lastMove.revealVictim = {c:target.c, k:target.k};
+      draft.lastMove.revealWasDown = !targetWasUp;
+    }
     /* 連吃: selecting a face-up piece already offers every chain capture
        (face-down included, settled by size above), so any successful
        capture in 連吃 mode may open a chain. After a capture, if the same
@@ -1534,6 +1828,7 @@ function doMove(from, to){
 }
 /* Stop a 連吃 voluntarily and pass the turn. */
 function doEndChain(){
+  if (revealActive()) return; /* 等攻擊棋顯示到新位置再結束回合 */
   var seat = actorSeatForAction();
   if (!seat) return;
   mutate(function(draft){
@@ -1553,6 +1848,7 @@ function doEndChain(){
    ends the chain immediately and passes the turn. */
 function doSetCaptureMode(next){
   if (next !== "single" && next !== "chain") return;
+  if (revealActive()) return; /* 連吃 2 秒顯示中，先不切換規則 */
   if (mode === "room" && mySeat() !== "A"){
     setNotice("只有房主（建立房間的人）可以切換吃子規則");
     return;
@@ -1563,7 +1859,7 @@ function doSetCaptureMode(next){
     draft.captureMode = next;
     var label = next === "chain" ? "連吃" : "單吃";
     var explain = next === "chain"
-      ? "點選已翻開的棋就能開始連吃，不必先吃一子；已翻或蓋著的棋都可吃，一律照大小結算，吃蓋棋吃到比自己大的，自己的棋直接消失、對方翻開保留並換手；吃成功還能再吃可繼續，也可以按「結束回合」停下"
+      ? "點選已翻開的棋就能開始連吃，不必先吃一子；已翻或蓋著的棋都可嘗試吃，但只能吃比自己小的對方棋，不能吃同色——吃到蓋著的同色棋只是翻開留在原地、自己的棋不動，連吃結束換手；吃到比自己大的對方蓋棋，自己的棋消失、對方翻開保留並換手；被吃的棋會先顯示 2 秒（攻擊棋留在原位），消失後攻擊棋才移過去；吃成功還能再吃可繼續，也可以按「結束回合」停下"
       : "吃一子就換對方，也不能吃蓋著的棋";
     var sys = (isOfflineMode() ? "吃子規則" : draft.seats.A.name + "（房主）將吃子規則") +
       "切換為「" + label + "」：" + explain;
@@ -2256,6 +2552,44 @@ function doXiangqiMove(from, to){
 }
 
 function doResign(){
+  if (state && GAME_META[gameTypeOf(state)].card){
+    var myIdx = myCardPlayerIndex();
+    if (myIdx === null) return;
+    mutate(function(draft){
+      if (draft.phase !== "playing")
+        return {changed:false, notice:"牌局進行中才能認輸"};
+      var card = draft.card, gt = gameTypeOf(draft);
+      var resigner = card.players[myIdx];
+      draft.phase = "finished";
+      draft.drawOffer = null; draft.restartOffer = null; draft.chain = null;
+      if (gt === "fishing"){
+        var foeIdx = myIdx === 0 ? 1 : 0;
+        draft.winner = foeIdx === 0 ? "A" : "B";
+        draft.winReason = resigner.name + " 認輸，" +
+          card.players[foeIdx].name + " 獲勝（得分 " +
+          fishingCapturedScore(card.players[0].captured) + " 比 " +
+          fishingCapturedScore(card.players[1].captured) + "）";
+      } else {
+        var order = card.players.map(function(pl, i){ return i; })
+          .filter(function(i){ return i !== myIdx; })
+          .sort(function(a, b){
+            if (gt === "sevens")
+              return sevensCoveredScore(card.players[a].covered) -
+                sevensCoveredScore(card.players[b].covered);
+            return card.players[a].hand.length - card.players[b].hand.length;
+          });
+        order.push(myIdx);
+        order.forEach(function(pi, i){ card.players[pi].finished = i + 1; });
+        card.finishedOrder = order;
+        draft.winner = card.players[order[0]].seat || null;
+        draft.winReason = resigner.name + " 認輸。" +
+          cardRankingsText(draft, order, null);
+      }
+      draft.lastAction = draft.winReason;
+      return {changed:true, sound:"win", sys:draft.winReason};
+    });
+    return;
+  }
   var seat = actorSeatForAction();
   if (!seat) return;
   mutate(function(draft){
@@ -2269,6 +2603,10 @@ function doResign(){
   });
 }
 function doDrawOffer(){
+  if (state && GAME_META[gameTypeOf(state)].card){
+    setNotice("撲克牌遊戲沒有求和，打完結算或按重新開局");
+    return;
+  }
   var seat = actorSeatForAction();
   if (!seat) return;
   var ok = mutate(function(draft){
@@ -2323,6 +2661,9 @@ function doRestartRequest(){
   var seat = actorSeatForAction();
   if (!seat) return;
   if (mode === "ai"){ cancelAi(); doRestartNow(); return; }
+  if (state && state.card && cardHumanCount(state.card) < 2){
+    cancelAi(); doRestartNow(); return;
+  }
   if (mode === "room" && !opponentOnline()){
     confirmAction = "restart-now";
     renderAll();
@@ -2382,26 +2723,1260 @@ function claimSeatIfNeeded(){
       draft.seats[claim].id = CLIENT_ID;
       if (!draft.seats[claim].color)
         draft.seats[claim].color = defaultColorFor(gameTypeOf(draft), claim);
-      draft.lastAction = myName + " 回到棋局";
-      return {changed:true, sys:myName + " 回到棋局"};
+      draft.lastAction = myName + " 回到" + (draft.card ? "牌局" : "棋局");
+      return {changed:true, sys:draft.lastAction};
     }
     if (draft.seats[claim]) return {changed:false};
     draft.seats[claim] = {id:CLIENT_ID, name:myName,
       color:defaultColorFor(gameTypeOf(draft), claim)};
+    if (draft.card && claim === "B" && draft.card.players[1]){
+      draft.card.players[1].name = myName;
+      draft.card.players[1].ai = false;
+    }
     if (draft.seats.A && draft.seats.B && draft.phase === "waiting"){
       draft.phase = "playing";
-      draft.turn = draft.starter;
+      if (draft.card) syncCardTurn(draft);
+      else draft.turn = draft.starter;
       draft.lastAction = myName + " 加入" + GAME_META[gameTypeOf(draft)].name +
-        "棋局。" + gameStartText(draft);
+        (draft.card ? "牌局。" : "棋局。") + gameStartText(draft);
     } else {
-      draft.lastAction = myName + " 加入棋局";
+      draft.lastAction = myName + " 加入" + (draft.card ? "牌局" : "棋局");
     }
-    return {changed:true, sys:myName + " 加入棋局"};
+    return {changed:true, sys:myName + " 加入" + (draft.card ? "牌局" : "棋局")};
   });
 }
 
+/* ===================== playing cards （撿紅點/大老二/牌七） =====================
+   Card id 0..51: suit = floor(id/13) (0♠ 1♥ 2♦ 3♣), rank = id%13+1.
+   The whole card game lives in state.card so it syncs through the same
+   retained-state channel as the board games. Seats A/B are the (up to)
+   two humans; extra players in the 4-player games are AI, driven by
+   seat A's client in online rooms. */
+var CARD_SUITS = ["♠","♥","♦","♣"];
+var CARD_SUIT_NAMES = ["黑桃","紅心","方塊","梅花"];
+var CARD_RANK_LABEL = ["","A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+var AI_CARD_NAMES = ["AI 阿花","AI 小黑","AI 老王"];
+var cardSortMode = "rank"; /* rank | suit */
+function cardSuit(id){ return Math.floor(id / 13); }
+function cardRank(id){ return id % 13 + 1; }
+function cardIsRed(id){ var s = cardSuit(id); return s === 1 || s === 2; }
+function cardLabel(id){ return CARD_SUIT_NAMES[cardSuit(id)] + CARD_RANK_LABEL[cardRank(id)]; }
+function cardShort(id){ return CARD_RANK_LABEL[cardRank(id)] + CARD_SUITS[cardSuit(id)]; }
+function shuffledDeck(){
+  var deck = [], i;
+  for (i = 0; i < 52; i++) deck.push(i);
+  for (i = deck.length - 1; i > 0; i--){
+    var j;
+    if (window.crypto && crypto.getRandomValues){
+      var buf = new Uint32Array(1); crypto.getRandomValues(buf);
+      j = buf[0] % (i + 1);
+    } else j = Math.floor(Math.random() * (i + 1));
+    var t = deck[i]; deck[i] = deck[j]; deck[j] = t;
+  }
+  return deck;
+}
+function big2RankValue(rank){ return rank === 1 ? 14 : rank === 2 ? 15 : rank; }
+function cardSuitStrength(id){ return 3 - cardSuit(id); } /* ♣<♦<♥<♠ */
+function sortCardHand(hand, gt){
+  var out = hand.slice();
+  out.sort(function(a, b){
+    if (cardSortMode === "suit" && cardSuit(a) !== cardSuit(b))
+      return cardSuit(a) - cardSuit(b);
+    if (gt === "big2"){
+      var d = big2RankValue(cardRank(a)) - big2RankValue(cardRank(b));
+      if (d) return d;
+      return cardSuitStrength(a) - cardSuitStrength(b);
+    }
+    if (gt === "sevens" && cardSuit(a) !== cardSuit(b))
+      return cardSuit(a) - cardSuit(b);
+    if (cardRank(a) !== cardRank(b)) return cardRank(a) - cardRank(b);
+    return cardSuit(a) - cardSuit(b);
+  });
+  return out;
+}
+
+/* ----- 撿紅點 scoring / pairing ----- */
+function fishingPair(a, b){
+  var ra = cardRank(a), rb = cardRank(b);
+  return (ra >= 10 && ra === rb) || ra + rb === 10;
+}
+function fishingScore(id){
+  var r = cardRank(id);
+  if (cardIsRed(id)){
+    if (r === 1) return 20;
+    return r >= 10 ? 10 : r;
+  }
+  return (r === 1 || r >= 10) ? 10 : 0;
+}
+function fishingCapturedScore(cards){
+  var n = 0;
+  cards.forEach(function(id){ n += fishingScore(id); });
+  return n;
+}
+
+/* ----- 大老二 combos ----- */
+var BIG2_TYPE_RANK = {straight:1, flush:2, full:3, four:4, straightflush:5};
+var BIG2_TYPE_LABEL = {single:"單張", pair:"對子", triple:"三條",
+  straight:"順子", flush:"同花", full:"葫蘆", four:"鐵支", straightflush:"同花順"};
+var BIG2_STRAIGHTS = [
+  [3,4,5,6,7],[4,5,6,7,8],[5,6,7,8,9],[6,7,8,9,10],[7,8,9,10,11],
+  [8,9,10,11,12],[9,10,11,12,13],[10,11,12,13,1],[11,12,13,1,2]
+];
+function evaluateBig2(cards){
+  if (!cards || !cards.length || cards.length > 5) return null;
+  var ranks = cards.map(cardRank);
+  var counts = {};
+  ranks.forEach(function(r){ counts[r] = (counts[r] || 0) + 1; });
+  var distinct = Object.keys(counts).map(Number);
+  function maxSuitOfRank(rank){
+    var m = -1;
+    cards.forEach(function(id){
+      if (cardRank(id) === rank) m = Math.max(m, cardSuitStrength(id));
+    });
+    return m;
+  }
+  if (cards.length === 1)
+    return {type:"single", size:1, label:"單張",
+      key:[big2RankValue(ranks[0]), cardSuitStrength(cards[0])]};
+  if (cards.length === 2){
+    if (distinct.length !== 1) return null;
+    return {type:"pair", size:2, label:"對子",
+      key:[big2RankValue(ranks[0]), maxSuitOfRank(ranks[0])]};
+  }
+  if (cards.length === 3){
+    if (distinct.length !== 1) return null;
+    return {type:"triple", size:3, label:"三條",
+      key:[big2RankValue(ranks[0])]};
+  }
+  if (cards.length !== 5) return null;
+  var isFlush = cards.every(function(id){ return cardSuit(id) === cardSuit(cards[0]); });
+  var seqIdx = -1, i;
+  if (distinct.length === 5){
+    for (i = 0; i < BIG2_STRAIGHTS.length; i++){
+      var seq = BIG2_STRAIGHTS[i];
+      if (seq.every(function(r){ return counts[r]; })){ seqIdx = i; break; }
+    }
+  }
+  if (seqIdx !== -1){
+    var topRank = BIG2_STRAIGHTS[seqIdx][4];
+    var type = isFlush ? "straightflush" : "straight";
+    return {type:type, size:5, label:BIG2_TYPE_LABEL[type],
+      key:[seqIdx, maxSuitOfRank(topRank)]};
+  }
+  var byCount = distinct.slice().sort(function(a, b){ return counts[b] - counts[a]; });
+  if (counts[byCount[0]] === 4)
+    return {type:"four", size:5, label:"鐵支",
+      key:[big2RankValue(byCount[0])]};
+  if (counts[byCount[0]] === 3 && counts[byCount[1]] === 2)
+    return {type:"full", size:5, label:"葫蘆",
+      key:[big2RankValue(byCount[0])]};
+  if (isFlush){
+    var sorted = cards.slice().sort(function(a, b){
+      return big2RankValue(cardRank(b)) - big2RankValue(cardRank(a));
+    });
+    return {type:"flush", size:5, label:"同花",
+      key:[cardSuitStrength(cards[0])].concat(sorted.map(function(id){
+        return big2RankValue(cardRank(id));
+      }))};
+  }
+  return null;
+}
+/* Can combo a be played over combo b? */
+function big2Beats(a, b){
+  if (!a || !b) return false;
+  if (a.size !== b.size) return false;
+  if (a.size === 5 && BIG2_TYPE_RANK[a.type] !== BIG2_TYPE_RANK[b.type])
+    return BIG2_TYPE_RANK[a.type] > BIG2_TYPE_RANK[b.type];
+  if (a.type !== b.type) return false;
+  for (var i = 0; i < Math.max(a.key.length, b.key.length); i++){
+    var d = (a.key[i] || 0) - (b.key[i] || 0);
+    if (d) return d > 0;
+  }
+  return false;
+}
+
+/* ----- 牌七 helpers ----- */
+function sevensPenalty(id){
+  var r = cardRank(id);
+  return r; /* A=1, J=11, Q=12, K=13 */
+}
+function sevensCoveredScore(cards){
+  var n = 0;
+  cards.forEach(function(id){ n += sevensPenalty(id); });
+  return n;
+}
+function sevensLegalMoves(card, hand){
+  if (card.firstMove)
+    return hand.indexOf(6) !== -1 ? [6] : []; /* ♠7 */
+  return hand.filter(function(id){
+    var pile = card.piles[cardSuit(id)], r = cardRank(id);
+    if (!pile) return r === 7;
+    return r === pile[0] - 1 || r === pile[1] + 1;
+  });
+}
+
+/* ----- card game setup ----- */
+function cardPlayerCount(gt){ return gt === "fishing" ? 2 : 4; }
+function buildCardPlayers(g, gt, prev){
+  var players = [], count = cardPlayerCount(gt), i;
+  for (i = 0; i < count; i++){
+    var old = prev && prev[i] ? prev[i] : null;
+    var name, seat = null, ai = false;
+    if (i === 0){
+      name = g.seats.A ? g.seats.A.name : "玩家一"; seat = "A";
+    } else if (i === 1){
+      seat = "B";
+      if (g.seats.B && (g.seats.B.id === "ai" || g.seats.B.id === "ai-fill")){
+        ai = true;
+        name = old && old.ai ? old.name : AI_CARD_NAMES[0];
+      } else if (g.seats.B){
+        name = g.seats.B.name;
+      } else {
+        name = old ? old.name : "等待對手";
+      }
+    } else {
+      ai = true;
+      name = old ? old.name : AI_CARD_NAMES[i - 1];
+    }
+    players.push({name:name, seat:seat, ai:ai, hand:[], captured:[],
+      covered:[], finished:null});
+  }
+  return players;
+}
+function dealCardGame(g, gt){
+  var prev = g.card && g.card.players ? g.card.players : null;
+  var players = buildCardPlayers(g, gt, prev);
+  var deck = shuffledDeck();
+  var card = {players:players, deck:[], table:[], turn:0, stage:"hand",
+    drawn:null, trick:null, discard:[], piles:[null,null,null,null],
+    firstMove:true, finishedOrder:[], lastPlay:null};
+  var i;
+  if (gt === "fishing"){
+    card.table = deck.splice(0, 4);
+    players[0].hand = deck.splice(0, 12);
+    players[1].hand = deck.splice(0, 12);
+    card.deck = deck;
+    card.turn = g.starter === "B" ? 1 : 0;
+    card.firstMove = false;
+  } else {
+    for (i = 0; i < 4; i++) players[i].hand = deck.splice(0, 13);
+    card.deck = [];
+    var keyCard = gt === "big2" ? 41 : 6; /* ♣3 / ♠7 */
+    for (i = 0; i < 4; i++)
+      if (players[i].hand.indexOf(keyCard) !== -1) card.turn = i;
+  }
+  players.forEach(function(pl){ pl.hand = sortCardHand(pl.hand, gt); });
+  g.card = card;
+}
+function cardPlayerName(g, idx){
+  return g && g.card && g.card.players[idx] ? g.card.players[idx].name : "玩家";
+}
+function cardTurnSeat(g){
+  if (!g.card) return "A";
+  var pl = g.card.players[g.card.turn];
+  return pl && pl.seat ? pl.seat : "B";
+}
+function syncCardTurn(draft){ draft.turn = cardTurnSeat(draft); }
+function myCardPlayerIndex(){
+  if (!state || !state.card) return null;
+  var gt = gameTypeOf(state);
+  if (mode === "local") return gt === "fishing" ? state.card.turn : 0;
+  if (mode === "ai") return 0;
+  var seat = mySeat();
+  return seat === "A" ? 0 : seat === "B" ? 1 : null;
+}
+function cardCanActNow(){
+  if (!state || !state.card || state.phase !== "playing") return false;
+  if (mode === "room" && connStatus !== "online") return false;
+  return myCardPlayerIndex() === state.card.turn;
+}
+function cardCurrentIsAi(){
+  return !!(state && state.card && state.phase === "playing" &&
+    state.card.players[state.card.turn] &&
+    state.card.players[state.card.turn].ai);
+}
+function cardHumanCount(card){
+  return card.players.filter(function(pl){ return !pl.ai; }).length;
+}
+function isValidCardState(s, gt){
+  var card = s.card;
+  if (!card || typeof card !== "object" || !Array.isArray(card.players))
+    return false;
+  var count = cardPlayerCount(gt);
+  if (card.players.length !== count) return false;
+  if (typeof card.turn !== "number" || card.turn % 1 !== 0 ||
+      card.turn < 0 || card.turn >= count) return false;
+  if (["hand","draw","play"].indexOf(card.stage) === -1) return false;
+  if (typeof card.firstMove !== "boolean") return false;
+  function isId(v){
+    return typeof v === "number" && v % 1 === 0 && v >= 0 && v <= 51;
+  }
+  function isIdArray(a, max){
+    return Array.isArray(a) && a.length <= max && a.every(isId);
+  }
+  if (!(card.drawn === null || card.drawn === undefined || isId(card.drawn)))
+    return false;
+  if (!isIdArray(card.deck, 52) || !isIdArray(card.table, 52) ||
+      !isIdArray(card.discard, 52)) return false;
+  if (!Array.isArray(card.piles) || card.piles.length !== 4) return false;
+  for (var i = 0; i < 4; i++){
+    var pile = card.piles[i];
+    if (pile === null) continue;
+    if (!Array.isArray(pile) || pile.length !== 2 ||
+        typeof pile[0] !== "number" || typeof pile[1] !== "number" ||
+        pile[0] < 1 || pile[1] > 13 || pile[0] > 7 || pile[1] < 7)
+      return false;
+  }
+  if (card.trick !== null && card.trick !== undefined){
+    var tr = card.trick;
+    if (typeof tr !== "object" || typeof tr.player !== "number" ||
+        tr.player < 0 || tr.player >= count ||
+        !isIdArray(tr.cards, 5) || !tr.cards.length ||
+        !Array.isArray(tr.passed) || tr.passed.length > 4 ||
+        !tr.passed.every(function(x){
+          return typeof x === "number" && x >= 0 && x < count;
+        })) return false;
+  }
+  if (!Array.isArray(card.finishedOrder) || card.finishedOrder.length > 4 ||
+      !card.finishedOrder.every(function(x){
+        return typeof x === "number" && x % 1 === 0 && x >= 0 && x < count;
+      })) return false;
+  if (card.lastPlay !== null && card.lastPlay !== undefined){
+    var lp = card.lastPlay;
+    if (typeof lp !== "object" || typeof lp.player !== "number" ||
+        lp.player < 0 || lp.player >= count ||
+        !isIdArray(lp.cards, 5) ||
+        typeof lp.text !== "string" || lp.text.length > 120) return false;
+  }
+  var seen = {};
+  function claim(ids){
+    for (var j = 0; j < ids.length; j++){
+      if (seen[ids[j]]) return false;
+      seen[ids[j]] = true;
+    }
+    return true;
+  }
+  for (i = 0; i < count; i++){
+    var pl = card.players[i];
+    if (!pl || typeof pl !== "object" || typeof pl.name !== "string" ||
+        pl.name.length > 40 || typeof pl.ai !== "boolean" ||
+        !(pl.seat === null || pl.seat === "A" || pl.seat === "B") ||
+        !isIdArray(pl.hand, 13) || !isIdArray(pl.captured, 52) ||
+        !isIdArray(pl.covered, 13) ||
+        !(pl.finished === null || pl.finished === undefined ||
+          (typeof pl.finished === "number" && pl.finished >= 1 &&
+           pl.finished <= 4))) return false;
+    if (!claim(pl.hand) || !claim(pl.captured) || !claim(pl.covered))
+      return false;
+    if (gt === "sevens"){
+      var held = pl.hand.concat(pl.covered);
+      for (var h = 0; h < held.length; h++){
+        var pp = card.piles[cardSuit(held[h])];
+        if (pp && cardRank(held[h]) >= pp[0] && cardRank(held[h]) <= pp[1])
+          return false;
+      }
+    }
+  }
+  if (!claim(card.deck) || !claim(card.table) || !claim(card.discard))
+    return false;
+  if (card.trick && !claim(card.trick.cards)) return false;
+  if (card.drawn !== null && card.drawn !== undefined && !claim([card.drawn]))
+    return false;
+  return true;
+}
+
+/* ----- card actions (applied inside mutate) ----- */
+function removeCardFrom(arr, id){
+  var i = arr.indexOf(id);
+  if (i !== -1) arr.splice(i, 1);
+  return i !== -1;
+}
+function cardRankingsText(draft, order, scoreText){
+  return order.map(function(idx, i){
+    return "第" + (i + 1) + "名 " + draft.card.players[idx].name +
+      (scoreText ? "（" + scoreText(idx) + "）" : "");
+  }).join("、");
+}
+function applyFishingAction(draft, idx, action){
+  var card = draft.card, pl = card.players[idx];
+  var name = pl.name;
+  function endTurn(lastText){
+    card.drawn = null;
+    card.stage = "hand";
+    draft.moveCount++;
+    if (!card.deck.length && !card.players[0].hand.length &&
+        !card.players[1].hand.length){
+      var s0 = fishingCapturedScore(card.players[0].captured);
+      var s1 = fishingCapturedScore(card.players[1].captured);
+      draft.phase = "finished";
+      draft.winner = s0 === s1 ? "draw" : s0 > s1 ? "A" : "B";
+      draft.winReason = card.players[0].name + " " + s0 + " 分、" +
+        card.players[1].name + " " + s1 + " 分" +
+        (s0 === s1 ? "，平手" : "，" +
+          card.players[s0 > s1 ? 0 : 1].name + " 獲勝");
+      draft.lastAction = lastText + "。牌堆抽完結算：" + draft.winReason;
+      return {changed:true, sound:"win", sys:"撿紅點結算：" + draft.winReason};
+    }
+    card.turn = idx === 0 ? 1 : 0;
+    syncCardTurn(draft);
+    draft.lastAction = lastText + "，換 " + card.players[card.turn].name;
+    return {changed:true, sound:"capture"};
+  }
+  if (action.type === "fish-pair" || action.type === "fish-discard"){
+    if (card.stage !== "hand") return {changed:false, notice:"先處理牌堆翻出的牌"};
+    if (pl.hand.indexOf(action.hand) === -1)
+      return {changed:false, notice:"這張不在你的手牌裡"};
+    var text;
+    if (action.type === "fish-pair"){
+      if (card.table.indexOf(action.table) === -1)
+        return {changed:false, notice:"桌上沒有這張牌"};
+      if (!fishingPair(action.hand, action.table))
+        return {changed:false, notice:cardLabel(action.hand) + " 不能配 " +
+          cardLabel(action.table) + "（相加 10，或 10/J/Q/K 同點）"};
+      removeCardFrom(pl.hand, action.hand);
+      removeCardFrom(card.table, action.table);
+      pl.captured.push(action.hand, action.table);
+      text = name + " 用" + cardLabel(action.hand) + "配" +
+        cardLabel(action.table) + "，收走 " +
+        (fishingScore(action.hand) + fishingScore(action.table)) + " 分";
+      card.lastPlay = {player:idx, cards:[action.hand, action.table], text:text};
+    } else {
+      removeCardFrom(pl.hand, action.hand);
+      card.table.push(action.hand);
+      text = name + " 打出" + cardLabel(action.hand) + "到桌上";
+      card.lastPlay = {player:idx, cards:[action.hand], text:text};
+    }
+    if (card.deck.length){
+      card.drawn = card.deck.pop();
+      card.stage = "draw";
+      draft.lastAction = text + "；翻開牌堆的" + cardLabel(card.drawn) +
+        "，可以配桌上的牌就點它收走，或按「放到桌上」";
+      draft.moveCount++;
+      return {changed:true, sound:"flip"};
+    }
+    return endTurn(text);
+  }
+  if (action.type === "fish-draw-pair" || action.type === "fish-draw-place"){
+    if (card.stage !== "draw" || card.drawn === null)
+      return {changed:false, notice:"現在沒有翻出的牌"};
+    var drawn = card.drawn, drawText;
+    if (action.type === "fish-draw-pair"){
+      if (card.table.indexOf(action.table) === -1)
+        return {changed:false, notice:"桌上沒有這張牌"};
+      if (!fishingPair(drawn, action.table))
+        return {changed:false, notice:cardLabel(drawn) + " 不能配 " +
+          cardLabel(action.table)};
+      removeCardFrom(card.table, action.table);
+      pl.captured.push(drawn, action.table);
+      drawText = name + " 翻到" + cardLabel(drawn) + "配" +
+        cardLabel(action.table) + "，收走 " +
+        (fishingScore(drawn) + fishingScore(action.table)) + " 分";
+      card.lastPlay = {player:idx, cards:[drawn, action.table], text:drawText};
+    } else {
+      card.table.push(drawn);
+      drawText = name + " 翻到" + cardLabel(drawn) + "，放到桌上";
+      card.lastPlay = {player:idx, cards:[drawn], text:drawText};
+    }
+    return endTurn(drawText);
+  }
+  return {changed:false};
+}
+function big2NextActive(card, from){
+  for (var step = 1; step <= 4; step++){
+    var idx = (from + step) % 4;
+    if (card.players[idx].hand.length) return idx;
+  }
+  return from;
+}
+function applyBig2Action(draft, idx, action){
+  var card = draft.card, pl = card.players[idx], name = pl.name;
+  if (action.type === "big2-pass"){
+    if (!card.trick)
+      return {changed:false, notice:"你是領出的人，不能過，必須出牌"};
+    if (card.trick.passed.indexOf(idx) === -1) card.trick.passed.push(idx);
+    draft.moveCount++;
+    var activeOthers = card.players.map(function(p, i){ return i; })
+      .filter(function(i){
+        return i !== card.trick.player && card.players[i].hand.length;
+      });
+    var allPassed = activeOthers.every(function(i){
+      return card.trick.passed.indexOf(i) !== -1;
+    });
+    card.lastPlay = {player:idx, cards:[], text:name + " 過"};
+    if (allPassed){
+      var leader = card.players[card.trick.player].hand.length
+        ? card.trick.player : big2NextActive(card, card.trick.player);
+      card.discard = card.discard.concat(card.trick.cards);
+      card.trick = null;
+      card.turn = leader;
+      syncCardTurn(draft);
+      draft.lastAction = name + " 過，沒人壓得過，由 " +
+        card.players[leader].name + " 領出";
+    } else {
+      card.turn = big2NextActive(card, idx);
+      syncCardTurn(draft);
+      draft.lastAction = name + " 過，換 " + card.players[card.turn].name;
+    }
+    return {changed:true, sound:"move"};
+  }
+  if (action.type !== "big2-play") return {changed:false};
+  var cards = (action.cards || []).slice();
+  if (!cards.length) return {changed:false, notice:"先點選要出的牌"};
+  for (var i = 0; i < cards.length; i++)
+    if (pl.hand.indexOf(cards[i]) === -1)
+      return {changed:false, notice:"選的牌不在你的手牌裡"};
+  var combo = evaluateBig2(cards);
+  if (!combo)
+    return {changed:false, notice:"這不是合法牌型（單張/對子/三條/順子/同花/葫蘆/鐵支/同花順）"};
+  if (card.firstMove && cards.indexOf(41) === -1)
+    return {changed:false, notice:"第一手必須包含梅花 3"};
+  if (card.trick){
+    var trickCombo = evaluateBig2(card.trick.cards);
+    if (!big2Beats(combo, trickCombo))
+      return {changed:false, notice:"這手" + combo.label + "壓不過桌上的" +
+        trickCombo.label + "，換大一點的或按「過」"};
+  }
+  cards.forEach(function(id){ removeCardFrom(pl.hand, id); });
+  if (card.trick) card.discard = card.discard.concat(card.trick.cards);
+  card.trick = {player:idx, cards:cards, passed:[]};
+  card.firstMove = false;
+  draft.moveCount++;
+  var text = name + " 出" + combo.label + "：" +
+    cards.map(cardShort).join(" ");
+  card.lastPlay = {player:idx, cards:cards.slice(), text:text};
+  if (!pl.hand.length){
+    card.finishedOrder.push(idx);
+    pl.finished = card.finishedOrder.length;
+    text += "，" + name + " 出完了，第 " + pl.finished + " 名！";
+    if (card.finishedOrder.length >= 3){
+      var last = card.players.map(function(p, i){ return i; })
+        .filter(function(i){ return card.finishedOrder.indexOf(i) === -1; })[0];
+      card.finishedOrder.push(last);
+      card.players[last].finished = 4;
+      draft.phase = "finished";
+      var champ = card.finishedOrder[0];
+      draft.winner = card.players[champ].seat || null;
+      draft.winReason = cardRankingsText(draft, card.finishedOrder, null);
+      draft.lastAction = text + " 結算：" + draft.winReason;
+      return {changed:true, sound:"win",
+        sys:"大老二結算：" + draft.winReason};
+    }
+  }
+  card.turn = big2NextActive(card, idx);
+  syncCardTurn(draft);
+  draft.lastAction = text + "，換 " + card.players[card.turn].name;
+  return {changed:true, sound:"capture"};
+}
+function sevensNextWithCards(card, from){
+  for (var step = 1; step <= 4; step++){
+    var idx = (from + step) % 4;
+    if (card.players[idx].hand.length) return idx;
+  }
+  return -1;
+}
+function applySevensAction(draft, idx, action){
+  var card = draft.card, pl = card.players[idx], name = pl.name;
+  var id = action.card;
+  if (pl.hand.indexOf(id) === -1)
+    return {changed:false, notice:"這張不在你的手牌裡"};
+  var legal = sevensLegalMoves(card, pl.hand);
+  var text;
+  if (action.type === "sevens-play"){
+    if (legal.indexOf(id) === -1)
+      return {changed:false, notice:card.firstMove
+        ? "第一手要先出黑桃 7"
+        : cardLabel(id) + " 現在接不上（要出 7 開排，或接花色上下端）"};
+    removeCardFrom(pl.hand, id);
+    var suit = cardSuit(id), rank = cardRank(id);
+    if (!card.piles[suit]) card.piles[suit] = [7, 7];
+    else if (rank < card.piles[suit][0]) card.piles[suit][0] = rank;
+    else card.piles[suit][1] = rank;
+    card.firstMove = false;
+    text = name + " 出" + cardLabel(id);
+  } else if (action.type === "sevens-cover"){
+    if (legal.length)
+      return {changed:false, notice:"你有牌可以出（" +
+        legal.map(cardLabel).join("、") + "），不能蓋牌"};
+    removeCardFrom(pl.hand, id);
+    pl.covered.push(id);
+    text = name + " 不能出，蓋一張（扣 " + sevensPenalty(id) + " 分）";
+  } else return {changed:false};
+  card.lastPlay = {player:idx,
+    cards: action.type === "sevens-play" ? [id] : [], text:text};
+  draft.moveCount++;
+  var next = sevensNextWithCards(card, idx);
+  if (next === -1){
+    var order = card.players.map(function(p, i){ return i; }).sort(function(a, b){
+      var d = sevensCoveredScore(card.players[a].covered) -
+        sevensCoveredScore(card.players[b].covered);
+      if (d) return d;
+      return card.players[a].covered.length - card.players[b].covered.length;
+    });
+    order.forEach(function(pi, i){ card.players[pi].finished = i + 1; });
+    card.finishedOrder = order;
+    draft.phase = "finished";
+    var topScore = sevensCoveredScore(card.players[order[0]].covered);
+    var tied = sevensCoveredScore(card.players[order[1]].covered) === topScore;
+    draft.winner = tied ? "draw" : card.players[order[0]].seat || null;
+    draft.winReason = cardRankingsText(draft, order, function(pi){
+      return "蓋牌扣 " + sevensCoveredScore(card.players[pi].covered) + " 分";
+    });
+    draft.lastAction = text + "。全部結束，結算：" + draft.winReason;
+    return {changed:true, sound:"win", sys:"牌七結算：" + draft.winReason};
+  }
+  card.turn = next;
+  syncCardTurn(draft);
+  draft.lastAction = text +
+    (pl.hand.length ? "" : "，" + name + " 手牌出完了") +
+    "，換 " + card.players[next].name;
+  return {changed:true, sound: action.type === "sevens-play" ? "capture" : "move"};
+}
+function applyCardAction(draft, idx, action){
+  var gt = gameTypeOf(draft);
+  if (gt === "fishing") return applyFishingAction(draft, idx, action);
+  if (gt === "big2") return applyBig2Action(draft, idx, action);
+  if (gt === "sevens") return applySevensAction(draft, idx, action);
+  return {changed:false};
+}
+function doCardAction(action, actorIdx){
+  if (!state || !state.card) return;
+  var actor = actorIdx !== undefined ? actorIdx : myCardPlayerIndex();
+  if (actor === null || actor === undefined){
+    setNotice("你正在觀戰這一局");
+    return;
+  }
+  if (mode === "room" && connStatus !== "online"){
+    setNotice("目前離線或還在同步，先不能操作");
+    return;
+  }
+  mutate(function(draft){
+    if (draft.phase !== "playing")
+      return {changed:false, notice: draft.phase === "waiting"
+        ? "等對手加入（或房主補 AI）後開局" : "這一局結束了，按「重新開局」再來一局"};
+    if (!draft.card || draft.card.turn !== actor)
+      return {changed:false, notice:"還沒輪到你，等 " +
+        cardPlayerName(draft, draft.card.turn) + " 出牌"};
+    draft.drawOffer = null;
+    draft.restartOffer = null;
+    return applyCardAction(draft, actor, action);
+  });
+}
+function doFillAi(){
+  if (mode !== "room" || mySeat() !== "A" || !state || state.phase !== "waiting")
+    return;
+  mutate(function(draft){
+    if (draft.phase !== "waiting" || draft.seats.B)
+      return {changed:false, notice:"已經開局了"};
+    draft.seats.B = {id:"ai-fill", name:AI_CARD_NAMES[0], color:null};
+    if (draft.card && draft.card.players[1]){
+      draft.card.players[1].ai = true;
+      draft.card.players[1].name = AI_CARD_NAMES[0];
+    }
+    draft.phase = "playing";
+    syncCardTurn(draft);
+    draft.lastAction = "房主補 AI 開局。" + gameStartText(draft);
+    return {changed:true, sound:"flip",
+      sys:draft.seats.A.name + " 補 AI 開局（" +
+        GAME_META[gameTypeOf(draft)].name + "）"};
+  });
+}
+
+/* ----- card AI ----- */
+function cardAiDifficulty(){
+  return (state && state.aiDifficulty) || aiDifficulty || "normal";
+}
+function chooseFishingAi(card, idx, diff){
+  var pl = card.players[idx];
+  if (card.stage === "draw"){
+    var pairs = card.table.filter(function(t){ return fishingPair(card.drawn, t); });
+    if (!pairs.length) return {type:"fish-draw-place"};
+    pairs.sort(function(a, b){
+      return (fishingScore(card.drawn) + fishingScore(b)) -
+        (fishingScore(card.drawn) + fishingScore(a));
+    });
+    if (diff === "easy" && Math.random() < 0.3)
+      return {type:"fish-draw-pair",
+        table:pairs[Math.floor(Math.random() * pairs.length)]};
+    return {type:"fish-draw-pair", table:pairs[0]};
+  }
+  var options = [];
+  pl.hand.forEach(function(h){
+    card.table.forEach(function(t){
+      if (fishingPair(h, t))
+        options.push({hand:h, table:t,
+          score:fishingScore(h) + fishingScore(t)});
+    });
+  });
+  if (options.length){
+    options.sort(function(a, b){ return b.score - a.score; });
+    var pick = diff === "easy" && Math.random() < 0.35
+      ? options[Math.floor(Math.random() * options.length)] : options[0];
+    return {type:"fish-pair", hand:pick.hand, table:pick.table};
+  }
+  /* No pair: discard the least valuable card. Hard AI also avoids
+     feeding the opponent a red card or a rank that pairs easily. */
+  var discards = pl.hand.slice().sort(function(a, b){
+    function cost(id){
+      var c = fishingScore(id) * 3;
+      if (diff === "hard"){
+        if (cardIsRed(id)) c += 14;
+        c += card.table.filter(function(t){
+          return fishingPair(id, t);
+        }).length * 6;
+      }
+      return c;
+    }
+    return cost(a) - cost(b);
+  });
+  var discard = diff === "easy" && Math.random() < 0.3
+    ? pl.hand[Math.floor(Math.random() * pl.hand.length)] : discards[0];
+  return {type:"fish-discard", hand:discard};
+}
+function big2Combinations(hand){
+  var combos = [], i, j;
+  hand.forEach(function(id){ combos.push([id]); });
+  for (i = 0; i < hand.length; i++) for (j = i + 1; j < hand.length; j++)
+    if (cardRank(hand[i]) === cardRank(hand[j]))
+      combos.push([hand[i], hand[j]]);
+  var byRank = {};
+  hand.forEach(function(id){
+    var r = cardRank(id);
+    (byRank[r] = byRank[r] || []).push(id);
+  });
+  Object.keys(byRank).forEach(function(r){
+    var group = byRank[r];
+    if (group.length >= 3) combos.push(group.slice(0, 3));
+  });
+  if (hand.length >= 5){
+    var idxs = [0,1,2,3,4];
+    while (true){
+      var cards = idxs.map(function(k){ return hand[k]; });
+      if (evaluateBig2(cards)) combos.push(cards);
+      var p = 4;
+      while (p >= 0 && idxs[p] === hand.length - 5 + p) p--;
+      if (p < 0) break;
+      idxs[p]++;
+      for (var q = p + 1; q < 5; q++) idxs[q] = idxs[q - 1] + 1;
+    }
+  }
+  return combos;
+}
+function big2ComboCost(cards, hand, leading){
+  var combo = evaluateBig2(cards);
+  if (!combo) return 9999;
+  if (cards.length === hand.length) return -1000; /* go out */
+  var cost = 0;
+  var primary = combo.size === 5
+    ? BIG2_TYPE_RANK[combo.type] * 16 + (combo.key[0] || 0)
+    : (combo.key[0] || 0) * 4 + (combo.key[1] || 0);
+  cost += primary;
+  cost -= cards.length * (leading ? 11 : 7); /* shed more cards */
+  cards.forEach(function(id){
+    if (cardRank(id) === 2) cost += leading ? 55 : 38; /* keep 2s */
+    else if (cardRank(id) === 1) cost += 13;
+  });
+  /* Breaking a pair/triple/quad to play part of it is wasteful. */
+  var handCounts = {}, useCounts = {};
+  hand.forEach(function(id){
+    handCounts[cardRank(id)] = (handCounts[cardRank(id)] || 0) + 1;
+  });
+  cards.forEach(function(id){
+    useCounts[cardRank(id)] = (useCounts[cardRank(id)] || 0) + 1;
+  });
+  Object.keys(useCounts).forEach(function(r){
+    if (handCounts[r] > useCounts[r] && handCounts[r] >= 2 &&
+        combo.type !== "straight" && combo.type !== "flush" &&
+        combo.type !== "straightflush")
+      cost += 17;
+  });
+  if (combo.size === 5 && BIG2_TYPE_RANK[combo.type] >= 4)
+    cost += 42; /* save 鐵支/同花順 as bombs */
+  return cost;
+}
+function chooseBig2Ai(card, idx, diff){
+  var pl = card.players[idx], hand = pl.hand;
+  var combos = big2Combinations(hand);
+  if (card.firstMove)
+    combos = combos.filter(function(c){ return c.indexOf(41) !== -1; });
+  if (!card.trick){
+    if (!combos.length) return {type:"big2-play", cards:[hand[0]]};
+    var leadScored = combos.map(function(c){
+      return {cards:c, cost:big2ComboCost(c, hand, true) +
+        (diff === "easy" ? Math.random() * 46 : diff === "hard" ? 0 : Math.random() * 9)};
+    }).sort(function(a, b){ return a.cost - b.cost; });
+    return {type:"big2-play", cards:leadScored[0].cards};
+  }
+  var trickCombo = evaluateBig2(card.trick.cards);
+  var beating = combos.filter(function(c){
+    return big2Beats(evaluateBig2(c), trickCombo);
+  });
+  if (!beating.length) return {type:"big2-pass"};
+  var scored = beating.map(function(c){
+    return {cards:c, cost:big2ComboCost(c, hand, false)};
+  }).sort(function(a, b){ return a.cost - b.cost; });
+  var best = scored[0];
+  var trickPlayerCards = card.players[card.trick.player].hand.length;
+  var mustFight = hand.length <= 5 || trickPlayerCards <= 1 ||
+    best.cards.length === hand.length;
+  if (!mustFight){
+    if (diff === "easy" && Math.random() < 0.32) return {type:"big2-pass"};
+    /* Don't burn a 2 or a bomb early just to win a trick. */
+    var usesTwo = best.cards.some(function(id){ return cardRank(id) === 2; });
+    var bestCombo = evaluateBig2(best.cards);
+    var usesBomb = bestCombo.size === 5 &&
+      BIG2_TYPE_RANK[bestCombo.type] >= 4;
+    if (usesTwo && hand.length > 6 && trickCombo.size === 1)
+      return {type:"big2-pass"};
+    if (usesBomb && hand.length > 7) return {type:"big2-pass"};
+    if (diff === "hard" && best.cost > 74 && hand.length > 8)
+      return {type:"big2-pass"};
+  }
+  if (diff === "easy" && scored.length > 1 && Math.random() < 0.3)
+    best = scored[Math.floor(Math.random() * Math.min(4, scored.length))];
+  return {type:"big2-play", cards:best.cards};
+}
+function chooseSevensAi(card, idx, diff){
+  var pl = card.players[idx], hand = pl.hand;
+  var legal = sevensLegalMoves(card, hand);
+  if (legal.length){
+    if (diff === "easy")
+      return {type:"sevens-play",
+        card:legal[Math.floor(Math.random() * legal.length)]};
+    var scored = legal.map(function(id){
+      var suit = cardSuit(id), rank = cardRank(id), score = 0;
+      /* Opening a suit / extending toward cards still in my hand
+         keeps my own options alive. */
+      var beyond = rank < 7 ? rank - 1 : rank + 1;
+      if (hand.some(function(h){
+        return cardSuit(h) === suit && cardRank(h) === beyond;
+      })) score += 26;
+      if (rank === 7) score += 9;
+      if (rank === 1 || rank === 13) score += 7; /* shed ends */
+      /* Simulate: how many of my remaining cards become playable? */
+      var piles = card.piles.map(function(p){ return p ? p.slice() : null; });
+      if (!piles[suit]) piles[suit] = [7, 7];
+      else if (rank < piles[suit][0]) piles[suit][0] = rank;
+      else piles[suit][1] = rank;
+      var rest = hand.filter(function(h){ return h !== id; });
+      var nextLegal = sevensLegalMoves(
+        {piles:piles, firstMove:false}, rest).length;
+      score += nextLegal * 6;
+      if (diff === "normal") score += Math.random() * 7;
+      return {card:id, score:score};
+    }).sort(function(a, b){ return b.score - a.score; });
+    return {type:"sevens-play", card:scored[0].card};
+  }
+  /* Must cover: low penalty, but covering a card that blocks a whole
+     stretch of a suit can force others to cover too (hard AI). */
+  var coverScored = hand.map(function(id){
+    var suit = cardSuit(id), rank = cardRank(id);
+    var pile = card.piles[suit];
+    var blocking = 0;
+    if (!pile) blocking = rank === 7 ? 13 : 13 - Math.abs(rank - 7);
+    else if (rank < pile[0]) blocking = rank - 1;
+    else if (rank > pile[1]) blocking = 13 - rank;
+    var factor = diff === "hard" ? 1.15 : diff === "normal" ? 0.45 : 0;
+    return {card:id,
+      score:sevensPenalty(id) - blocking * factor +
+        (diff === "easy" ? Math.random() * 12 : 0)};
+  }).sort(function(a, b){ return a.score - b.score; });
+  return {type:"sevens-cover", card:coverScored[0].card};
+}
+function chooseCardAiAction(){
+  var gt = gameTypeOf(state), card = state.card;
+  var diff = cardAiDifficulty();
+  if (gt === "fishing") return chooseFishingAi(card, card.turn, diff);
+  if (gt === "big2") return chooseBig2Ai(card, card.turn, diff);
+  return chooseSevensAi(card, card.turn, diff);
+}
+/* Suggestion for the human 提示 button (same logic as the AI). */
+function cardHintAction(){
+  var gt = gameTypeOf(state), card = state.card;
+  if (gt === "fishing") return chooseFishingAi(card, card.turn, "hard");
+  if (gt === "big2") return chooseBig2Ai(card, card.turn, "hard");
+  return chooseSevensAi(card, card.turn, "hard");
+}
+
+/* ----- card rendering ----- */
+function playingCardHtml(id, opts){
+  opts = opts || {};
+  var cls = "playing-card" + (cardIsRed(id) ? " red" : "") +
+    (opts.small ? " small" : "") +
+    (opts.selected ? " selected" : "") +
+    (opts.playable ? " playable" : "") +
+    (opts.pairHint ? " pair-hint" : "") +
+    (opts.dim ? " dim" : "");
+  var inner = '<span class="pc-corner">' + CARD_RANK_LABEL[cardRank(id)] +
+    "<small>" + CARD_SUITS[cardSuit(id)] + "</small></span>" +
+    '<span class="pc-center" aria-hidden="true">' +
+    CARD_SUITS[cardSuit(id)] + "</span>";
+  if (opts.attr)
+    return '<button type="button" class="' + cls + '" ' + opts.attr +
+      ' aria-label="' + cardLabel(id) + '">' + inner + "</button>";
+  return '<div class="' + cls + '" aria-label="' + cardLabel(id) + '">' +
+    inner + "</div>";
+}
+function cardStatusText(){
+  if (!state || !state.card) return "";
+  var gt = gameTypeOf(state), card = state.card;
+  if (state.phase === "waiting")
+    return mode === "room" && mySeat() === "A"
+      ? "等朋友加入（房號 " + roomCode + "），或按牌桌上的「補 AI 開局」"
+      : "等房主開局…";
+  if (state.phase === "finished"){
+    var mine = myCardPlayerIndex();
+    if (state.winner === "draw") return "平手！";
+    if (mine !== null && card.players[mine] &&
+        card.players[mine].finished === 1) return "你贏了！";
+    if (gt === "fishing" && mine !== null &&
+        ((mine === 0 && state.winner === "A") ||
+         (mine === 1 && state.winner === "B"))) return "你贏了！";
+    return "這一局結束了";
+  }
+  var cur = card.players[card.turn];
+  var mine2 = myCardPlayerIndex();
+  if (mine2 === card.turn){
+    if (gt === "fishing")
+      return card.stage === "draw"
+        ? "輪到你：翻到" + cardLabel(card.drawn) + "，點桌上能配的牌收走，或放到桌上"
+        : "輪到你：點一張手牌，再點桌上能配的牌收走；不配就打到桌上";
+    if (gt === "big2")
+      return card.trick ? "輪到你：選牌壓過桌上，或按「過」"
+        : "輪到你領出：選一手牌打出";
+    return sevensLegalMoves(card, cur.hand).length
+      ? "輪到你：點亮金框的牌出牌"
+      : "輪到你：沒有牌能接，選一張蓋牌扣分";
+  }
+  if (cur.ai) return cur.name + " 思考中…";
+  return "輪到 " + cur.name + " 出牌…";
+}
+function renderCardBoard(){
+  var el = document.getElementById("cardBoard");
+  if (!el) return;
+  if (!state || !state.card){
+    el.innerHTML = '<p class="card-empty">準備牌桌中…</p>';
+    return;
+  }
+  var gt = gameTypeOf(state), card = state.card;
+  var myIdx = myCardPlayerIndex();
+  var myTurn = cardCanActNow();
+  var html = "";
+  /* player chips */
+  html += '<div class="card-players">';
+  card.players.forEach(function(pl, i){
+    var meta;
+    if (gt === "fishing")
+      meta = "得分 " + fishingCapturedScore(pl.captured) + " 分・手牌 " +
+        pl.hand.length + " 張";
+    else if (gt === "big2")
+      meta = pl.finished ? "第 " + pl.finished + " 名"
+        : "手牌 " + pl.hand.length + " 張";
+    else
+      meta = "手牌 " + pl.hand.length + " 張・蓋牌 " + pl.covered.length +
+        " 張（扣 " + sevensCoveredScore(pl.covered) + " 分）";
+    html += '<div class="card-player' +
+      (state.phase === "playing" && card.turn === i ? " turn" : "") + '">' +
+      '<div class="cp-name">' + esc(pl.name) +
+      (i === myIdx && mode !== "local" ? "（你）" : "") +
+      (pl.ai ? "・AI" : "") + "</div>" +
+      '<div class="cp-meta">' + meta +
+      (state.phase === "playing" && card.turn === i ? "・出牌中" : "") +
+      "</div></div>";
+  });
+  html += "</div>";
+  if (state.phase === "finished" && state.winReason)
+    html += '<div class="card-result">結算：' + esc(state.winReason) + "</div>";
+  if (state.phase === "waiting"){
+    html += '<div class="card-table-zone"><div class="card-zone-label">' +
+      "等待開局</div><p class=\"card-empty\">" +
+      (mode === "room" && mySeat() === "A"
+        ? "把房號 " + esc(roomCode) + " 告訴朋友，他加入就開局" +
+          (gt === "fishing" ? "；或補一位 AI 直接開局。" :
+            "並補 AI 湊滿四人；或不等朋友、直接補 AI 開局。")
+        : "等朋友加入後開局…") + "</p>";
+    if (mode === "room" && mySeat() === "A")
+      html += '<div class="card-actions"><button type="button" ' +
+        'class="btn primary" data-card-action="fill-ai">補 AI 開局（不等朋友）</button></div>';
+    html += "</div>";
+  }
+  /* table zone */
+  if (gt === "fishing"){
+    html += '<div class="card-table-zone"><div class="card-zone-label">' +
+      "<span>桌上的牌（" + card.table.length + " 張）</span>" +
+      "<span>牌堆剩 " + card.deck.length + " 張</span>" +
+      (card.stage === "draw" && card.drawn !== null
+        ? '<span class="gold">翻到 ' + cardLabel(card.drawn) + "</span>" : "") +
+      "</div>";
+    if (card.stage === "draw" && card.drawn !== null){
+      html += '<div class="card-row" style="margin-bottom:8px">' +
+        '<span class="card-back" aria-hidden="true">' + card.deck.length +
+        "</span>" + playingCardHtml(card.drawn, {}) + "</div>";
+    }
+    html += '<div class="card-row">';
+    if (!card.table.length) html += '<span class="card-empty">桌上沒有牌</span>';
+    card.table.forEach(function(id){
+      var hint = myTurn && ((card.stage === "hand" &&
+          fishingSel.hand !== null && fishingPair(fishingSel.hand, id)) ||
+        (card.stage === "draw" && card.drawn !== null &&
+          fishingPair(card.drawn, id)));
+      html += playingCardHtml(id, {
+        attr: myTurn ? 'data-card-table="' + id + '"' : "",
+        pairHint: hint,
+        selected: fishingSel.table === id
+      });
+    });
+    html += "</div></div>";
+  } else if (gt === "big2"){
+    html += '<div class="card-table-zone"><div class="card-zone-label">';
+    if (card.trick){
+      var tc = evaluateBig2(card.trick.cards);
+      html += "<span>" + esc(card.players[card.trick.player].name) +
+        " 出的" + (tc ? tc.label : "") + "</span>" +
+        (card.trick.passed.length
+          ? "<span>已過：" + card.trick.passed.map(function(i){
+              return esc(card.players[i].name);
+            }).join("、") + "</span>" : "");
+    } else {
+      html += '<span class="gold">' +
+        (state.phase === "playing"
+          ? esc(card.players[card.turn].name) + " 領出" +
+            (card.firstMove ? "（第一手要含梅花 3）" : "")
+          : "牌桌") + "</span>";
+    }
+    html += "</div><div class=\"card-row\">";
+    if (card.trick && card.trick.cards.length)
+      card.trick.cards.forEach(function(id){
+        html += playingCardHtml(id, {small:true});
+      });
+    else html += '<span class="card-empty">桌上還沒有牌</span>';
+    html += "</div></div>";
+  } else if (gt === "sevens"){
+    html += '<div class="card-table-zone"><div class="card-zone-label">' +
+      "<span>接龍牌面（金框虛線是下一步能接的牌）</span></div>" +
+      '<div class="sevens-piles">';
+    for (var suit = 0; suit < 4; suit++){
+      var pile = card.piles[suit];
+      html += '<div class="sevens-pile"><span class="pile-suit' +
+        (suit === 1 || suit === 2 ? " red" : "") + '">' +
+        CARD_SUITS[suit] + '</span><span class="pile-range">';
+      if (!pile){
+        html += '<span class="pile-chip next">7</span>' +
+          '<span class="card-empty" style="padding:0">還沒開排</span>';
+      } else {
+        if (pile[0] > 1)
+          html += '<span class="pile-chip next">' +
+            CARD_RANK_LABEL[pile[0] - 1] + "</span>";
+        for (var r = pile[0]; r <= pile[1]; r++){
+          if (r > pile[0] && r < pile[1] && pile[1] - pile[0] > 4 &&
+              r !== 7){
+            if (r === pile[0] + 1)
+              html += '<span class="pile-dots">…</span>';
+            continue;
+          }
+          html += '<span class="pile-chip' +
+            (suit === 1 || suit === 2 ? " red" : "") + '">' +
+            CARD_RANK_LABEL[r] + "</span>";
+        }
+        if (pile[1] < 13)
+          html += '<span class="pile-chip next">' +
+            CARD_RANK_LABEL[pile[1] + 1] + "</span>";
+      }
+      html += "</span></div>";
+    }
+    html += "</div></div>";
+  }
+  /* hand zone */
+  var handIdx = mode === "local" && gt === "fishing" ? card.turn : myIdx;
+  html += '<div class="card-hand-zone"><div class="card-zone-label">';
+  if (handIdx === null || handIdx === undefined){
+    html += "<span>觀戰中，手牌不公開</span></div>";
+  } else {
+    var handPlayer = card.players[handIdx];
+    html += "<span>" + esc(handPlayer.name) + " 的手牌（" +
+      handPlayer.hand.length + " 張，已依" +
+      (cardSortMode === "rank" ? "點數" : "花色") + "排序）</span>" +
+      '<button type="button" class="chat-toggle" data-card-action="sort">' +
+      "改依" + (cardSortMode === "rank" ? "花色" : "點數") + "排</button></div>";
+    var legalSevens = gt === "sevens" && myTurn
+      ? sevensLegalMoves(card, handPlayer.hand) : [];
+    html += '<div class="card-row card-hand">';
+    if (!handPlayer.hand.length)
+      html += '<span class="card-empty">手牌出完了</span>';
+    sortCardHand(handPlayer.hand, gt).forEach(function(id){
+      var selected = gt === "fishing"
+        ? fishingSel.hand === id
+        : cardSelected.indexOf(id) !== -1;
+      html += playingCardHtml(id, {
+        attr: myTurn ? 'data-card-hand="' + id + '"' : "",
+        selected: selected,
+        playable: gt === "sevens" && legalSevens.indexOf(id) !== -1,
+        dim: gt === "sevens" && myTurn && legalSevens.length &&
+          legalSevens.indexOf(id) === -1
+      });
+    });
+    html += "</div>";
+    /* action buttons */
+    if (state.phase === "playing" && myTurn){
+      html += '<div class="card-actions">';
+      if (gt === "fishing" && card.stage === "hand"){
+        html += '<button type="button" class="btn primary" ' +
+          'data-card-action="fish-discard"' +
+          (fishingSel.hand === null ? " disabled" : "") +
+          ">打到桌上（不配對）</button>" +
+          '<button type="button" class="btn" data-card-action="hint">提示</button>';
+      } else if (gt === "fishing" && card.stage === "draw"){
+        html += '<button type="button" class="btn primary" ' +
+          'data-card-action="fish-draw-place">放到桌上</button>';
+      } else if (gt === "big2"){
+        html += '<button type="button" class="btn primary" ' +
+          'data-card-action="big2-play"' +
+          (cardSelected.length ? "" : " disabled") + ">出牌" +
+          (cardSelected.length ? "（" + cardSelected.length + " 張）" : "") +
+          "</button>" +
+          '<button type="button" class="btn" data-card-action="big2-pass"' +
+          (card.trick ? "" : " disabled") + ">過</button>" +
+          '<button type="button" class="btn" data-card-action="hint">提示</button>' +
+          '<button type="button" class="btn" data-card-action="clear">清除選牌</button>';
+      } else if (gt === "sevens" && !legalSevens.length){
+        html += '<button type="button" class="btn primary" ' +
+          'data-card-action="sevens-cover"' +
+          (cardSelected.length ? "" : " disabled") + ">蓋這張（扣分）</button>" +
+          '<button type="button" class="btn" data-card-action="hint">提示</button>';
+      }
+      html += "</div>";
+    }
+    var hintText = "";
+    if (state.phase === "playing"){
+      if (myTurn && gt === "fishing")
+        hintText = card.stage === "draw"
+          ? "點桌上亮綠框的牌，用翻到的牌配對收走；不配就按「放到桌上」。"
+          : "點一張手牌，桌上能配的牌會亮綠框，點它就收走兩張；不配就按「打到桌上」。";
+      else if (myTurn && gt === "big2")
+        hintText = card.trick
+          ? "選一手比桌上大的同型牌（五張可壓較小牌型），或按「過」。"
+          : "你是領出的人，選任意合法牌型打出" +
+            (card.firstMove ? "，第一手要包含梅花 3。" : "。");
+      else if (myTurn && gt === "sevens")
+        hintText = legalSevens.length
+          ? "點亮金框的牌直接出牌。"
+          : "沒有牌能接：點一張手牌，再按「蓋這張」，扣該牌點數。";
+      else if (handIdx !== null)
+        hintText = "等 " + card.players[card.turn].name + " 出牌…";
+    } else if (state.phase === "finished"){
+      hintText = "按「重新開局」再來一局。";
+    }
+    if (hintText) html += '<p class="card-hint">' + esc(hintText) + "</p>";
+  }
+  html += "</div>";
+  el.innerHTML = html;
+}
+function onCardBoardClick(e){
+  var actionBtn = e.target.closest("[data-card-action]");
+  if (actionBtn && !actionBtn.disabled){
+    var action = actionBtn.getAttribute("data-card-action");
+    if (action === "fill-ai"){ doFillAi(); return; }
+    if (action === "sort"){
+      cardSortMode = cardSortMode === "rank" ? "suit" : "rank";
+      renderBoard();
+      return;
+    }
+    if (!cardCanActNow()) return;
+    if (action === "clear"){ cardSelected = []; renderBoard(); return; }
+    if (action === "hint"){
+      var hint = cardHintAction();
+      var gt2 = gameTypeOf(state);
+      if (gt2 === "fishing"){
+        if (hint.type === "fish-pair"){
+          fishingSel = {hand:hint.hand, table:hint.table};
+          setNotice("提示：用" + cardLabel(hint.hand) + "配" +
+            cardLabel(hint.table) + "，點桌上那張收走");
+        } else if (hint.type === "fish-discard"){
+          fishingSel = {hand:hint.hand, table:null};
+          setNotice("提示：沒有好配的，打" + cardLabel(hint.hand) + "到桌上");
+        }
+        renderBoard();
+      } else if (gt2 === "big2"){
+        if (hint.type === "big2-pass"){
+          cardSelected = [];
+          setNotice("提示：這手建議過，保留大牌");
+        } else {
+          cardSelected = hint.cards.slice();
+          setNotice("提示：已選好建議的牌，按「出牌」打出");
+        }
+        renderBoard();
+      } else if (gt2 === "sevens"){
+        cardSelected = [hint.card];
+        setNotice(hint.type === "sevens-cover"
+          ? "提示：建議蓋" + cardLabel(hint.card) + "（扣 " +
+            sevensPenalty(hint.card) + " 分），按「蓋這張」"
+          : "提示：出" + cardLabel(hint.card));
+        renderBoard();
+      }
+      return;
+    }
+    if (action === "fish-discard" && fishingSel.hand !== null)
+      doCardAction({type:"fish-discard", hand:fishingSel.hand});
+    else if (action === "fish-draw-place")
+      doCardAction({type:"fish-draw-place"});
+    else if (action === "big2-play")
+      doCardAction({type:"big2-play", cards:cardSelected.slice()});
+    else if (action === "big2-pass")
+      doCardAction({type:"big2-pass"});
+    else if (action === "sevens-cover" && cardSelected.length)
+      doCardAction({type:"sevens-cover", card:cardSelected[0]});
+    return;
+  }
+  if (!state || !state.card || !cardCanActNow()) return;
+  var gt = gameTypeOf(state), card = state.card;
+  var handEl = e.target.closest("[data-card-hand]");
+  var tableEl = e.target.closest("[data-card-table]");
+  if (gt === "fishing"){
+    if (handEl && card.stage === "hand"){
+      var hid = Number(handEl.getAttribute("data-card-hand"));
+      fishingSel.hand = fishingSel.hand === hid ? null : hid;
+      fishingSel.table = null;
+      renderBoard();
+    } else if (tableEl){
+      var tid = Number(tableEl.getAttribute("data-card-table"));
+      if (card.stage === "draw"){
+        if (fishingPair(card.drawn, tid))
+          doCardAction({type:"fish-draw-pair", table:tid});
+        else setNotice(cardLabel(card.drawn) + " 不能配 " + cardLabel(tid) +
+          "（相加 10，或 10/J/Q/K 同點）");
+      } else if (fishingSel.hand === null){
+        setNotice("先點一張手牌，再點桌上能配的牌");
+      } else if (fishingPair(fishingSel.hand, tid)){
+        doCardAction({type:"fish-pair", hand:fishingSel.hand, table:tid});
+      } else {
+        setNotice(cardLabel(fishingSel.hand) + " 不能配 " + cardLabel(tid) +
+          "（相加 10，或 10/J/Q/K 同點）");
+      }
+    }
+    return;
+  }
+  if (!handEl) return;
+  var id = Number(handEl.getAttribute("data-card-hand"));
+  if (gt === "big2"){
+    var at = cardSelected.indexOf(id);
+    if (at === -1) cardSelected.push(id);
+    else cardSelected.splice(at, 1);
+    renderBoard();
+  } else if (gt === "sevens"){
+    var legal = sevensLegalMoves(card, card.players[card.turn].hand);
+    if (legal.indexOf(id) !== -1){
+      doCardAction({type:"sevens-play", card:id});
+    } else if (!legal.length){
+      cardSelected = cardSelected[0] === id ? [] : [id];
+      renderBoard();
+    } else {
+      setNotice(cardLabel(id) + " 現在接不上，點亮金框的牌出牌");
+    }
+  }
+}
+
 /* ===================== AI opponent ===================== */
-/* Pure front-end AI for all five games. Seat B is the AI, seat A the human.
+/* Pure front-end AI for all games. In board games seat B is the AI;
+   in card games the AI players sit in state.card.players.
    Thinking runs in a setTimeout so the UI paints "AI 思考中" first. */
 function cancelAi(){
   aiToken++;
@@ -2409,15 +3984,50 @@ function cancelAi(){
   aiThinking = false;
   aiActing = false;
 }
+function maybeScheduleCardAI(){
+  if (!state || !state.card || state.phase !== "playing" ||
+      !cardCurrentIsAi() || aiThinking) return;
+  /* Online: only the host (seat A) drives the AI players, so the two
+     clients never move the same AI twice. */
+  var driver = mode === "ai" || mode === "local" ||
+    (mode === "room" && mySeat() === "A" && connStatus === "online");
+  if (!driver) return;
+  aiThinking = true;
+  var token = aiToken, rev = state.rev;
+  renderStatus(); renderStatusBar();
+  aiTimer = setTimeout(function(){
+    aiTimer = null;
+    if (token !== aiToken || !state || !state.card ||
+        state.phase !== "playing" || state.rev !== rev ||
+        !cardCurrentIsAi()){
+      aiThinking = false;
+      return;
+    }
+    var action = null;
+    try{ action = chooseCardAiAction(); }catch(e){ action = null; }
+    aiThinking = false;
+    if (!action){ renderAll(); return; }
+    aiActing = true;
+    try{ doCardAction(action, state.card.turn); }catch(e){ /* never wedge */ }
+    aiActing = false;
+    renderAll(); /* schedules the next AI player, if any */
+  }, 780);
+}
 function maybeScheduleAI(){
+  if (state && GAME_META[gameTypeOf(state)].card){
+    maybeScheduleCardAI();
+    return;
+  }
   if (mode !== "ai" || !state || state.phase !== "playing" ||
       state.turn !== "B" || aiThinking || pendingPromotion) return;
   aiThinking = true;
   var token = aiToken, rev = state.rev;
   var delay = 550;
-  /* Let the player see a lingering ghost piece before the AI moves. */
-  if (state.lastMove && state.lastMove.ghost && state.lastMove.at){
-    var remain = 3100 - (Date.now() - state.lastMove.at);
+  /* Let the 2s 連吃 reveal sequence finish before the AI moves
+     (covers AI continuing its own chain and AI replying after a
+     capture / wrong eat / same-color flip by the human). */
+  if (revealActive()){
+    var remain = REVEAL_MS + 120 - (Date.now() - state.lastMove.at);
     if (remain > delay) delay = remain;
   }
   renderStatus(); renderStatusBar(); renderControls();
@@ -2678,18 +4288,27 @@ function anqiHiddenPool(){
   });
   return {list:list, total:total};
 }
-/* Expected value of chain-eating a face-down piece with attacker p. */
+/* Expected value of chain-eating a face-down piece with attacker p.
+   Three outcomes, by the hidden piece's color/size:
+   - Own color (any size, cannon included): never eaten — it just flips
+     face-up in place, the attacker stays, chain ends and the turn
+     passes. No piece is lost; the gain is only the value of revealing
+     one of your own pieces (like a flip, but without choosing which).
+   - Opponent smaller/equal (or 兵卒 taking 將帥; a cannon beats any
+     opponent): eaten, plus position/chain-continuation value.
+   - Opponent bigger: the attacker disappears and the revealed bigger
+     opponent stays — the expensive outcome. */
 function anqiGambleEV(p, myColor, pool){
   if (!pool.total) return -999;
   var ev = 0;
   pool.list.forEach(function(e){
     var prob = e.n / pool.total, gain;
-    if (beatsBySize(p, e)){
-      gain = e.c === myColor ? -0.9 * ANQI_W[e.k] : ANQI_W[e.k];
-      gain += 5; /* position + possible chain continuation */
+    if (e.c === myColor){
+      gain = 0.15 * ANQI_W[e.k]; /* just flips open; turn passes, nothing lost */
+    } else if (beatsBySize(p, e)){
+      gain = ANQI_W[e.k] + 5; /* eaten + position/chain continuation */
     } else {
-      gain = -ANQI_W[p.k] +
-        (e.c === myColor ? 0.18 * ANQI_W[e.k] : -0.12 * ANQI_W[e.k]);
+      gain = -ANQI_W[p.k] - 0.12 * ANQI_W[e.k]; /* attacker dies, foe revealed */
     }
     ev += prob * gain;
   });
@@ -2916,14 +4535,20 @@ function addChatMsg(msg, publish){
 function sendChat(text){
   text = String(text || "").trim().slice(0, 200);
   if (!text) return;
-  var seat = mode === "local" ? state.turn : mySeat();
+  var seat = mode === "local"
+    ? (state && state.card && cardHumanCount(state.card) < 2 ? "A" : state.turn)
+    : mySeat();
   var name = mode === "local" && state && state.seats[seat] ? state.seats[seat].name : myName;
   addChatMsg({id:randId("m"), from:CLIENT_ID, name:name, seat:seat, text:text, at:Date.now()}, true);
   if (mode === "ai"){
-    var replies = ["好棋！", "這步有意思，我想想…", "哈哈，來吧！",
-      "別小看我喔", "下得不錯，繼續！", "嗯…這局很刺激"];
+    var replies = state && state.card
+      ? ["好牌！", "這手有意思，我想想…", "哈哈，來吧！",
+         "別小看我喔", "打得不錯，繼續！", "嗯…這局很刺激"]
+      : ["好棋！", "這步有意思，我想想…", "哈哈，來吧！",
+         "別小看我喔", "下得不錯，繼續！", "嗯…這局很刺激"];
     if (text.indexOf("再來") !== -1) replies = ["好啊，按重新開局再來一局！"];
-    else if (text.indexOf("快") !== -1) replies = ["來了來了，馬上走！"];
+    else if (text.indexOf("快") !== -1)
+      replies = [state && state.card ? "來了來了，馬上出牌！" : "來了來了，馬上走！"];
     else if (text.indexOf("你好") !== -1) replies = ["你好！請多指教，開始吧"];
     var reply = replies[Math.floor(Math.random() * replies.length)];
     var token = aiToken;
@@ -3227,10 +4852,12 @@ function enterRoom(code, intentKind){
   selected = null; confirmAction = null; noticeText = "";
   document.getElementById("lobby").classList.add("hidden");
   document.getElementById("room").classList.remove("hidden");
+  window.scrollTo(0, 0);
   document.getElementById("roomCodeLabel").classList.remove("hidden");
   document.getElementById("copyCodeBtn").classList.remove("hidden");
   document.getElementById("roomCodeText").textContent = code;
   document.getElementById("chatHint").textContent = "訊息會即時傳給對方";
+  window.scrollTo(0, 0);
   setUrlRoom(code);
   renderAll();
   connect();
@@ -3282,7 +4909,8 @@ function finishInitialSync(){
   renderAll();
   claimSeatIfNeeded();
   if (!mySeat()) setNotice("這一局已經有兩位玩家，你先觀戰，也可以在下面聊天");
-  else setNotice("已加入房主開的" + GAME_META[gameTypeOf(state)].name + "棋局");
+  else setNotice("已加入房主開的" + GAME_META[gameTypeOf(state)].name +
+    (state.card ? "牌局" : "棋局"));
 }
 function finishReconnectSync(){
   if (connStatus === "syncing") connStatus = "online";
@@ -3301,6 +4929,7 @@ function leaveRoom(){
   document.getElementById("room").classList.add("hidden");
   document.getElementById("lobby").classList.remove("hidden");
   document.getElementById("lobbyError").textContent = "";
+  window.scrollTo(0, 0);
   setUrlRoom("");
 }
 function startLocal(){
@@ -3308,17 +4937,26 @@ function startLocal(){
   pendingPromotion = null;
   mode = "local"; intent = null;
   state = freshGame({id:"localA", name:myName || "玩家一", color:null}, Date.now(),
-    selectedGame, {gomokuFirst:gomokuFirstChoice});
-  state.seats.B = {id:"localB", name:"玩家二", color:null};
+    selectedGame, {gomokuFirst:gomokuFirstChoice, aiDifficulty:aiDifficulty});
+  if (GAME_META[selectedGame].players === 4)
+    state.seats.B = {id:"ai", name:AI_CARD_NAMES[0], color:null};
+  else
+    state.seats.B = {id:"localB", name:"玩家二", color:null};
   initGameBoard(state, true);
-  state.lastAction = "同機雙人" + GAME_META[selectedGame].name + "。" + gameStartText(state);
+  state.lastAction = (GAME_META[selectedGame].players === 4
+      ? "你加 3 位 AI 玩" : "同機雙人") +
+    GAME_META[selectedGame].name + "。" + gameStartText(state);
   chatMsgs = [];
   selected = null; confirmAction = null; noticeText = "";
   document.getElementById("lobby").classList.add("hidden");
   document.getElementById("room").classList.remove("hidden");
+  window.scrollTo(0, 0);
   document.getElementById("roomCodeLabel").classList.add("hidden");
   document.getElementById("copyCodeBtn").classList.add("hidden");
-  document.getElementById("chatHint").textContent = "同機模式，訊息留在這支手機";
+  document.getElementById("chatHint").textContent =
+    GAME_META[selectedGame].players === 4
+      ? "你加 3 位 AI，訊息留在這支手機"
+      : "同機模式，訊息留在這支手機";
   renderAll();
 }
 function startAI(){
@@ -3326,15 +4964,19 @@ function startAI(){
   mode = "ai"; intent = null;
   state = freshGame({id:CLIENT_ID, name:myName || "玩家", color:null}, Date.now(),
     selectedGame, {gomokuFirst:gomokuFirstChoice, aiDifficulty:aiDifficulty});
-  state.seats.B = {id:"ai", name:"AI（" + aiDiffLabel(aiDifficulty) + "）", color:null};
+  state.seats.B = {id:"ai",
+    name: GAME_META[selectedGame].card ? AI_CARD_NAMES[0]
+      : "AI（" + aiDiffLabel(aiDifficulty) + "）", color:null};
   initGameBoard(state, true);
-  state.lastAction = "跟 AI 下" + GAME_META[selectedGame].name +
+  state.lastAction = "跟 AI " + (GAME_META[selectedGame].card ? "玩" : "下") +
+    GAME_META[selectedGame].name +
     "（" + aiDiffLabel(aiDifficulty) + "）。" + gameStartText(state);
   chatMsgs = [];
   selected = null; confirmAction = null; noticeText = "";
   pendingPromotion = null;
   document.getElementById("lobby").classList.add("hidden");
   document.getElementById("room").classList.remove("hidden");
+  window.scrollTo(0, 0);
   document.getElementById("roomCodeLabel").classList.add("hidden");
   document.getElementById("copyCodeBtn").classList.add("hidden");
   document.getElementById("chatHint").textContent = "跟 AI 聊聊，AI 會回話";
@@ -3350,7 +4992,16 @@ function setAiDifficulty(next){
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-pressed", active ? "true" : "false");
   });
-  if (mode === "ai" && state){
+  if (state && state.card &&
+      (mode === "ai" || mode === "local" ||
+       (mode === "room" && mySeat() === "A"))){
+    /* Card AI difficulty is shared state (host sets it online). */
+    mutate(function(draft){
+      draft.aiDifficulty = next;
+      return {changed:true,
+        notice:"AI 難度切換為「" + aiDiffLabel(next) + "」"};
+    });
+  } else if (mode === "ai" && state){
     state.aiDifficulty = next;
     if (state.seats.B)
       state.seats.B.name = "AI（" + aiDiffLabel(next) + "）";
@@ -3371,13 +5022,18 @@ function renderConn(){
   if (!el) return;
   if (mode === "local" || mode === "ai"){
     el.className = "conn online";
-    text.textContent = mode === "ai" ? "AI 對戰（" + aiDiffLabel(aiDifficulty) + "）" : "同機雙人模式";
+    text.textContent = mode === "ai"
+      ? "AI 對戰（" + aiDiffLabel(state && state.card
+          ? cardAiDifficulty() : aiDifficulty) + "）"
+      : state && state.card && cardHumanCount(state.card) < 2
+        ? "你加 3 位 AI（" + aiDiffLabel(cardAiDifficulty()) + "）"
+        : "同機雙人模式";
     return;
   }
   el.className = "conn " + (connStatus === "online" ? "online" : connStatus === "offline" ? "offline" : "");
   text.textContent =
     connStatus === "online" ? "已連線同步中" :
-    connStatus === "syncing" ? "同步棋局中…" :
+    connStatus === "syncing" ? "同步對局中…" :
     connStatus === "offline" ? "離線，重連中…" : "連線中…";
   renderStatusBar();
 }
@@ -3389,7 +5045,11 @@ function seatOnline(seat){
 }
 function playerCard(seat){
   var s = state ? state.seats[seat] : null;
-  var isTurn = state && state.phase === "playing" && state.turn === seat;
+  var isTurn = state && state.phase === "playing" &&
+    (state.card
+      ? state.card.players[state.card.turn] &&
+        state.card.players[state.card.turn].seat === seat
+      : state.turn === seat);
   var mine = mode !== "local" && s && s.id === CLIENT_ID;
   var html = '<div class="player' + (isTurn ? " turn" : "") + '">';
   if (!s){
@@ -3400,7 +5060,23 @@ function playerCard(seat){
     html += '<div class="pname"><span class="online-dot' + (seatOnline(seat) ? " on" : "") + '"></span>' +
       esc(s.name) + (mine ? "（你）" : "") + "</div>";
     html += '<div class="pmeta">';
-    if (s.color){
+    if (GAME_META[gt].card && state.card){
+      var cpl = state.card.players[seat === "A" ? 0 : 1];
+      html += '<span class="color-badge none">' + GAME_META[gt].name + "</span>";
+      if (cpl){
+        if (gt === "fishing")
+          html += "<span>得分 " + fishingCapturedScore(cpl.captured) +
+            " 分・手牌 " + cpl.hand.length + " 張</span>";
+        else if (gt === "big2")
+          html += "<span>" + (cpl.finished ? "第 " + cpl.finished + " 名"
+            : "手牌 " + cpl.hand.length + " 張") + "</span>";
+        else
+          html += "<span>手牌 " + cpl.hand.length + " 張・蓋牌扣 " +
+            sevensCoveredScore(cpl.covered) + " 分</span>";
+      }
+      if (GAME_META[gt].players === 4)
+        html += "<span>另有 2 位 AI</span>";
+    } else if (s.color){
       var badgeCls = ["red","black","white","green"].indexOf(s.color) !== -1 ? s.color :
         s.color === "r" ? "red" : s.color === "w" ? "white" : "black";
       html += '<span class="color-badge ' + badgeCls + '">' +
@@ -3419,7 +5095,8 @@ function playerCard(seat){
       state.board.forEach(function(v){ if (v && v[0] === s.color) mine++; });
       html += "<span>剩 " + mine + " 子</span>";
     }
-    html += "<span>" + (seatOnline(seat) ? "在線" : "離線") + "</span>";
+    html += "<span>" + ((s.id === "ai" || s.id === "ai-fill") ? "AI" :
+      seatOnline(seat) ? "在線" : "離線") + "</span>";
     if (isTurn) html += "<span>輪到他</span>";
     html += "</div>";
   }
@@ -3445,6 +5122,16 @@ function renderStatus(){
     return;
   }
   var me = mySeat();
+  if (state.card){
+    var ctext = cardStatusText();
+    if (ctext.indexOf("輪到你") === 0 || ctext === "你贏了！")
+      el.innerHTML = '<span class="you">' + esc(ctext) + "</span>";
+    else el.textContent = ctext;
+    if (state.phase === "finished" && state.winReason)
+      el.textContent += "（" + state.winReason + "）";
+    last.textContent = state.lastAction || "";
+    return;
+  }
   if (state.phase === "waiting"){
     el.textContent = mode === "local" ? "" :
       (me === "A" ? "等對手加入，把房號 " + roomCode + " 告訴朋友" : "等另一位玩家加入…");
@@ -3525,8 +5212,23 @@ function trayHtml(seat){
     });
     return capHtml + "</span>";
   }
-  var pieces = (state.captured[seat] || []).slice()
-    .sort(function(a,b){ return POWER[b.k] - POWER[a.k]; });
+  var pieces = (state.captured[seat] || []).slice();
+  /* During the 2s reveal the eaten/dying piece is still shown on the
+     board, so keep it out of the tray until it actually disappears. */
+  var reveal = revealActive();
+  if (reveal && (reveal.revealKind === "capture" || reveal.revealKind === "death")){
+    var traySeat = reveal.revealKind === "capture" ? reveal.seat : otherSeat(reveal.seat);
+    var trayPiece = reveal.revealKind === "capture" ? reveal.revealVictim : reveal.revealAttacker;
+    if (seat === traySeat){
+      for (var ri = pieces.length - 1; ri >= 0; ri--){
+        if (pieces[ri].c === trayPiece.c && pieces[ri].k === trayPiece.k){
+          pieces.splice(ri, 1);
+          break;
+        }
+      }
+    }
+  }
+  pieces.sort(function(a,b){ return POWER[b.k] - POWER[a.k]; });
   var label = state.seats[seat].name + " 吃掉";
   var html = '<span class="tray-label">' + esc(label) + "</span>" + '<span class="tray-pieces">';
   if (!pieces.length) html += '<span class="tray-label">還沒吃到子</span>';
@@ -3538,7 +5240,8 @@ function trayHtml(seat){
 function renderTrays(){
   var top = document.getElementById("trayTop");
   var bottom = document.getElementById("trayBottom");
-  var hideTrays = !state || gameTypeOf(state) === "gomoku";
+  var hideTrays = !state || gameTypeOf(state) === "gomoku" ||
+    !!GAME_META[gameTypeOf(state)].card;
   top.classList.toggle("hidden", hideTrays);
   bottom.classList.toggle("hidden", hideTrays);
   if (!state){ top.innerHTML = ""; bottom.innerHTML = ""; return; }
@@ -3557,28 +5260,27 @@ function renderBoard(){
   document.getElementById("checkersWrap").classList.toggle("hidden", gt !== "checkers");
   document.getElementById("chessWrap").classList.toggle("hidden", gt !== "chess");
   document.getElementById("xiangqiWrap").classList.toggle("hidden", gt !== "xiangqi");
-  if (gt === "gomoku") renderGomokuBoard();
+  document.getElementById("cardWrap").classList.toggle("hidden",
+    !GAME_META[gt].card);
+  if (GAME_META[gt].card) renderCardBoard();
+  else if (gt === "gomoku") renderGomokuBoard();
   else if (gt === "checkers") renderCheckersBoard();
   else if (gt === "chess") renderChessBoard();
   else if (gt === "xiangqi") renderXiangqiBoard();
   else renderAnqiBoard();
 }
-/* The anqi ghost piece (chain-eaten face-down piece, or the attacker
-   that died eating wrong) lingers 3s on its cell, then vanishes. */
-function ghostActive(){
-  if (!state || gameTypeOf(state) !== "anqi" || !state.lastMove ||
-      !state.lastMove.ghost || !state.lastMove.at) return null;
-  if (Date.now() - state.lastMove.at >= 3000) return null;
-  return state.lastMove;
-}
-function scheduleGhostRender(){
-  if (ghostTimer){ clearTimeout(ghostTimer); ghostTimer = null; }
-  var g = ghostActive();
-  if (!g) return;
-  ghostTimer = setTimeout(function(){
-    ghostTimer = null;
-    renderBoard();
-  }, 3050 - (Date.now() - g.at));
+/* When the 2s 連吃 reveal ends, re-render everything: the settled
+   board appears (attacker on the target cell / dying attacker gone),
+   chain targets and the 結束回合 button unlock, the tray gains the
+   eaten piece, and the AI may take its turn. */
+function scheduleRevealRender(){
+  if (revealTimer){ clearTimeout(revealTimer); revealTimer = null; }
+  var lm = revealActive();
+  if (!lm) return;
+  revealTimer = setTimeout(function(){
+    revealTimer = null;
+    renderAll();
+  }, REVEAL_MS + 30 - (Date.now() - lm.at));
 }
 function renderChessBoard(){
   var el = document.getElementById("chessBoard");
@@ -3718,11 +5420,24 @@ function renderCheckersBoard(){
 function renderAnqiBoard(){
   var boardEl = document.getElementById("board");
   if (!boardEl) return;
+  var reveal = revealActive();
   var targets = [];
   var chain = chainOf(state);
-  if (chain && canActNow()) targets = captureTargets(state.board, chain.idx);
-  else if (state && selected !== null && canActNow())
+  /* No targets / chain badge during the 2s reveal: the attacker has not
+     visually arrived on the target cell yet (canActNow is also false). */
+  if (!reveal && chain && canActNow()) targets = captureTargets(state.board, chain.idx);
+  else if (!reveal && state && selected !== null && canActNow())
     targets = pieceTargets(state.board, selected, captureModeOf(state) === "chain");
+  var elapsed = reveal ? Math.max(0, Date.now() - reveal.at) : 0;
+  function pieceHtml(piece, extraCls){
+    /* Negative animation-delay keeps a 2s fade on schedule even when
+       the board re-renders mid-reveal (chat, presence, ...). */
+    var style = extraCls && extraCls.indexOf("reveal-") !== -1 && elapsed
+      ? ' style="animation-delay:-' + elapsed + 'ms"' : "";
+    return '<span class="piece ' + (piece.c === "r" ? "red" : "black") +
+      (extraCls ? " " + extraCls : "") + '"' + style + ">" +
+      pieceChar(piece) + "</span>";
+  }
   var html = "";
   for (var i = 0; i < CELLS; i++){
     var cell = state ? state.board[i] : null;
@@ -3731,29 +5446,46 @@ function renderAnqiBoard(){
       if (state.lastMove.from === i) cls += " last-from";
       if (state.lastMove.to === i) cls += " last-to";
     }
-    if (selected === i) cls += " selected";
-    if (chain && chain.idx === i) cls += " chain";
+    if (!reveal && selected === i) cls += " selected";
+    if (!reveal && chain && chain.idx === i) cls += " chain";
     var isTarget = targets.indexOf(i) !== -1;
     if (isTarget) cls += cell ? " capture-target" : " target";
-    html += '<div class="' + cls + '" data-cell="' + i + '" aria-label="' + cellLabel(i, cell, isTarget) + '">';
-    if (cell){
-      if (cell.up){
-        var just = state.lastMove && (state.lastMove.type === "flip" || state.lastMove.death) && state.lastMove.to === i &&
+    /* During the reveal, draw the attempt moment instead of the settled
+       board: attacker still on its original cell, victim flipped/shown
+       on its own cell. E.g. 黑士 eats a face-down 紅車: 紅車 shows on
+       its cell for 2s while 黑士 stays put, then 紅車 vanishes and
+       黑士 appears on 紅車's cell. */
+    var shown = cell, shownCls = "", labelCell = cell;
+    if (reveal && i === reveal.from){
+      shown = reveal.revealAttacker;
+      labelCell = {c:shown.c, k:shown.k, up:true};
+      shownCls = reveal.revealKind === "death"
+        ? "reveal-attacker reveal-dies" : "reveal-attacker";
+    } else if (reveal && i === reveal.to){
+      shown = reveal.revealVictim;
+      labelCell = {c:shown.c, k:shown.k, up:true};
+      shownCls = reveal.revealKind === "capture"
+        ? "reveal-victim " + (reveal.revealWasDown ? "reveal-eaten-down" : "reveal-eaten-up")
+        : "reveal-stays" + (reveal.revealWasDown ? " just-flipped" : "");
+    }
+    html += '<div class="' + cls + '" data-cell="' + i + '" aria-label="' +
+      cellLabel(i, labelCell, isTarget) + '">';
+    if (shown){
+      if (reveal && (i === reveal.from || i === reveal.to)){
+        html += pieceHtml(shown, shownCls);
+      } else if (shown.up){
+        var just = state.lastMove && state.lastMove.type === "flip" &&
+          !state.lastMove.revealKind && state.lastMove.to === i &&
           Date.now() - state.lastMove.at < 1200;
-        html += '<span class="piece ' + (cell.c === "r" ? "red" : "black") + (just ? " just-flipped" : "") + '">' +
-          pieceChar(cell) + "</span>";
+        html += pieceHtml(shown, just ? "just-flipped" : "");
       } else {
         html += '<span class="piece down">暗</span>';
       }
     } else if (isTarget){
       html += '<span class="target-dot"></span>';
     }
-    var ghost = ghostActive();
-    if (ghost && ghost.to === i)
-      html += '<span class="piece ghost-piece ' +
-        (ghost.ghost.c === "r" ? "red" : "black") + '" aria-hidden="true">' +
-        pieceChar(ghost.ghost) + "</span>";
-    if (chain && chain.idx === i) html += '<span class="chain-badge">連吃</span>';
+    if (!reveal && chain && chain.idx === i)
+      html += '<span class="chain-badge">連吃</span>';
     html += "</div>";
   }
   boardEl.innerHTML = html;
@@ -3762,7 +5494,7 @@ function cellLabel(i, cell, chainTarget){
   var pos = "第" + (Math.floor(i / COLS) + 1) + "列第" + (i % COLS + 1) + "格";
   if (!cell) return pos + "，空位";
   if (!cell.up) return pos + (chainTarget
-    ? "，蓋著的棋，連吃可直接吃，照大小結算，吃到比自己大的自己的棋會消失"
+    ? "，蓋著的棋，連吃可直接吃：比自己小的對方棋吃掉，同色只是翻開換手，比自己大的對方棋會讓自己的棋消失"
     : "，蓋著的棋，點一下翻開");
   return pos + "，" + colorName(cell.c) + pieceChar(cell);
 }
@@ -3825,14 +5557,32 @@ function renderRuleBar(){
       }).join("") + "</div>";
   }
   function aiDiffHtml(){
-    if (mode !== "ai") return "";
+    var show = mode === "ai" ||
+      (state && state.card && (mode === "local" ||
+        (mode === "room" && mySeat() === "A")));
+    if (!show) return "";
+    var current = state && state.card ? cardAiDifficulty() : aiDifficulty;
     return '<div class="ai-diff"><b>AI 難度</b>' +
       '<div class="segmented" role="group" aria-label="切換 AI 難度">' +
       [["easy","簡單"],["normal","普通"],["hard","困難"]].map(function(o){
         return '<button type="button" data-diff="' + o[0] + '"' +
-          (aiDifficulty === o[0] ? ' class="active"' : "") +
-          ' aria-pressed="' + (aiDifficulty === o[0]) + '">' + o[1] + "</button>";
+          (current === o[0] ? ' class="active"' : "") +
+          ' aria-pressed="' + (current === o[0]) + '">' + o[1] + "</button>";
       }).join("") + "</div></div>";
+  }
+  if (GAME_META[gt].card){
+    var cardHint = gt === "fishing"
+      ? "配對相加 10 或 10/J/Q/K 同點，收紅牌得分，牌堆抽完比總分"
+      : gt === "big2"
+        ? "梅花 3 先出，壓過上一手或過；2 最大、黑桃最大花色"
+        : "黑桃 7 先出，依花色上下接龍；不能出蓋一張扣分";
+    var cardBadge = GAME_META[gt].players === 4
+      ? "四人・AI 補位" : "兩人對戰";
+    bar.innerHTML = '<div class="rule-label"><b>' + GAME_META[gt].name +
+      "目標</b><small>" + cardHint + "</small></div>" +
+      '<span class="color-badge none">' + cardBadge + "</span>" +
+      aiDiffHtml();
+    return;
   }
   if (gt === "checkers"){
     bar.innerHTML = '<div class="rule-label"><b>跳棋目標</b>' +
@@ -3868,7 +5618,7 @@ function renderRuleBar(){
   var modeNow = captureModeOf(state);
   var canToggle = !!state && isHost && onlineOk;
   var hint2 = (modeNow === "chain"
-    ? "連吃：點選棋即可連吃，蓋棋照大小結算，吃錯消失"
+    ? "連吃：只能吃比自己小的對方棋；同色蓋棋只是翻開換手，吃到更大的對方棋自己消失"
     : "單吃：吃一子換對方，不能吃蓋棋") +
     (mode === "room" && state && !isHost ? "（房主可切換）" : "");
   bar.innerHTML = '<div class="rule-label"><b>吃子規則</b><small>' + hint2 + "</small></div>" +
@@ -3885,7 +5635,7 @@ function renderChainBar(){
   document.getElementById("chainText").textContent =
     (mine ? "連吃中" : seatLabel(chain.seat) + " 連吃中") + "：" +
     colorName(piece.c) + pieceChar(piece) + "已連吃 " + chain.count +
-    " 子，只能用這顆棋繼續吃（蓋著的也可吃，但照大小結算，吃到更大的會消失）" + (mine ? "，或結束回合。" : "，等他決定。");
+    " 子，只能用這顆棋繼續吃（只能吃比自己小的對方棋；同色蓋棋只是翻開換手，吃到更大的對方棋自己會消失）" + (mine ? "，或結束回合。" : "，等他決定。");
   var btn = document.getElementById("endChainBtn");
   btn.textContent = mine ? "結束回合" : "等對方決定";
   btn.disabled = !(mine && canActNow());
@@ -3894,8 +5644,12 @@ function renderControls(){
   var seated = isSeated();
   var playing = state && state.phase === "playing";
   var onlineOk = isOfflineMode() || connStatus === "online";
-  document.getElementById("drawBtn").disabled = !(seated && playing && onlineOk);
-  document.getElementById("resignBtn").disabled = !(seated && playing && onlineOk);
+  var isCard = !!(state && GAME_META[gameTypeOf(state)].card);
+  document.getElementById("drawBtn").disabled =
+    !(seated && playing && onlineOk && !isCard);
+  document.getElementById("resignBtn").disabled =
+    !(seated && playing && onlineOk &&
+      (!isCard || myCardPlayerIndex() !== null));
   document.getElementById("restartBtn").disabled = !(seated && state && state.phase !== "waiting" && onlineOk);
   document.getElementById("soundBtn").textContent = "聲音：" + (soundOn ? "開" : "關");
   renderRuleBar();
@@ -3944,7 +5698,9 @@ function renderStatusBar(){
     : gt === "gomoku"
       ? "五子棋・" + (state && state.gomokuFirst === "white" ? "白先" : "黑先")
       : GAME_META[gt].name) +
-    (mode === "ai" ? "・AI" + aiDiffLabel(aiDifficulty) : "");
+    (mode === "ai" || (state && state.card)
+      ? "・AI" + aiDiffLabel(state && state.card
+          ? cardAiDifficulty() : aiDifficulty) : "");
   endBtn.classList.add("hidden");
   if (!state){
     textEl.textContent = mode === "room" ? "連線中，進入房間 " + roomCode + "…" : "";
@@ -3962,6 +5718,13 @@ function renderStatusBar(){
       "・黑剩 " + countColor(state.board, "b"));
   if (state.lastAction) meta.push(state.lastAction);
   metaEl.textContent = meta.join("　");
+  if (state.card){
+    var ctext = cardStatusText();
+    if (ctext.indexOf("輪到你") === 0 || ctext === "你贏了！")
+      textEl.innerHTML = '<span class="you">' + esc(ctext) + "</span>";
+    else textEl.textContent = ctext;
+    return;
+  }
   if (state.phase === "waiting"){
     textEl.textContent = mode === "local" ? "準備開始" :
       "等對手加入（房號 " + roomCode + "）";
@@ -3982,7 +5745,7 @@ function renderStatusBar(){
     var desc = colorName(cp.c) + pieceChar(cp) + "已連吃 " + chain.count + " 子";
     if (mode === "local") textEl.textContent = "連吃中：" + seatLabel(chain.seat) + " " + desc;
     else if (me === chain.seat)
-      textEl.innerHTML = '<span class="you">連吃中！</span>' + desc + "，可吃紅圈棋（含蓋著的，吃錯會消失）";
+      textEl.innerHTML = '<span class="you">連吃中！</span>' + desc + "，可吃紅圈棋（同色只是翻開換手，吃到更大的對方棋會消失）";
     else textEl.textContent = "對方連吃中（" + desc + "）…";
     if ((mode === "local" || me === chain.seat)){
       endBtn.classList.remove("hidden");
@@ -4025,7 +5788,7 @@ function renderAll(){
   renderControls();
   renderStatusBar();
   setNotice(noticeText);
-  scheduleGhostRender();
+  scheduleRevealRender();
   maybeScheduleAI();
 }
 
@@ -4037,6 +5800,7 @@ function onCellTap(idx){
   if (gt === "checkers"){ onCheckersTap(idx); return; }
   if (gt === "chess"){ onChessTap(idx); return; }
   if (gt === "xiangqi"){ onXiangqiTap(idx); return; }
+  if (revealActive()) return; /* 連吃 2 秒顯示中，不跳字幕蓋棋 */
   if (mode === "room" && connStatus !== "online"){
     setNotice("目前離線或還在同步，先不能操作");
     return;
@@ -4130,9 +5894,13 @@ function updateLobbyGame(){
   document.getElementById("createBtn").textContent =
     "建立" + GAME_META[selectedGame].name + "房間，邀朋友來下";
   document.getElementById("localBtn").textContent =
-    "同機雙人" + GAME_META[selectedGame].name + "（一支手機輪流下）";
+    GAME_META[selectedGame].players === 4
+      ? "開始玩" + GAME_META[selectedGame].name + "（你加 3 位 AI）"
+      : "同機雙人" + GAME_META[selectedGame].name + "（一支手機輪流玩）";
   document.getElementById("aiBtn").textContent =
-    "開始跟 AI 下" + GAME_META[selectedGame].name;
+    "開始跟 AI " + (GAME_META[selectedGame].card ? "玩" : "下") +
+    GAME_META[selectedGame].name +
+    (GAME_META[selectedGame].players === 4 ? "（你加 3 位 AI）" : "");
   document.querySelectorAll("#modePicker .mode-option").forEach(function(btn){
     var active = btn.getAttribute("data-mode") === lobbyMode;
     btn.classList.toggle("active", active);
@@ -4229,6 +5997,7 @@ document.getElementById("xiangqiBoard").addEventListener("click", function(e){
   var cellEl = e.target.closest("[data-xqcell]");
   if (cellEl) onCellTap(Number(cellEl.getAttribute("data-xqcell")));
 });
+document.getElementById("cardBoard").addEventListener("click", onCardBoardClick);
 document.getElementById("ruleBar").addEventListener("click", function(e){
   var diffBtn = e.target.closest("[data-diff]");
   if (diffBtn){ setAiDifficulty(diffBtn.getAttribute("data-diff")); return; }

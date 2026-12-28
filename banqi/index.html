@@ -1590,7 +1590,7 @@ function gameStartText(g){
     return "新的一局，" + (g.gomokuFirst === "white" ? "白棋先" : "黑棋先") +
       "，由 " + seatLabel(g.turn, g) + " 先下";
   if (gt === "checkers")
-    return "新的一局，由 " + seatLabel(g.turn, g) + " 先行，把 10 顆棋全部送進對面陣地獲勝";
+    return "新的一局，由 " + seatLabel(g.turn, g) + " 先行，把 15 顆棋全部送進對面陣地獲勝";
   if (gt === "chess")
     return "新的一局，由 " + seatLabel(g.turn, g) + " 執白先行，將死對方獲勝";
   if (gt === "xiangqi")
@@ -1958,14 +1958,14 @@ var GAME_META = {
       "悔棋：按「悔棋」回到自己上一手之前（對方已回應就連同對方那手一起退，對方還沒走就只退自己那手）。連線時要對方同意（對方畫面會跳同意／拒絕）；同機雙人與跟 AI 玩直接退。次數不限，但退完（或被拒絕）要先走一步才能再提出悔棋，不能連續悔棋一直往回洗。求和與重新開局也要對方同意；認輸立刻判負。"
     ]},
   checkers: { name:"跳棋",
-    desc:"中國跳棋六角星盤，紅綠對角各 10 顆。走相鄰空位，或隔一顆棋等距跳到對面空位、連續連跳。誰先把 10 顆全部送進對面陣地就獲勝，房主執紅先行。",
+    desc:"中國跳棋六角星盤，紅綠對角各 15 顆。走相鄰空位，或跨過緊鄰的一顆棋、落到它正後方的空位，跳完可接續跨下一顆連跳。誰先把 15 顆全部送進對面陣地就獲勝，房主執紅先行。",
     rules:[
-      "六角星盤共 121 個洞，紅方在下方陣地、綠方在上方陣地，各 10 顆，房主執紅先行。",
+      "六角星盤共 121 個洞，紅方在下方陣地、綠方在上方陣地，每邊三角形營區 15 個洞、各 15 顆棋，房主執紅先行。",
       "輪流移動自己的一顆棋：走到相鄰的空洞（六個方向都可以）。",
-      "也可以跳：沿六個方向之一，隔著一顆棋（不分顏色）跳到它另一邊的空洞，落點與出發點到被跳棋的距離要相等（相鄰跳是距離 1，也可以隔著空洞等距遠跳）；出發點與被跳棋之間、被跳棋與落點之間都不能有其他棋。",
-      "跳完一步後若還能再跳，同一回合可以連續連跳：畫面會亮起下一步可跳的洞，點下去就繼續跳；不想再跳就按「結束回合」停下。連跳中只能動正在跳的那顆棋，也不能改走相鄰空位。",
+      "也可以跳：沿六個方向之一，跨過緊鄰在旁邊的一顆棋（不分顏色），落到它正後方緊鄰的空洞。只能跨緊鄰的棋：前方隔著空洞才有棋、或棋的正後方不是空洞，都不能跳過去（沒有隔空遠跳）。",
+      "跳完一步後若旁邊又有棋可跨，就接續跨下一個，同一回合連續連跳：畫面只會亮起下一步合法的落點，點下去就繼續跳；不想再跳就按「結束回合」停下。連跳中只能動正在跳的那顆棋，也不能改走相鄰空位，也不能跳回這回合已經停過的洞。",
       "前方沒有棋可跳、或被連續兩顆棋擋住去路時，那個方向就跳不過去；不能落在有棋的洞，也不能吃掉被跳過的棋。",
-      "誰先把自己的 10 顆棋全部送進對面陣地（對方的起始三角形）就獲勝。",
+      "誰先把自己的 15 顆棋全部送進對面陣地（對方的起始三角形）就獲勝。",
       "悔棋：按「悔棋」回到自己上一手之前（對方已回應就連同對方那手一起退，對方還沒走就只退自己那手）。連線時要對方同意（對方畫面會跳同意／拒絕）；同機雙人與跟 AI 玩直接退。次數不限，但退完（或被拒絕）要先走一步才能再提出悔棋，不能連續悔棋一直往回洗。求和與重新開局也要對方同意；認輸立刻判負。"
     ]},
   gomoku: { name:"五子棋",
@@ -2026,7 +2026,7 @@ var GAME_META = {
       "輪流出能壓過上一手的牌（同類別比大小，或出炸彈），或按「過」跳過。其他人都過（沒人壓得過）之後，那一手贏的人重新領出，這時可以改其他形式任意出；領出的人不能過，必須出牌。",
       "手牌出完的人依序得到名次，剩下最後一人就是最後一名；結算會列出所有人名次。",
       "點手牌選牌（可多選），按「出牌」打出；按「提示」會幫你選一手建議的牌。",
-      "手牌可自由堆疊整理：拖曳手牌任意排序（手機長按後拖、桌機直接拖；選好的多張可整組一起拖），例如把一組順子、一組鐵支先挑到一邊，零散牌依大小放另一邊。還沒輪到你也能整理，只影響你自己的畫面、不會同步給別人；出牌後剩下的牌保持你排的順序，新的一局重置。也可以按「增加牌區」把手牌分成好幾區（按一下加一區），把想出的牌組拖進各區分類；新增的牌區可以關閉，關閉後該區的牌會跳到上一區。按「依點數排／依花色排」可一鍵整理回自動排序（牌區一併清除），「方向：左至右／右至左」切換排的方向，依大小或依花色都可以由右排到左。"
+      "手牌可自由堆疊整理：拖曳手牌任意排序（手機長按後拖、桌機直接拖；選好的多張可整組一起拖），例如把一組順子、一組鐵支先挑到一邊，零散牌依大小放另一邊。還沒輪到你也能整理，只影響你自己的畫面、不會同步給別人；出牌後剩下的牌保持你排的順序，新的一局重置。也可以按「增加牌區」把手牌分成好幾區（按一下加一區），把想出的牌組拖進各區分類；新增的牌區可以關閉，關閉後該區的牌會跳到上一區。按「依點數排／依花色排」可一鍵整理回自動排序（牌區一併清除），依點數排照 A、2、3、4、5、6、7、8、9、10、J、Q、K 的順序；「方向：左至右／右至左」切換排的方向，依點數或依花色都可以由右排到左。"
     ]},
   sevens: { name:"牌七", card:true, players:4,
     desc:"四人接龍（排七，不足的人數由 AI 補）：每人 13 張，黑桃 7 先出，依花色從 7 往上（8→K）往下（6→A）接龍；不能出要蓋一張扣分，蓋牌點數少的人獲勝。",
@@ -2061,8 +2061,10 @@ function aiDiffLabel(d){
 
 /* ---------- chinese checkers geometry (121 holes, star board) ---------- */
 /* Cube coords x+y+z=0; board = union of two big triangles
-   (all coords <=4) or (all coords >=-4). Camps are the 10 holes where
-   one coord is >=5 or <=-5. Red home z>=5 (bottom), green z<=-5 (top). */
+   (all coords <=4) or (all coords >=-4). Each player's camp is the
+   15-hole triangle (rows of 1+2+3+4+5) at their corner: red is
+   z>=5 plus the z=4 row x=-4..0 (bottom), green is z<=-5 plus the
+   z=-4 row x=0..4 (top). The other four corner triangles stay empty. */
 var CHECKERS_CELLS = [], CHECKERS_INDEX = {}, CHECKERS_NEIGHBORS = [];
 var CHECKERS_DIRS = [[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]];
 (function buildCheckersBoard(){
@@ -2070,7 +2072,8 @@ var CHECKERS_DIRS = [[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]];
   for (z = -8; z <= 8; z++) for (x = -8; x <= 8; x++){
     y = -x - z;
     if (!((x <= 4 && y <= 4 && z <= 4) || (x >= -4 && y >= -4 && z >= -4))) continue;
-    camp = z >= 5 ? "red" : z <= -5 ? "green" :
+    camp = (z >= 5 || (z === 4 && x >= -4 && x <= 0)) ? "red" :
+      (z <= -5 || (z === -4 && x >= 0 && x <= 4)) ? "green" :
       (x >= 5 || x <= -5 || y >= 5 || y <= -5) ? "other" : null;
     px = Math.sqrt(3) * (x + z / 2); py = 1.5 * z;
     CHECKERS_INDEX[x + "," + z] = CHECKERS_CELLS.length;
@@ -2110,34 +2113,21 @@ function checkersProgress(board, color){
     if (board[i] === color && CHECKERS_CELLS[i].camp === target) n++;
   return n;
 }
-/* One equidistant jump from idx in each of the 6 directions: the first
-   piece met along the line (any colour, any distance k >= 1, with only
-   empty holes before it) may be jumped to the hole the same distance k
-   beyond it, provided every hole between the jumped piece and the
-   landing hole is empty and the landing hole is empty and on the board.
-   Two pieces in a row block the direction (the symmetric landing or the
-   holes before it are occupied), as does having no piece ahead.
-   Returns {landingIdx: true}. The moving piece itself must already be
-   cleared from board[idx] by the caller when simulating a chain. */
+/* One jump from idx in each of the 6 directions: only over a piece
+   in the immediately adjacent hole (any colour), landing in the
+   empty hole immediately beyond it. No equidistant long jumps over
+   empty holes: a piece further away cannot be jumped, and two pieces
+   in a row block the direction (the landing hole is occupied), as
+   does having no adjacent piece. Returns {landingIdx: true}. The
+   moving piece itself must already be cleared from board[idx] by
+   the caller when simulating a chain. */
 function checkersJumpLandings(board, idx){
-  var out = {}, cell = CHECKERS_CELLS[idx], dir, k, j, at, land;
+  var out = {}, dir, mid, land;
   for (dir = 0; dir < 6; dir++){
-    var d = CHECKERS_DIRS[dir];
-    for (k = 1; k <= 16; k++){
-      at = CHECKERS_INDEX[(cell.x + d[0] * k) + "," + (cell.z + d[1] * k)];
-      if (at === undefined) break;          /* ran off the board: no piece to jump */
-      if (!board[at]) continue;             /* empty hole before the jumped piece */
-      land = CHECKERS_INDEX[(cell.x + d[0] * 2 * k) + "," + (cell.z + d[1] * 2 * k)];
-      if (land !== undefined && !board[land]){
-        var clear = true;
-        for (j = k + 1; j < 2 * k; j++){
-          var between = CHECKERS_INDEX[(cell.x + d[0] * j) + "," + (cell.z + d[1] * j)];
-          if (between === undefined || board[between]){ clear = false; break; }
-        }
-        if (clear) out[land] = true;
-      }
-      break; /* only the first piece in this direction can be jumped */
-    }
+    mid = CHECKERS_NEIGHBORS[idx][dir];
+    if (mid < 0 || !board[mid]) continue;   /* no adjacent piece to cross */
+    land = CHECKERS_NEIGHBORS[mid][dir];
+    if (land >= 0 && !board[land]) out[land] = true;
   }
   return out;
 }
@@ -2760,6 +2750,9 @@ function doCheckersMove(from, to, path){
       var sim = draft.board.slice(); sim[from] = null;
       var loneStep = path.length === 2 &&
         CHECKERS_NEIGHBORS[from].indexOf(to) !== -1 && !sim[to];
+      for (i = 0; i < path.length; i++)
+        if (path.indexOf(path[i]) !== i)
+          return {changed:false, notice:"這一步不合規則"};
       if (!loneStep){
         for (i = 1; i < path.length; i++){
           if (!checkersJumpLandings(sim, path[i - 1])[path[i]])
@@ -2790,7 +2783,7 @@ function doCheckersMove(from, to, path){
         draft.lastMove = {type:"move", from:from, to:to, path:fullPath,
           seat:seat, at:Date.now()};
         draft.lastAction = name + " 移動一格（已進對面陣地 " +
-          checkersProgress(draft.board, color) + "/10）";
+          checkersProgress(draft.board, color) + "/15）";
         draft.drawOffer = null; draft.restartOffer = null;
         draft.turn = otherSeat(seat);
         return {changed:true, sound:"move"};
@@ -2801,11 +2794,11 @@ function doCheckersMove(from, to, path){
       seat:seat, at:Date.now()};
     draft.drawOffer = null; draft.restartOffer = null;
     var progress = checkersProgress(draft.board, color);
-    if (progress >= 10){
+    if (progress >= 15){
       draft.checkersChain = null;
       draft.phase = "finished"; draft.winner = seat;
-      draft.winReason = "10 顆棋全部進入對面陣地";
-      draft.lastAction = name + " 把 10 顆棋全部送進對面陣地，獲勝";
+      draft.winReason = "15 顆棋全部進入對面陣地";
+      draft.lastAction = name + " 把 15 顆棋全部送進對面陣地，獲勝";
       return {changed:true, sound:"win",
         sys:seatLabel(seat, draft) + " 獲勝：" + draft.winReason};
     }
@@ -2817,17 +2810,17 @@ function doCheckersMove(from, to, path){
       draft.checkersChain = {seat:seat, idx:to, jumps:jumps, path:fullPath};
       draft.turn = seat;
       draft.lastAction = name + " 連跳中（已跳 " + jumps +
-        " 步），可繼續跳或結束回合（已進對面陣地 " + progress + "/10）";
+        " 步），可繼續跳或結束回合（已進對面陣地 " + progress + "/15）";
       return {changed:true, sound:"capture",
         notice:"跳了 " + jumps + " 步，還可以連跳：點亮起的洞繼續跳，或按「結束回合」停下"};
     }
     draft.checkersChain = null;
     draft.lastAction = name + (jumps > 1 ? " 連跳 " + jumps + " 步" :
       jumps === 1 ? " 跳了一步" : " 移動一格") +
-      "（已進對面陣地 " + progress + "/10）";
+      "（已進對面陣地 " + progress + "/15）";
     draft.turn = otherSeat(seat);
     return {changed:true, sound: jumps > 1 ? "capture" : "move",
-      notice: progress >= 8 ? "快到了，已進陣地 " + progress + "/10" : ""};
+      notice: progress >= 12 ? "快到了，已進陣地 " + progress + "/15" : ""};
   });
 }
 /* Stop a 連跳 voluntarily and pass the turn. */
@@ -2842,7 +2835,7 @@ function doEndCheckersChain(){
     draft.checkersChain = null;
     draft.lastAction = draft.seats[seat].name + " 連跳 " + chain.jumps +
       " 步後結束回合（已進對面陣地 " +
-      checkersProgress(draft.board, color) + "/10）";
+      checkersProgress(draft.board, color) + "/15）";
     draft.drawOffer = null; draft.restartOffer = null;
     draft.turn = otherSeat(seat);
     return {changed:true, sound:"move", notice:""};
@@ -3783,7 +3776,10 @@ function sortCardHand(hand, gt){
     if (cardSortMode === "suit" && cardSuit(a) !== cardSuit(b))
       return cardSuit(a) - cardSuit(b);
     if (gt === "big2"){
-      var d = big2RankValue(cardRank(a)) - big2RankValue(cardRank(b));
+      /* 大老二排序照 A、2、3、4、5、6、7、8、9、10、J、Q、K 排
+         （不是照牌力大小 3…K、A、2）；同點再依花色梅花→黑桃。
+         依花色排時，花色內的點數也照這個順序。 */
+      var d = cardRank(a) - cardRank(b);
       if (d) return d;
       return cardSuitStrength(a) - cardSuitStrength(b);
     }
@@ -6846,7 +6842,7 @@ function playerCard(seat){
       state.board.forEach(function(v){ if (v === s.color) stones++; });
       html += "<span>" + stones + " 子</span>";
     } else if (gt === "checkers" && s.color)
-      html += "<span>進陣地 " + checkersProgress(state.board, s.color) + "/10</span>";
+      html += "<span>進陣地 " + checkersProgress(state.board, s.color) + "/15</span>";
     else if ((gt === "chess" || gt === "xiangqi") && s.color){
       var mine = 0;
       state.board.forEach(function(v){ if (v && v[0] === s.color) mine++; });
@@ -6956,13 +6952,13 @@ function trayHtml(seat){
     var s = state.seats[seat];
     var prog = s.color ? checkersProgress(state.board, s.color) : 0;
     var dots = "";
-    for (var i = 0; i < 10; i++)
+    for (var i = 0; i < 15; i++)
       dots += '<span style="width:17px;height:17px;border-radius:50%;display:inline-block;opacity:' +
         (i < prog ? "1" : ".25") + ";background:" +
         (s.color === "green" ? "#1e7d46" : "#c0271b") +
         ';box-shadow:inset -2px -3px 4px rgba(0,0,0,.3)"></span>';
     return '<span class="tray-label">' + esc(s.name) + " 進陣地 " + prog +
-      '/10</span><span class="tray-pieces">' + dots + "</span>";
+      '/15</span><span class="tray-pieces">' + dots + "</span>";
   }
   if (gt === "gomoku") return "";
   if (gt === "chess" || gt === "xiangqi"){
@@ -7381,7 +7377,7 @@ function renderRuleBar(){
   }
   if (gt === "checkers"){
     bar.innerHTML = '<div class="rule-label"><b>跳棋目標</b>' +
-      "<small>10 顆全部進對面陣地獲勝；隔一子等距跳，跳完可連跳或按結束回合</small></div>" +
+      "<small>15 顆全部進對面陣地獲勝；跨過緊鄰的一顆棋落到它正後方，跳完可接續跨下一個連跳，或按結束回合</small></div>" +
       '<span class="color-badge red">紅方先行</span>' + aiDiffHtml();
     return;
   }

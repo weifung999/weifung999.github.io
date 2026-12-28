@@ -425,7 +425,28 @@
     display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px;
   }
   .card-hand-zone{padding-top:2px}
-  .card-hand{padding-top:13px}
+  .card-hand{padding-top:13px;position:relative}
+  /* Free hand arrangement: drag cards into your own stacks/groups.
+     touch-action:none lets a long-press drag move in any direction
+     (a quick swipe starting on a card still scrolls, handled in JS). */
+  .card-hand .playing-card{
+    touch-action:none;cursor:grab;
+    -webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
+  }
+  .playing-card.dragging{
+    z-index:30;transition:none;cursor:grabbing;border-color:var(--gold);
+    box-shadow:0 16px 26px rgba(0,0,0,.55),0 0 0 2.5px var(--gold);
+  }
+  .playing-card.drag-group{opacity:.5}
+  .playing-card.drop-before::before,.playing-card.drop-after::after{
+    content:"";position:absolute;top:-5px;bottom:-5px;width:4px;z-index:20;
+    border-radius:99px;background:var(--gold);pointer-events:none;
+    box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 9px rgba(227,179,76,.8);
+  }
+  .playing-card.drop-before::before{left:-6px}
+  .playing-card.drop-after::after{right:-6px}
+  .chat-toggle.active{background:var(--gold);border-color:var(--gold);color:#3a2a08}
+  .hand-drag-hint{font-weight:400;font-size:12.5px;color:var(--ink-dim)}
   .card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
   .card-actions .btn{flex:1 1 auto;min-height:48px}
   .card-hint{font-size:13.5px;color:var(--ink-dim);line-height:1.6;margin:8px 2px 0}
@@ -1543,7 +1564,8 @@ var GAME_META = {
       "打完手牌後再從牌堆翻一張：能與桌上配對就收走兩張，不能配就留在桌上，然後換對方。",
       "計分：紅心/方塊 A 各 20 分，紅 2~9 依點數，紅 10/J/Q/K 各 10 分；黑桃/梅花 A 各 10 分，黑 10/J/Q/K 各 10 分，其餘黑牌 0 分。",
       "牌堆與手牌都用完就結算，桌上剩下的牌不計分，總分高的人獲勝，同分平手。",
-      "連線時朋友加入就開局，房主也可以補 AI 開局；同機雙人輪流看自己的手牌出牌。"
+      "連線時朋友加入就開局，房主也可以補 AI 開局；同機雙人輪流看自己的手牌出牌。",
+      "手牌可拖曳自由整理（手機長按後拖、桌機直接拖），只影響你自己的畫面；按「依點數排／依花色排」一鍵整理，新的一局重置。"
     ]},
   big2: { name:"大老二", card:true, players:4,
     desc:"三人或四人撲克牌（開房／開始前可選人數，不足由 AI 補）：4 人每人 13 張；3 人分 18／17／17 張，多出的 1 張隨機分配給其中一人。梅花 3 先出，牌型只有單張、對子、順子、葫蘆、鐵支、同花順（沒有同花）；鐵支與同花順是炸彈，可跨形式直接壓制，同花順＞鐵支，其他牌型只能同類別比大小，2 最大、黑桃最大花色。先出完第一名，依出完順序排名。",
@@ -1558,7 +1580,8 @@ var GAME_META = {
       "順子最小 3-4-5-6-7、最大 J-Q-K-A-2（A-2-3-4-5 不是順子），比最大張點數、再比最大張花色；葫蘆比三張同點的點數，鐵支比四條點數，同花順比法同順子。",
       "輪流出能壓過上一手的牌（同類別比大小，或出炸彈），或按「過」跳過。其他人都過（沒人壓得過）之後，那一手贏的人重新領出，這時可以改其他形式任意出；領出的人不能過，必須出牌。",
       "手牌出完的人依序得到名次，剩下最後一人就是最後一名；結算會列出所有人名次。",
-      "點手牌選牌（可多選），按「出牌」打出；按「提示」會幫你選一手建議的牌。"
+      "點手牌選牌（可多選），按「出牌」打出；按「提示」會幫你選一手建議的牌。",
+      "手牌可自由堆疊整理：拖曳手牌任意排序（手機長按後拖、桌機直接拖；選好的多張可整組一起拖），例如把一組順子、一組鐵支先挑到一邊，零散牌依大小放另一邊。還沒輪到你也能整理，只影響你自己的畫面、不會同步給別人；出牌後剩下的牌保持你排的順序，新的一局重置。按「依點數排／依花色排」可一鍵整理回自動排序。"
     ]},
   sevens: { name:"牌七", card:true, players:4,
     desc:"四人接龍（排七，不足的人數由 AI 補）：每人 13 張，黑桃 7 先出，依花色從 7 往上（8→K）往下（6→A）接龍；不能出要蓋一張扣分，蓋牌點數少的人獲勝。",
@@ -1568,7 +1591,8 @@ var GAME_META = {
       "有牌可以出就必須出；完全不能出時，選一張手牌蓋起來（蓋牌），扣該牌點數：A=1、2~10 依點數、J=11、Q=12、K=13。",
       "蓋掉的牌不會再出現，那個花色的接龍就卡在那裡，後面的牌也接不上去，選蓋哪張很重要。",
       "手牌先出完的人跳過回合，等其他人也出完或蓋完；全部結束後結算，蓋牌總點數最少的人獲勝，依點數排名。",
-      "手牌中亮金框的是現在能出的牌，點它就直接出；不能出時點一張手牌再按「蓋這張」。"
+      "手牌中亮金框的是現在能出的牌，點它就直接出；不能出時點一張手牌再按「蓋這張」。",
+      "手牌可拖曳自由整理（手機長按後拖、桌機直接拖），只影響你自己的畫面；按「依點數排／依花色排」一鍵整理，新的一局重置。"
     ]}
 };
 function gameTypeOf(s){ return s && GAME_META[s.gameType] ? s.gameType : "anqi"; }
@@ -3113,6 +3137,12 @@ var CARD_SUIT_NAMES = ["黑桃","紅心","方塊","梅花"];
 var CARD_RANK_LABEL = ["","A","2","3","4","5","6","7","8","9","10","J","Q","K"];
 var AI_CARD_NAMES = ["AI 阿花","AI 小黑","AI 老王"];
 var cardSortMode = "rank"; /* rank | suit */
+var cardHandOrders = {};   /* key -> [card ids] free arrangement, LOCAL ONLY:
+                              never written into synced state, so arranging
+                              your hand (順子/鐵支挑一邊、零散牌放一邊)
+                              only changes your own screen */
+var cardDrag = null;       /* in-progress hand-card drag, see drag section */
+var suppressCardClickUntil = 0; /* swallow the click after a drag/scroll */
 function cardSuit(id){ return Math.floor(id / 13); }
 function cardRank(id){ return id % 13 + 1; }
 function cardIsRed(id){ var s = cardSuit(id); return s === 1 || s === 2; }
@@ -3149,6 +3179,66 @@ function sortCardHand(hand, gt){
     return cardSuit(a) - cardSuit(b);
   });
   return out;
+}
+
+/* ----- free hand arrangement （自由堆疊整理，local only) -----
+   The synced hand order never changes; this is a display overlay for
+   the hand currently shown on this device. Keyed by room/game/player
+   so 同機撿紅點的兩位玩家各有自己的排法. Hands only ever shrink
+   during a deal (no game draws into the hand), so a stored order is
+   pruned as cards are played and the rest keeps the player's order;
+   a hand containing cards the stored order has never seen must be a
+   new deal, which resets to the default 點數/花色 sort. */
+function cardHandOrderKey(gt, handIdx){
+  return [mode, roomCode || "", state ? state.epoch : "", gt, handIdx].join("|");
+}
+function displayedHand(gt, handIdx, hand){
+  var key = cardHandOrderKey(gt, handIdx);
+  var stored = cardHandOrders[key];
+  if (stored){
+    var hasUnknown = hand.some(function(id){ return stored.indexOf(id) === -1; });
+    if (!hasUnknown){
+      var out = stored.filter(function(id){ return hand.indexOf(id) !== -1; });
+      if (out.length === hand.length){
+        cardHandOrders[key] = out.slice(); /* prune played cards */
+        return {ids:out, custom:true, key:key};
+      }
+    }
+    delete cardHandOrders[key]; /* new deal: back to default sort */
+  }
+  return {ids:sortCardHand(hand, gt), custom:false, key:key};
+}
+/* The hand shown on this screen right now (mine, or the current
+   player in 同機撿紅點), with its display order. */
+function currentDisplayedHandInfo(){
+  if (!state || !state.card) return null;
+  var gt = gameTypeOf(state);
+  var handIdx = mode === "local" && gt === "fishing"
+    ? state.card.turn : myCardPlayerIndex();
+  if (handIdx === null || handIdx === undefined ||
+      !state.card.players[handIdx]) return null;
+  var hand = state.card.players[handIdx].hand;
+  var disp = displayedHand(gt, handIdx, hand);
+  return {gt:gt, handIdx:handIdx, hand:hand,
+    ids:disp.ids, custom:disp.custom, key:disp.key};
+}
+/* Move `moving` (ids, kept in their current relative order) to
+   insertion point insertAt, expressed in the original ids coords. */
+function moveCardsInOrder(ids, moving, insertAt){
+  var rest = ids.filter(function(id){ return moving.indexOf(id) === -1; });
+  var at = ids.slice(0, insertAt).filter(function(id){
+    return moving.indexOf(id) === -1;
+  }).length;
+  return rest.slice(0, at).concat(moving, rest.slice(at));
+}
+/* Cards that travel together when `id` is dragged: in 大老二 a
+   multi-selection drags as one group （先選好一組順/鐵支再整組拖到一邊）,
+   otherwise just the one card. */
+function dragGroupFor(info, id){
+  if (info.gt === "big2" && cardSelected.length > 1 &&
+      cardSelected.indexOf(id) !== -1)
+    return info.ids.filter(function(x){ return cardSelected.indexOf(x) !== -1; });
+  return [id];
 }
 
 /* ----- 撿紅點 scoring / pairing ----- */
@@ -4093,6 +4183,10 @@ function cardStatusText(){
 function renderCardBoard(){
   var el = document.getElementById("cardBoard");
   if (!el) return;
+  /* While a hand card is being dragged, keep the DOM (and the card
+     under the finger) intact; the drop/cancel re-renders and catches
+     up with any AI/opponent move that arrived meanwhile. */
+  if (cardDrag && cardDrag.active) return;
   if (!state || !state.card){
     el.innerHTML = '<p class="card-empty">準備牌桌中…</p>';
     return;
@@ -4234,22 +4328,35 @@ function renderCardBoard(){
     html += "<span>觀戰中，手牌不公開</span></div>";
   } else {
     var handPlayer = card.players[handIdx];
+    var disp = displayedHand(gt, handIdx, handPlayer.hand);
     html += "<span>" + esc(handPlayer.name) + " 的手牌（" +
-      handPlayer.hand.length + " 張，已依" +
-      (cardSortMode === "rank" ? "點數" : "花色") + "排序）</span>" +
-      '<button type="button" class="chat-toggle" data-card-action="sort">' +
-      "改依" + (cardSortMode === "rank" ? "花色" : "點數") + "排</button></div>";
+      handPlayer.hand.length + " 張" +
+      (disp.custom ? "・自由整理" :
+        "・依" + (cardSortMode === "rank" ? "點數" : "花色") + "排序") +
+      "）</span>" +
+      '<button type="button" class="chat-toggle' +
+      (!disp.custom && cardSortMode === "rank" ? " active" : "") +
+      '" data-card-action="sort-rank" aria-pressed="' +
+      (!disp.custom && cardSortMode === "rank") + '">依點數排</button>' +
+      '<button type="button" class="chat-toggle' +
+      (!disp.custom && cardSortMode === "suit" ? " active" : "") +
+      '" data-card-action="sort-suit" aria-pressed="' +
+      (!disp.custom && cardSortMode === "suit") + '">依花色排</button>' +
+      '<span class="hand-drag-hint">拖曳自由整理（手機長按後拖，只影響你的畫面）</span></div>';
     var legalSevens = gt === "sevens" && myTurn
       ? sevensLegalMoves(card, handPlayer.hand) : [];
     html += '<div class="card-row card-hand">';
     if (!handPlayer.hand.length)
       html += '<span class="card-empty">手牌出完了</span>';
-    sortCardHand(handPlayer.hand, gt).forEach(function(id){
+    disp.ids.forEach(function(id){
       var selected = gt === "fishing"
         ? fishingSel.hand === id
         : cardSelected.indexOf(id) !== -1;
       html += playingCardHtml(id, {
-        attr: myTurn ? 'data-card-hand="' + id + '"' : "",
+        /* Always a button so the hand can be rearranged any time,
+           even while waiting for others; click-to-select/play is
+           still gated on myTurn in onCardBoardClick. */
+        attr: 'data-card-hand="' + id + '" data-hand-drag="1"',
         selected: selected,
         playable: gt === "sevens" && legalSevens.indexOf(id) !== -1,
         dim: gt === "sevens" && myTurn && legalSevens.length &&
@@ -4313,12 +4420,16 @@ function renderCardBoard(){
   el.innerHTML = html;
 }
 function onCardBoardClick(e){
+  if (Date.now() < suppressCardClickUntil) return; /* click after a drag */
   var actionBtn = e.target.closest("[data-card-action]");
   if (actionBtn && !actionBtn.disabled){
     var action = actionBtn.getAttribute("data-card-action");
     if (action === "fill-ai"){ doFillAi(); return; }
-    if (action === "sort"){
-      cardSortMode = cardSortMode === "rank" ? "suit" : "rank";
+    if (action === "sort-rank" || action === "sort-suit"){
+      /* One-tap tidy: drop the free arrangement, sort by 點數/花色. */
+      cardSortMode = action === "sort-rank" ? "rank" : "suit";
+      var info = currentDisplayedHandInfo();
+      if (info) delete cardHandOrders[info.key];
       renderBoard();
       return;
     }
@@ -4414,6 +4525,197 @@ function onCardBoardClick(e){
       setNotice(cardLabel(id) + " 現在接不上，點亮金框的牌出牌");
     }
   }
+}
+
+/* ----- hand drag-to-arrange （自由堆疊） -----
+   Mouse/pen: drag starts after a few px. Touch: long-press (240ms)
+   starts the drag, so a tap still selects/plays and a quick swipe
+   starting on a card scrolls the page instead (touch-action:none on
+   hand cards means we do that scroll manually). The dragged card
+   follows the finger, a gold bar marks the drop slot, and dropping
+   commits the new order locally — it is never synced. In 大老二 a
+   multi-selected set drags as one group. Alt+←/→ does the same from
+   the keyboard. */
+function handCardEls(){
+  return Array.prototype.slice.call(
+    document.querySelectorAll(".card-hand [data-hand-drag]"));
+}
+function clearDropMarks(){
+  handCardEls().forEach(function(el){
+    el.classList.remove("drop-before", "drop-after");
+  });
+}
+function scrollFromHandDrag(dx, dy){
+  var board = document.getElementById("cardBoard");
+  if (document.body.classList.contains("expanded") && board){
+    /* Rotated landscape: the board's local down points at the
+       phone's left edge, so horizontal finger movement scrolls. */
+    if (document.body.classList.contains("rotated")) board.scrollTop += dx;
+    else board.scrollTop -= dy;
+  } else {
+    window.scrollBy(0, -dy);
+  }
+}
+function activateCardDrag(){
+  var d = cardDrag;
+  if (!d || d.active || d.scrolling) return;
+  if (!d.el.isConnected){ cardDrag = null; return; }
+  var info = currentDisplayedHandInfo();
+  if (!info || info.key !== d.key || info.ids.indexOf(d.id) === -1){
+    cardDrag = null; return;
+  }
+  d.ids = info.ids.slice();
+  d.group = dragGroupFor(info, d.id);
+  d.insertAt = info.ids.indexOf(d.id);
+  d.active = true;
+  try{ d.el.setPointerCapture(d.pointerId); }catch(err){ /* optional */ }
+  d.el.classList.add("dragging");
+  handCardEls().forEach(function(el){
+    var id = Number(el.getAttribute("data-card-hand"));
+    if (id !== d.id && d.group.indexOf(id) !== -1)
+      el.classList.add("drag-group");
+  });
+  if (navigator.vibrate) navigator.vibrate(12);
+  updateCardDragVisual(d.lastX, d.lastY);
+}
+/* Insertion index (original ids coords) nearest the pointer. Points
+   are the gaps before/after each non-dragged card, so wrapped rows
+   work: the end of one row and the start of the next are two points
+   for the same index. Dragged-group cards are excluded — their rects
+   follow the finger and would pin the slot to themselves. */
+function cardDropIndex(x, y){
+  var d = cardDrag, best = null, bestScore = Infinity;
+  handCardEls().forEach(function(el, i){
+    var id = Number(el.getAttribute("data-card-hand"));
+    if (d.group.indexOf(id) !== -1) return;
+    var r = el.getBoundingClientRect(), cy = r.top + r.height / 2;
+    [[r.left - 3, i], [r.right + 3, i + 1]].forEach(function(pt){
+      var dx = x - pt[0], dy = y - cy;
+      var score = dx * dx + dy * dy * 2.25;
+      if (score < bestScore){ bestScore = score; best = pt[1]; }
+    });
+  });
+  return best === null ? d.ids.indexOf(d.id) : best;
+}
+function updateCardDragVisual(x, y){
+  var d = cardDrag;
+  if (!d || !d.active) return;
+  var vx = x - d.startX, vy = y - d.startY, lx = vx, ly = vy;
+  if (document.body.classList.contains("expanded") &&
+      document.body.classList.contains("rotated")){
+    lx = vy; ly = -vx; /* local axes are rotated 90° on screen */
+  }
+  var lift = d.el.classList.contains("selected") ? -11 : 0;
+  d.el.style.transform =
+    "translate(" + lx + "px," + (ly + lift) + "px) scale(1.06)";
+  d.insertAt = cardDropIndex(x, y);
+  clearDropMarks();
+  var next = moveCardsInOrder(d.ids, d.group, d.insertAt);
+  var unchanged = next.length === d.ids.length &&
+    next.every(function(id, i){ return id === d.ids[i]; });
+  if (unchanged) return;
+  var els = handCardEls();
+  if (d.insertAt < els.length) els[d.insertAt].classList.add("drop-before");
+  else if (els.length) els[els.length - 1].classList.add("drop-after");
+}
+function endCardDrag(commit){
+  var d = cardDrag;
+  if (!d) return;
+  if (d.timer){ clearTimeout(d.timer); d.timer = null; }
+  var wasActive = d.active;
+  if (wasActive && commit){
+    var info = currentDisplayedHandInfo();
+    var stillMine = info && info.key === d.key &&
+      d.group.every(function(id){ return info.hand.indexOf(id) !== -1; });
+    if (stillMine){
+      var next = moveCardsInOrder(d.ids, d.group, d.insertAt);
+      var changed = next.some(function(id, i){ return id !== d.ids[i]; });
+      if (changed) cardHandOrders[d.key] = next;
+    }
+  }
+  if (wasActive || d.scrolling)
+    suppressCardClickUntil = Date.now() + 400;
+  cardDrag = null;
+  if (wasActive) renderBoard(); /* also catches up deferred renders */
+}
+function onCardHandPointerDown(e){
+  if (cardDrag) return;
+  if (e.button !== undefined && e.button !== 0) return;
+  var el = e.target.closest("[data-hand-drag]");
+  if (!el) return;
+  var info = currentDisplayedHandInfo();
+  if (!info) return;
+  var id = Number(el.getAttribute("data-card-hand"));
+  if (info.ids.indexOf(id) === -1) return;
+  cardDrag = {
+    pointerId:e.pointerId, pointerType:e.pointerType || "mouse",
+    id:id, group:dragGroupFor(info, id), el:el, key:info.key,
+    ids:info.ids.slice(), insertAt:info.ids.indexOf(id),
+    startX:e.clientX, startY:e.clientY,
+    lastX:e.clientX, lastY:e.clientY,
+    active:false, scrolling:false, timer:null
+  };
+  if (cardDrag.pointerType === "touch")
+    cardDrag.timer = setTimeout(activateCardDrag, 240);
+}
+function onCardHandPointerMove(e){
+  var d = cardDrag;
+  if (!d || e.pointerId !== d.pointerId) return;
+  if (d.pointerType !== "touch" && e.buttons === 0){
+    endCardDrag(false); /* pointerup happened outside the window */
+    return;
+  }
+  var dx = e.clientX - d.lastX, dy = e.clientY - d.lastY;
+  var dist = Math.hypot(e.clientX - d.startX, e.clientY - d.startY);
+  if (d.scrolling){
+    e.preventDefault();
+    scrollFromHandDrag(dx, dy);
+  } else if (!d.active){
+    if (d.pointerType === "touch" && dist > 10){
+      if (d.timer){ clearTimeout(d.timer); d.timer = null; }
+      d.scrolling = true;
+      e.preventDefault();
+      scrollFromHandDrag(dx, dy);
+    } else if (d.pointerType !== "touch" && dist > 6){
+      activateCardDrag();
+      if (cardDrag && cardDrag.active){
+        e.preventDefault();
+        updateCardDragVisual(e.clientX, e.clientY);
+      }
+    }
+  } else {
+    e.preventDefault();
+    updateCardDragVisual(e.clientX, e.clientY);
+  }
+  if (cardDrag){ d.lastX = e.clientX; d.lastY = e.clientY; }
+}
+function onCardHandPointerUp(e){
+  if (!cardDrag || e.pointerId !== cardDrag.pointerId) return;
+  endCardDrag(true);
+}
+function onCardHandPointerCancel(e){
+  if (!cardDrag || e.pointerId !== cardDrag.pointerId) return;
+  endCardDrag(false);
+}
+function onCardHandKeyDown(e){
+  if (!e.altKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+  var el = e.target.closest("[data-hand-drag]");
+  if (!el) return;
+  var info = currentDisplayedHandInfo();
+  if (!info) return;
+  var id = Number(el.getAttribute("data-card-hand"));
+  if (info.ids.indexOf(id) === -1) return;
+  e.preventDefault();
+  var group = dragGroupFor(info, id);
+  var first = info.ids.indexOf(group[0]);
+  var last = info.ids.indexOf(group[group.length - 1]);
+  var insertAt = e.key === "ArrowLeft" ? first - 1 : last + 2;
+  if (insertAt < 0 || insertAt > info.ids.length) return;
+  cardHandOrders[info.key] = moveCardsInOrder(info.ids, group, insertAt);
+  renderBoard();
+  var again = document.querySelector(
+    '.card-hand [data-card-hand="' + id + '"]');
+  if (again) again.focus();
 }
 
 /* ===================== AI opponent ===================== */
@@ -6680,6 +6982,15 @@ document.getElementById("xiangqiBoard").addEventListener("click", function(e){
   if (cellEl) onCellTap(Number(cellEl.getAttribute("data-xqcell")));
 });
 document.getElementById("cardBoard").addEventListener("click", onCardBoardClick);
+document.getElementById("cardBoard").addEventListener("pointerdown", onCardHandPointerDown);
+document.getElementById("cardBoard").addEventListener("keydown", onCardHandKeyDown);
+document.getElementById("cardBoard").addEventListener("contextmenu", function(e){
+  if (e.target.closest("[data-hand-drag]")) e.preventDefault();
+});
+window.addEventListener("pointermove", onCardHandPointerMove, {passive:false});
+window.addEventListener("pointerup", onCardHandPointerUp);
+window.addEventListener("pointercancel", onCardHandPointerCancel);
+window.addEventListener("blur", function(){ endCardDrag(false); });
 document.getElementById("ruleBar").addEventListener("click", function(e){
   var diffBtn = e.target.closest("[data-diff]");
   if (diffBtn){ setAiDifficulty(diffBtn.getAttribute("data-diff")); return; }

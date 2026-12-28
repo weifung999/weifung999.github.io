@@ -230,6 +230,226 @@
   details.rules summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}
   details.rules ul{margin:8px 0 4px;padding-left:20px;line-height:1.85;font-size:14.5px;color:var(--ink)}
   .foot-note{color:var(--ink-dim);font-size:12.5px;line-height:1.7;margin-top:14px;text-align:center}
+
+  /* ---------- game picker (lobby) ---------- */
+  :root{--stage-w:100dvw;--stage-h:100dvh;--side-w:292px}
+  .game-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .game-option{
+    border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--ink);
+    border-radius:14px;padding:10px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:96px;
+  }
+  .game-option b{font-size:17px}
+  .game-option small{color:var(--ink-dim);font-size:12px;line-height:1.35}
+  .game-option.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);background:rgba(227,179,76,.14)}
+  .game-icon{height:40px;display:flex;align-items:center;justify-content:center;gap:4px}
+  .game-icon .mini-disc{width:34px;height:34px;font-size:18px}
+  .dot-icon{width:22px;height:22px;border-radius:50%;display:inline-block;box-shadow:0 2px 5px rgba(0,0,0,.4), inset -3px -4px 6px rgba(0,0,0,.3), inset 3px 4px 6px rgba(255,255,255,.35)}
+  .dot-icon.red{background:radial-gradient(circle at 35% 30%,#ff8a7a,#c0271b 65%)}
+  .dot-icon.green{background:radial-gradient(circle at 35% 30%,#7ee2a8,#1e7d46 65%)}
+  .dot-icon.black{background:radial-gradient(circle at 35% 30%,#6b6259,#26221d 65%)}
+  .dot-icon.white{background:radial-gradient(circle at 35% 30%,#ffffff,#e8dcbc 70%)}
+  .game-desc{color:var(--ink-dim);font-size:13.5px;line-height:1.65;margin:10px 2px 14px}
+  .first-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 14px}
+  .first-row>span{font-weight:700;font-size:15px}
+  .first-row small{color:var(--ink-dim);font-size:12.5px}
+  .first-row .segmented button{min-height:40px;padding:5px 18px}
+  @media (max-width:420px){ .game-option b{font-size:16px} .game-option small{font-size:11.5px} }
+
+  /* ---------- room layout: portrait order via flex, wrappers dissolve ---------- */
+  #room{display:flex;flex-direction:column}
+  #room.hidden{display:none!important}
+  .room-layout,.board-col,.side-col{display:contents}
+  .room-bar{order:1}.players{order:2}.status{order:3}.last-action{order:4}
+  .rule-bar{order:5}#trayTop{order:6}.game-board-wrap{order:7}#trayBottom{order:8}
+  .chain-bar{order:9}.notice{order:10}#bannerSlot{order:11}.controls{order:12}
+  .chat{order:13}details.rules{order:14}.foot-note{order:15}
+  .expand-btn{background:var(--gold);border-color:var(--gold);color:#3a2a08;font-weight:900}
+  .chat-toggle{min-height:34px;border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--ink);border-radius:99px;padding:4px 13px;font-size:13px;font-weight:700}
+  body.chat-collapsed .chat-msgs,body.chat-collapsed .chat .quick,body.chat-collapsed .chat-form{display:none}
+  .color-badge.green{background:#1e7d46;color:#fff}
+  .color-badge.white{background:#f4ecd9;color:#2a251c;border:1px solid rgba(0,0,0,.25)}
+  .board-wrap{container-type:inline-size}
+  .piece{font-size:7.2cqw}
+  .piece.down{font-size:4.8cqw}
+  .chain-badge{font-size:2.7cqw}
+
+  /* ---------- gomoku ---------- */
+  .gomoku-board{
+    position:relative;width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;
+    background:linear-gradient(145deg,#e6ba82,#d3a05f);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .gomoku-board::before{
+    content:"";position:absolute;inset:3.333%;pointer-events:none;
+    background-image:
+      linear-gradient(to right, rgba(110,70,30,.85) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(110,70,30,.85) 1px, transparent 1px);
+    background-size:calc((100% - 1px)/14) calc((100% - 1px)/14);
+  }
+  .gomoku-board::after{
+    content:"";position:absolute;inset:3.333%;pointer-events:none;
+    background-image:
+      radial-gradient(circle at 21.43% 21.43%, #7d5226 0 4px, transparent 5px),
+      radial-gradient(circle at 50% 21.43%, #7d5226 0 4px, transparent 5px),
+      radial-gradient(circle at 78.57% 21.43%, #7d5226 0 4px, transparent 5px),
+      radial-gradient(circle at 21.43% 50%, #7d5226 0 4px, transparent 5px),
+      radial-gradient(circle at 50% 50%, #7d5226 0 4px, transparent 5px),
+      radial-gradient(circle at 78.57% 50%, #7d5226 0 4px, transparent 5px),
+      radial-gradient(circle at 21.43% 78.57%, #7d5226 0 4px, transparent 5px),
+      radial-gradient(circle at 50% 78.57%, #7d5226 0 4px, transparent 5px),
+      radial-gradient(circle at 78.57% 78.57%, #7d5226 0 4px, transparent 5px);
+  }
+  .gomoku-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(15,1fr);grid-template-rows:repeat(15,1fr);z-index:1}
+  .gcell{display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+  .stone{width:88%;height:88%;border-radius:50%;pointer-events:none;position:relative;box-shadow:0 2px 5px rgba(60,35,5,.5)}
+  .stone.black{background:radial-gradient(circle at 35% 30%,#6b6259,#26221d 60%,#0d0b09)}
+  .stone.white{background:radial-gradient(circle at 35% 30%,#ffffff,#f4ecd9 60%,#cfc3a5);border:1px solid #b8a888}
+  .gcell.last .stone::after{content:"";position:absolute;inset:36%;border-radius:50%;background:var(--gold);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+  .gcell.win .stone{box-shadow:0 0 0 3px var(--danger),0 2px 6px rgba(60,35,5,.55)}
+
+  /* ---------- chinese checkers ---------- */
+  .checkers-board{
+    position:relative;width:100%;aspect-ratio:22.4/25.6;border-radius:8px;overflow:hidden;
+    background:linear-gradient(150deg,#e6ba82,#cf9a58);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .checkers-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .hole{
+    position:absolute;width:6.7%;aspect-ratio:1;transform:translate(-50%,-50%);
+    border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;
+    background:radial-gradient(circle at 42% 38%, #a8743c, #7d5226 78%);
+    box-shadow:inset 0 2px 4px rgba(40,20,0,.65), inset 0 -1px 2px rgba(255,240,210,.5);
+  }
+  .hole.camp-red{box-shadow:inset 0 2px 4px rgba(40,20,0,.6), 0 0 0 2px rgba(192,39,27,.55)}
+  .hole.camp-green{box-shadow:inset 0 2px 4px rgba(40,20,0,.6), 0 0 0 2px rgba(30,125,70,.6)}
+  .hole.camp-other{box-shadow:inset 0 2px 4px rgba(40,20,0,.55), 0 0 0 1.5px rgba(110,70,30,.35)}
+  .checker{
+    width:90%;height:90%;margin:5%;border-radius:50%;pointer-events:none;
+    box-shadow:0 3px 6px rgba(60,35,5,.5), inset 0 0 0 2px rgba(255,255,255,.25), inset -3px -5px 8px rgba(0,0,0,.3);
+  }
+  .checker.red{background:radial-gradient(circle at 35% 30%,#ff8a7a,#c0271b 62%,#8f1a10)}
+  .checker.green{background:radial-gradient(circle at 35% 30%,#7ee2a8,#1e7d46 62%,#145c32)}
+  .hole.selected .checker{transform:scale(1.14);box-shadow:0 6px 12px rgba(60,35,5,.55),0 0 0 3px var(--gold)}
+  .hole.dest{box-shadow:inset 0 2px 4px rgba(40,20,0,.6),0 0 0 3px var(--gold)}
+  .hole.dest::after{content:"";position:absolute;inset:36%;border-radius:50%;background:var(--gold)}
+  .hole.path{box-shadow:inset 0 2px 4px rgba(40,20,0,.6),0 0 0 2.5px rgba(227,179,76,.85)}
+  .hole.last-to{box-shadow:inset 0 2px 4px rgba(40,20,0,.6),0 0 0 3px #fff2cf}
+
+  /* ---------- expanded landscape: fill the phone, side chat ---------- */
+  body.expanded{overflow:hidden;height:100dvh}
+  body.expanded.chat-collapsed{--side-w:178px}
+  body.expanded main{
+    position:fixed;left:50%;top:50%;width:var(--stage-w);height:var(--stage-h);
+    max-width:none;margin:0;padding:8px;overflow:hidden;
+    transform:translate(-50%,-50%);
+  }
+  body.expanded.rotated main{transform:translate(-50%,-50%) rotate(90deg)}
+  body.expanded #room{height:100%}
+  body.expanded .room-layout{
+    display:grid;height:100%;gap:10px;
+    grid-template-columns:minmax(0,1fr) var(--side-w);
+  }
+  body.expanded .board-col{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-width:0;min-height:0;position:relative;gap:2px;
+  }
+  body.expanded .side-col{
+    display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;gap:6px;
+  }
+  body.expanded .room-bar{margin:0}
+  body.expanded .players{margin:0;gap:6px}
+  body.expanded .player{padding:7px 9px;border-radius:11px}
+  body.expanded .player .pname{font-size:15px}
+  body.expanded .player .pmeta{font-size:12px}
+  body.expanded .status{font-size:16px;min-height:0;margin:0}
+  body.expanded .last-action{font-size:12.5px;min-height:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.expanded .rule-bar{margin:0;padding:6px 8px 6px 11px}
+  body.expanded .rule-label b{font-size:14px}
+  body.expanded .rule-label small{font-size:11.5px}
+  body.expanded .segmented button{min-height:36px;padding:4px 16px;font-size:15px}
+  body.expanded .controls{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  body.expanded .controls .btn{min-height:38px;padding:6px 8px;font-size:14px}
+  body.expanded .chat{margin:0;flex:1;min-height:110px;display:flex;flex-direction:column}
+  body.expanded .chat-msgs{flex:1;height:auto;min-height:0}
+  body.expanded .chat-head{padding:8px 12px 4px}
+  body.expanded .quick{padding:2px 10px 6px}
+  body.expanded .quick button{min-height:32px;padding:3px 10px;font-size:13px}
+  body.expanded .chat-form{padding:8px 10px}
+  body.expanded .chat-form input{min-height:42px}
+  body.expanded .chat-form .btn{min-height:42px}
+  body.expanded details.rules,body.expanded .foot-note{display:none}
+  body.expanded .tray{min-height:28px;padding:2px}
+  body.expanded .mini-disc{width:22px;height:22px;font-size:12px}
+  body.expanded .board-wrap{padding:8px}
+  body[data-game="anqi"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 76px)*2))}
+  body[data-game="anqi"].expanded .tray{width:min(100%,calc((var(--stage-h) - 76px)*2))}
+  body[data-game="gomoku"].expanded .game-board-wrap{width:min(100%,calc(var(--stage-h) - 16px))}
+  body[data-game="checkers"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 76px)*0.875))}
+  body[data-game="checkers"].expanded .tray{width:min(100%,calc((var(--stage-h) - 76px)*0.875))}
+  body.expanded .notice{
+    position:absolute;left:50%;bottom:52px;transform:translateX(-50%);z-index:5;
+    margin:0;max-width:94%;background:rgba(10,35,28,.88);color:#ffd98a;
+    padding:6px 14px;border-radius:99px;font-size:14px;pointer-events:none;text-align:center;
+  }
+  body.expanded .notice:empty{display:none}
+  body.expanded .chain-bar{
+    position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:6;
+    margin:0;width:min(94%,560px);
+  }
+  body.expanded #bannerSlot{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:7;width:min(94%,560px)}
+  body.expanded #bannerSlot .banner{margin:0}
+  body.expanded.chat-collapsed .chat{flex:0 0 auto;min-height:0}
+  body.expanded.chat-collapsed .players{grid-template-columns:1fr 1fr}
+  body.expanded.chat-collapsed .vs{display:none}
+  body.expanded.chat-collapsed .controls{grid-template-columns:1fr 1fr}
+  body.expanded.chat-collapsed .rule-bar{flex-direction:column;align-items:stretch}
+  body.expanded.chat-collapsed .segmented button{flex:1;padding:4px 6px}
+  body.expanded.chat-collapsed #copyCodeBtn,body.expanded.chat-collapsed #connText{display:none}
+  body.expanded.chat-collapsed .status{font-size:14px}
+  body.expanded.chat-collapsed .room-code b{font-size:18px}
+  body.expanded.chat-collapsed .rule-label{display:none}
+  body.expanded.chat-collapsed .rule-bar{padding:4px}
+  body.expanded.chat-collapsed .player{padding:5px 7px}
+  body.expanded #copyCodeBtn{display:none}
+  body.expanded .room-code{font-size:13px}
+  body.expanded .room-code b{font-size:19px;letter-spacing:.18em}
+  body.expanded .expand-btn{padding:6px 10px}
+  body.expanded .conn{font-size:12px}
+  body.expanded main{container-type:size}
+  body.expanded .tray{flex-wrap:nowrap}
+  body.expanded .tray .tray-pieces{flex-wrap:nowrap}
+  body.expanded .tray .tray-label{white-space:nowrap}
+  body[data-game="checkers"].expanded .tray{width:min(100%,360px)}
+  @container (max-height:460px){
+    body.expanded .last-action{display:none}
+    body.expanded .quick{display:none}
+    body.expanded .rule-label small{display:none}
+    body.expanded .chat{min-height:0}
+    body.expanded .chat-head{padding:6px 12px 2px}
+    body.expanded .chat-head .hint{display:none}
+    body.expanded .chat-msgs{padding:4px 10px}
+    body.expanded .chat-form{padding:6px 8px}
+    body.expanded .chat-form input{min-height:38px}
+    body.expanded .chat-form .btn{min-height:38px}
+    body.expanded .side-col{gap:4px}
+    body.expanded .controls{display:flex;flex-wrap:nowrap;gap:4px}
+    body.expanded .controls .btn{flex:1 1 auto;white-space:nowrap}
+    body.expanded.chat-collapsed .controls{display:grid;grid-template-columns:1fr 1fr}
+    body.expanded .player{padding:5px 8px}
+    body.expanded .player .pmeta span:not(.color-badge){display:none}
+    body.expanded .rule-bar{padding:4px 8px 4px 11px}
+    body.expanded .status{font-size:14px}
+    body.expanded .side-col{gap:3px}
+    body.expanded .expand-btn{min-height:34px}
+    body.expanded .segmented button{min-height:32px}
+    body.expanded .controls .btn{min-height:32px;font-size:12.5px;padding:4px 2px}
+    body.expanded .chat-head{padding:4px 12px 0}
+    body.expanded .chat-form input{min-height:36px}
+    body.expanded .chat-form .btn{min-height:36px}
+    body.expanded .player{padding:4px 8px}
+    body.expanded .player .pname{font-size:14px}
+    body.expanded .player .pmeta{margin-top:0}
+  }
 </style>
 </head>
 <body>
@@ -242,8 +462,34 @@
       <span class="big-disc black">將</span>
     </div>
     <h1>暗棋對戰</h1>
-    <p class="sub">兩人連線翻棋，棋盤下面還能聊天</p>
+    <p class="sub">暗棋、跳棋、五子棋，兩人連線邊下邊聊</p>
     <div class="lobby-card">
+      <div class="field">
+        <label>選擇遊戲（開房時選，加入的朋友會自動進入同一款）</label>
+        <div class="game-picker" id="gamePicker" role="group" aria-label="選擇遊戲">
+          <button type="button" class="game-option active" data-game="anqi" aria-pressed="true">
+            <span class="game-icon"><span class="mini-disc red">帥</span><span class="mini-disc black">將</span></span>
+            <b>暗棋</b><small>翻棋吃子</small>
+          </button>
+          <button type="button" class="game-option" data-game="checkers" aria-pressed="false">
+            <span class="game-icon"><span class="dot-icon red"></span><span class="dot-icon green"></span></span>
+            <b>跳棋</b><small>六角星盤連跳</small>
+          </button>
+          <button type="button" class="game-option" data-game="gomoku" aria-pressed="false">
+            <span class="game-icon"><span class="dot-icon black"></span><span class="dot-icon white"></span></span>
+            <b>五子棋</b><small>15×15 五連珠</small>
+          </button>
+        </div>
+      </div>
+      <p class="game-desc" id="gameDesc"></p>
+      <div class="first-row hidden" id="gomokuFirstRow">
+        <span>先手</span>
+        <div class="segmented" id="gomokuFirstSeg" role="group" aria-label="五子棋先手">
+          <button type="button" data-first="black" class="active" aria-pressed="true">黑先</button>
+          <button type="button" data-first="white" aria-pressed="false">白先</button>
+        </div>
+        <small>房主執黑、對手執白</small>
+      </div>
       <div class="field">
         <label for="nameInput">你的暱稱（聊天和棋局都會顯示）</label>
         <input id="nameInput" type="text" maxlength="12" placeholder="例如：阿舫" autocomplete="nickname">
@@ -261,83 +507,65 @@
       <div class="or">還沒約到人？</div>
       <button class="btn local-btn" id="localBtn" type="button">同機雙人（一支手機輪流下）</button>
     </div>
-    <p class="lobby-note">玩法：32 隻棋蓋著洗牌，輪流翻一隻或走一步。第一隻翻到什麼顏色，翻的人就執那個顏色。將帥最大、兵卒最小，但兵卒可以吃將帥；炮要隔一隻棋才能跳吃，而且什麼都吃得動。</p>
+    <p class="lobby-note">三款遊戲共用同一套房號與對話視窗：開房的人選遊戲，把 4 位數房號告訴朋友，朋友輸入房號就會自動進入同一款遊戲，不用再選。進房後按「放大橫式」，棋盤會轉橫式塞滿手機。</p>
   </section>
 
   <!-- Room -->
   <section id="room" class="hidden">
-    <div class="room-bar">
-      <span class="room-code" id="roomCodeLabel">房號<b id="roomCodeText">----</b></span>
-      <button class="btn small" id="copyCodeBtn" type="button">複製房號</button>
-      <span class="conn" id="connLabel"><span class="dot"></span><span id="connText">連線中…</span></span>
-    </div>
-
-    <div class="players" id="playersBar"></div>
-    <p class="status" id="statusText" role="status"></p>
-    <p class="last-action" id="lastAction"></p>
-
-    <div class="rule-bar">
-      <div class="rule-label">
-        <b>吃子規則</b>
-        <small id="ruleHint">單吃：吃一子換對方</small>
+   <div class="room-layout">
+    <div class="board-col">
+      <div class="tray" id="trayTop"></div>
+      <div class="board-wrap game-board-wrap" id="anqiWrap"><div class="board" id="board" role="grid" aria-label="暗棋棋盤"></div></div>
+      <div class="board-wrap game-board-wrap hidden" id="gomokuWrap"><div class="gomoku-board"><div class="gomoku-grid" id="gomokuBoard" role="grid" aria-label="五子棋棋盤"></div></div></div>
+      <div class="board-wrap game-board-wrap hidden" id="checkersWrap"><div class="checkers-board" id="checkersBoard" role="grid" aria-label="跳棋棋盤"></div></div>
+      <div class="tray" id="trayBottom"></div>
+      <div class="chain-bar hidden" id="chainBar">
+        <p id="chainText"></p>
+        <button class="btn primary" id="endChainBtn" type="button">結束回合</button>
       </div>
-      <div class="segmented" role="group" aria-label="切換單吃或連吃">
-        <button type="button" id="modeSingleBtn" data-capture-mode="single" aria-pressed="true">單吃</button>
-        <button type="button" id="modeChainBtn" data-capture-mode="chain" aria-pressed="false">連吃</button>
+      <p class="notice" id="notice" role="status"></p>
+      <div id="bannerSlot"></div>
+    </div>
+    <aside class="side-col">
+      <div class="room-bar">
+        <span class="room-code" id="roomCodeLabel">房號<b id="roomCodeText">----</b></span>
+        <button class="btn small" id="copyCodeBtn" type="button">複製房號</button>
+        <button class="btn small expand-btn" id="expandBtn" type="button" aria-pressed="false">⤢ 放大橫式</button>
+        <span class="conn" id="connLabel"><span class="dot"></span><span id="connText">連線中…</span></span>
       </div>
-    </div>
-
-    <div class="tray" id="trayTop"></div>
-    <div class="board-wrap"><div class="board" id="board" role="grid" aria-label="暗棋棋盤"></div></div>
-    <div class="tray" id="trayBottom"></div>
-    <div class="chain-bar hidden" id="chainBar">
-      <p id="chainText"></p>
-      <button class="btn primary" id="endChainBtn" type="button">結束回合</button>
-    </div>
-    <p class="notice" id="notice" role="status"></p>
-
-    <div id="bannerSlot"></div>
-
-    <div class="controls">
-      <button class="btn" id="drawBtn" type="button">求和</button>
-      <button class="btn" id="restartBtn" type="button">重新開局</button>
-      <button class="btn danger" id="resignBtn" type="button">認輸</button>
-      <button class="btn" id="soundBtn" type="button">聲音：開</button>
-      <button class="btn" id="leaveBtn" type="button">離開房間</button>
-    </div>
-
-    <section class="chat" aria-label="對話視窗">
-      <div class="chat-head"><span>對話</span><span class="hint" id="chatHint"></span></div>
-      <div class="chat-msgs" id="chatMsgs"></div>
-      <div class="quick" id="quickRow">
-        <button type="button" data-quick="你好，來下棋！">你好，來下棋！</button>
-        <button type="button" data-quick="好棋！">好棋！</button>
-        <button type="button" data-quick="哎呀，被你吃掉了">哎呀，被你吃掉了</button>
-        <button type="button" data-quick="快一點啦，等你很久了">快一點啦</button>
-        <button type="button" data-quick="再來一局？">再來一局？</button>
+      <div class="players" id="playersBar"></div>
+      <p class="status" id="statusText" role="status"></p>
+      <p class="last-action" id="lastAction"></p>
+      <div class="rule-bar" id="ruleBar"></div>
+      <div class="controls">
+        <button class="btn" id="drawBtn" type="button">求和</button>
+        <button class="btn" id="restartBtn" type="button">重新開局</button>
+        <button class="btn danger" id="resignBtn" type="button">認輸</button>
+        <button class="btn" id="soundBtn" type="button">聲音：開</button>
+        <button class="btn" id="leaveBtn" type="button">離開房間</button>
       </div>
-      <form class="chat-form" id="chatForm">
-        <input id="chatInput" type="text" maxlength="200" placeholder="輸入訊息，邊下邊聊…" autocomplete="off">
-        <button class="btn primary" type="submit">送出</button>
-      </form>
-    </section>
-
-    <details class="rules">
-      <summary>暗棋規則</summary>
-      <ul>
-        <li>4×8 棋盤，紅黑各 16 隻，全部蓋著隨機洗牌。</li>
-        <li>建立房間的人先翻第一隻，翻到紅棋就執紅、翻到黑棋就執黑，對方執另一色。</li>
-        <li>輪流行動：翻開一隻蓋著的棋，或把自己一隻已翻開的棋上下左右走一格。</li>
-        <li>大小：將帥 ＞ 士仕 ＞ 象相 ＞ 車俥 ＞ 馬傌 ＞ 炮 ＞ 卒兵。同級可以互吃。</li>
-        <li>兵卒可以吃將帥，但將帥不能吃兵卒。</li>
-        <li>炮走法同其他棋（一步），但吃子必須隔著恰好一隻棋跳吃，可以吃任何棋；炮不能貼身吃子，也不能隔子移動到空位。</li>
-        <li>不能吃自己顏色的棋，也不能吃還沒翻開的棋。</li>
-        <li>吃子規則可在棋盤上方切換（房主切換，雙方同步）：「單吃」吃一子就換對方；「連吃」吃掉一子後，若同一顆棋還能再吃，可以繼續連續吃，也可以按「結束回合」停下。翻棋不觸發連吃，只有吃子後才可連；連吃進行中只能動那一顆棋。</li>
-        <li>對方棋子全被吃光、或輪到對方卻無棋可走（沒得翻也沒得走），就獲勝。</li>
-        <li>求和與重新開局都要對方同意；認輸立刻判負。</li>
-      </ul>
-    </details>
-    <p class="foot-note">把房號告訴朋友，他在這個頁面輸入房號就能加入同一局。棋局即時同步，重新整理頁面後用同一個暱稱加入同一房號，可以接回自己的位置。</p>
+      <section class="chat" aria-label="對話視窗">
+        <div class="chat-head"><span>對話</span><span class="hint" id="chatHint"></span><button class="chat-toggle" id="chatToggleBtn" type="button" aria-expanded="true">收合</button></div>
+        <div class="chat-msgs" id="chatMsgs"></div>
+        <div class="quick" id="quickRow">
+          <button type="button" data-quick="你好，來下棋！">你好，來下棋！</button>
+          <button type="button" data-quick="好棋！">好棋！</button>
+          <button type="button" data-quick="哎呀，被你吃掉了">哎呀，被你吃掉了</button>
+          <button type="button" data-quick="快一點啦，等你很久了">快一點啦</button>
+          <button type="button" data-quick="再來一局？">再來一局？</button>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" type="text" maxlength="200" placeholder="輸入訊息，邊下邊聊…" autocomplete="off">
+          <button class="btn primary" type="submit">送出</button>
+        </form>
+      </section>
+      <details class="rules">
+        <summary id="rulesSummary">暗棋規則</summary>
+        <ul id="rulesList"></ul>
+      </details>
+      <p class="foot-note">把房號告訴朋友，他輸入房號就會自動加入同一款遊戲。按「放大橫式」棋盤會塞滿手機、對話移到側邊，再按「縮小」回到直式。重新整理後用同一個暱稱加入同一房號，可以接回自己的位置。</p>
+    </aside>
+   </div>
   </section>
 </main>
 
@@ -458,24 +686,142 @@ function countColor(board, color){
 /* ====================== RULES END ====================== */
 
 /* ---------- game state ---------- */
-function freshGame(seatA, epoch){
-  return {
+function freshGame(seatA, epoch, gameType, opts){
+  opts = opts || {};
+  var g = {
     v:1, epoch:epoch, rev:1, updatedAt:Date.now(), origin:CLIENT_ID, opId:randId("op"), history:[],
+    gameType: GAME_META[gameType] ? gameType : "anqi",
     phase:"waiting", /* waiting | playing | finished */
-    seats:{ A:seatA, B:null }, /* {id,name,color:null|'r'|'b'} */
+    seats:{ A:seatA, B:null }, /* {id,name,color} color meaning depends on game */
     starter:"A", turn:"A",
-    board:shuffledBoard(),
+    board:[],
     captured:{ A:[], B:[] },
     winner:null, winReason:"",
     drawOffer:null, restartOffer:null,
-    captureMode:"single", /* single=單吃 | chain=連吃 */
-    chain:null,           /* {seat, idx, count} while a 連吃 is in progress */
+    captureMode:"single", /* anqi: single=單吃 | chain=連吃 */
+    chain:null,           /* anqi: {seat, idx, count} while a 連吃 is in progress */
+    gomokuFirst: opts.gomokuFirst === "white" ? "white" : "black",
+    winLine:null,         /* gomoku: winning five indices */
     lastMove:null, lastAction:"", moveCount:0
   };
+  initGameBoard(g, true);
+  return g;
 }
+/* (Re)initialise the board for g.gameType. first=true for a brand-new
+   room (anqi starter stays A); restarts alternate the anqi starter. */
+function initGameBoard(g, first){
+  var gt = gameTypeOf(g);
+  g.captured = { A:[], B:[] };
+  g.winner = null; g.winReason = "";
+  g.drawOffer = null; g.restartOffer = null;
+  g.chain = null; g.winLine = null;
+  g.lastMove = null; g.moveCount = 0;
+  if (gt === "gomoku"){
+    g.board = [];
+    for (var i = 0; i < GOMOKU_SIZE * GOMOKU_SIZE; i++) g.board.push(null);
+    if (g.seats.A) g.seats.A.color = "black";
+    if (g.seats.B) g.seats.B.color = "white";
+    g.starter = g.gomokuFirst === "white" ? "B" : "A";
+  } else if (gt === "checkers"){
+    g.board = checkersInitialBoard();
+    if (g.seats.A) g.seats.A.color = "red";
+    if (g.seats.B) g.seats.B.color = "green";
+    g.starter = "A";
+  } else {
+    g.board = shuffledBoard();
+    if (g.seats.A) g.seats.A.color = null;
+    if (g.seats.B) g.seats.B.color = null;
+    g.captureMode = captureModeOf(g);
+    if (!first) g.starter = otherSeat(g.starter || "A");
+  }
+  g.turn = g.starter;
+  g.phase = (g.seats.A && g.seats.B) ? "playing" : "waiting";
+}
+function gameStartText(g){
+  var gt = gameTypeOf(g);
+  if (gt === "gomoku")
+    return "新的一局，" + (g.gomokuFirst === "white" ? "白棋先" : "黑棋先") +
+      "，由 " + seatLabel(g.turn, g) + " 先下";
+  if (gt === "checkers")
+    return "新的一局，由 " + seatLabel(g.turn, g) + " 先行，把 10 顆棋全部送進對面陣地獲勝";
+  return "新的一局開始，由 " + seatLabel(g.turn, g) + " 先翻第一隻";
+}
+/* Remote state comes from a public broker: validate every field against
+   its allowed enum before anything is rendered, so a forged retained
+   message cannot inject markup through board cells or seat colors. */
 function isValidState(s){
-  return !!s && s.v === 1 && typeof s.rev === "number" &&
-    Array.isArray(s.board) && s.board.length === CELLS && !!s.seats;
+  if (!s || s.v !== 1 || typeof s.rev !== "number" || !Array.isArray(s.board) || !s.seats)
+    return false;
+  var gt = s.gameType === undefined ? "anqi" : s.gameType; /* old rooms: anqi */
+  var expected = gt === "gomoku" ? GOMOKU_SIZE * GOMOKU_SIZE :
+    gt === "checkers" ? CHECKERS_CELLS.length : gt === "anqi" ? CELLS : -1;
+  if (s.board.length !== expected) return false;
+  var colors = gt === "gomoku" ? ["black","white"] :
+    gt === "checkers" ? ["red","green"] : ["r","b"];
+  var i, v;
+  for (i = 0; i < s.board.length; i++){
+    v = s.board[i];
+    if (v === null) continue;
+    if (gt === "anqi"){
+      if (typeof v !== "object" || colors.indexOf(v.c) === -1 ||
+          !POWER.hasOwnProperty(v.k) || typeof v.up !== "boolean") return false;
+    } else if (colors.indexOf(v) === -1) return false;
+  }
+  var seatKeys = ["A","B"];
+  for (i = 0; i < seatKeys.length; i++){
+    var seat = s.seats[seatKeys[i]];
+    if (seat === null || seat === undefined) continue;
+    if (typeof seat !== "object" || typeof seat.id !== "string" ||
+        typeof seat.name !== "string" || seat.name.length > 40 ||
+        !(seat.color === null || seat.color === undefined ||
+          colors.indexOf(seat.color) !== -1)) return false;
+  }
+  if (["waiting","playing","finished"].indexOf(s.phase) === -1) return false;
+  if (seatKeys.indexOf(s.turn) === -1) return false;
+  if (s.starter !== undefined && seatKeys.indexOf(s.starter) === -1) return false;
+  if (!(s.winner === null || s.winner === undefined || s.winner === "draw" ||
+        seatKeys.indexOf(s.winner) !== -1)) return false;
+  var offers = [s.drawOffer, s.restartOffer];
+  for (i = 0; i < offers.length; i++)
+    if (!(offers[i] === null || offers[i] === undefined ||
+          seatKeys.indexOf(offers[i]) !== -1)) return false;
+  if (s.captureMode !== undefined && ["single","chain"].indexOf(s.captureMode) === -1)
+    return false;
+  if (s.gomokuFirst !== undefined && ["black","white"].indexOf(s.gomokuFirst) === -1)
+    return false;
+  if (s.winLine !== null && s.winLine !== undefined){
+    if (!Array.isArray(s.winLine) || s.winLine.length > 15) return false;
+    for (i = 0; i < s.winLine.length; i++)
+      if (typeof s.winLine[i] !== "number" || s.winLine[i] % 1 !== 0 ||
+          s.winLine[i] < 0 || s.winLine[i] >= expected) return false;
+  }
+  if (s.lastMove !== null && s.lastMove !== undefined){
+    var lm = s.lastMove;
+    if (typeof lm !== "object" || seatKeys.indexOf(lm.seat) === -1) return false;
+    var idxFields = [lm.from, lm.to];
+    for (i = 0; i < idxFields.length; i++)
+      if (!(idxFields[i] === null || idxFields[i] === undefined ||
+            (typeof idxFields[i] === "number" && idxFields[i] % 1 === 0 &&
+             idxFields[i] >= 0 && idxFields[i] < expected))) return false;
+    if (lm.path !== undefined){
+      if (!Array.isArray(lm.path) || lm.path.length > 40) return false;
+      for (i = 0; i < lm.path.length; i++)
+        if (typeof lm.path[i] !== "number" || lm.path[i] % 1 !== 0 ||
+            lm.path[i] < 0 || lm.path[i] >= expected) return false;
+    }
+  }
+  if (s.captured !== undefined){
+    if (typeof s.captured !== "object" || !s.captured) return false;
+    for (i = 0; i < seatKeys.length; i++){
+      var cap = s.captured[seatKeys[i]];
+      if (cap === undefined) continue;
+      if (!Array.isArray(cap) || cap.length > 16) return false;
+      for (var j = 0; j < cap.length; j++)
+        if (!cap[j] || ["r","b"].indexOf(cap[j].c) === -1 ||
+            !POWER.hasOwnProperty(cap[j].k)) return false;
+    }
+  }
+  return true;
 }
 function orderKey(s){ return [s.epoch || 0, s.rev || 0, s.updatedAt || 0, String(s.origin || "")]; }
 function compareState(a, b){
@@ -513,6 +859,165 @@ var initialSyncDone = false;
 var createRetries = 0;
 var lastSeenMoveAt = 0;
 var noticeText = "";
+var selectedGame = "anqi";       /* lobby choice: anqi | checkers | gomoku */
+var gomokuFirstChoice = "black"; /* lobby choice: black | white */
+var expanded = false;            /* landscape fill-screen mode */
+var chatCollapsed = false;
+
+var GAME_META = {
+  anqi: { name:"暗棋",
+    desc:"4×8 棋盤，紅黑各 16 隻蓋著洗牌。先翻的人決定顏色；將帥最大、兵卒可吃將帥、炮隔一子跳吃。吃光對方或讓對方無棋可走獲勝，可切換單吃／連吃。",
+    rules:[
+      "4×8 棋盤，紅黑各 16 隻，全部蓋著隨機洗牌。",
+      "建立房間的人先翻第一隻，翻到紅棋就執紅、翻到黑棋就執黑，對方執另一色。",
+      "輪流行動：翻開一隻蓋著的棋，或把自己一隻已翻開的棋上下左右走一格。",
+      "大小：將帥 ＞ 士仕 ＞ 象相 ＞ 車俥 ＞ 馬傌 ＞ 炮 ＞ 卒兵。同級可以互吃。",
+      "兵卒可以吃將帥，但將帥不能吃兵卒。",
+      "炮走法同其他棋（一步），但吃子必須隔著恰好一隻棋跳吃，可以吃任何棋；炮不能貼身吃子，也不能隔子移動到空位。",
+      "不能吃自己顏色的棋，也不能吃還沒翻開的棋。",
+      "吃子規則可在棋盤上方切換（房主切換，雙方同步）：「單吃」吃一子就換對方；「連吃」吃掉一子後，若同一顆棋還能再吃，可以繼續連續吃，也可以按「結束回合」停下。翻棋不觸發連吃，只有吃子後才可連；連吃進行中只能動那一顆棋。",
+      "對方棋子全被吃光、或輪到對方卻無棋可走（沒得翻也沒得走），就獲勝。",
+      "求和與重新開局都要對方同意；認輸立刻判負。"
+    ]},
+  checkers: { name:"跳棋",
+    desc:"中國跳棋六角星盤，紅綠對角各 10 顆。走相鄰空位，或隔著一顆棋跳過去、連續連跳。誰先把 10 顆全部送進對面陣地就獲勝，房主執紅先行。",
+    rules:[
+      "六角星盤共 121 個洞，紅方在下方陣地、綠方在上方陣地，各 10 顆，房主執紅先行。",
+      "輪流移動自己的一顆棋：走到相鄰的空洞（六個方向都可以）。",
+      "也可以跳：隔著相鄰的一顆棋（不分顏色）跳到它正後方的空洞。",
+      "跳完之後若還能再跳，可以在同一回合連續連跳（點亮起的洞直接跳到那裡，路徑會標出來），也可以停在半路的洞結束回合。",
+      "不能跳過空洞、不能落在有棋的洞，也不能吃掉被跳過的棋。",
+      "誰先把自己的 10 顆棋全部送進對面陣地（對方的起始三角形）就獲勝。",
+      "求和與重新開局都要對方同意；認輸立刻判負。"
+    ]},
+  gomoku: { name:"五子棋",
+    desc:"15×15 棋盤，房主執黑、對手執白，輪流在交叉點落子。先連成五子（橫、直、斜都可以）獲勝。開房時可選黑先或白先。",
+    rules:[
+      "15×15 棋盤，房主執黑、對手執白，輪流在交叉點落一子，落子後不能移動或拿掉。",
+      "先手可在開房時選「黑先」或「白先」；房主也能在開局前（還沒落子時）在房間裡切換，雙方同步。",
+      "橫、直、斜任一方向先連成五子就獲勝，連成六子以上也算贏（無禁手規則）。",
+      "棋盤下滿還沒人連五，就是和棋。",
+      "求和與重新開局都要對方同意；認輸立刻判負。"
+    ]}
+};
+function gameTypeOf(s){ return s && GAME_META[s.gameType] ? s.gameType : "anqi"; }
+function colorLabel(gameType, color){
+  if (!color) return "";
+  if (gameType === "gomoku") return color === "white" ? "白" : "黑";
+  if (gameType === "checkers") return color === "green" ? "綠" : "紅";
+  return color === "r" ? "紅" : "黑";
+}
+function defaultColorFor(gameType, seat){
+  if (gameType === "gomoku") return seat === "A" ? "black" : "white";
+  if (gameType === "checkers") return seat === "A" ? "red" : "green";
+  return null;
+}
+
+/* ---------- chinese checkers geometry (121 holes, star board) ---------- */
+/* Cube coords x+y+z=0; board = union of two big triangles
+   (all coords <=4) or (all coords >=-4). Camps are the 10 holes where
+   one coord is >=5 or <=-5. Red home z>=5 (bottom), green z<=-5 (top). */
+var CHECKERS_CELLS = [], CHECKERS_INDEX = {}, CHECKERS_NEIGHBORS = [];
+var CHECKERS_DIRS = [[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]];
+(function buildCheckersBoard(){
+  var z, x, y, camp, px, py;
+  for (z = -8; z <= 8; z++) for (x = -8; x <= 8; x++){
+    y = -x - z;
+    if (!((x <= 4 && y <= 4 && z <= 4) || (x >= -4 && y >= -4 && z >= -4))) continue;
+    camp = z >= 5 ? "red" : z <= -5 ? "green" :
+      (x >= 5 || x <= -5 || y >= 5 || y <= -5) ? "other" : null;
+    px = Math.sqrt(3) * (x + z / 2); py = 1.5 * z;
+    CHECKERS_INDEX[x + "," + z] = CHECKERS_CELLS.length;
+    CHECKERS_CELLS.push({x:x, y:y, z:z, camp:camp, px:px, py:py,
+      left:(px + 11.2) / 22.4 * 100, top:(py + 12.8) / 25.6 * 100});
+  }
+  CHECKERS_CELLS.forEach(function(cell){
+    CHECKERS_NEIGHBORS.push(CHECKERS_DIRS.map(function(d){
+      var idx = CHECKERS_INDEX[(cell.x + d[0]) + "," + (cell.z + d[1])];
+      return idx === undefined ? -1 : idx;
+    }));
+  });
+})();
+var CHECKERS_LINES_SVG = (function(){
+  var lines = "";
+  CHECKERS_CELLS.forEach(function(cell, i){
+    [0, 2, 4].forEach(function(dir){
+      var n = CHECKERS_NEIGHBORS[i][dir];
+      if (n < 0) return;
+      var o = CHECKERS_CELLS[n];
+      lines += '<line x1="' + cell.px.toFixed(2) + '" y1="' + cell.py.toFixed(2) +
+        '" x2="' + o.px.toFixed(2) + '" y2="' + o.py.toFixed(2) + '"/>';
+    });
+  });
+  return '<svg class="checkers-lines" viewBox="-11.2 -12.8 22.4 25.6" ' +
+    'preserveAspectRatio="none" aria-hidden="true"><g stroke="rgba(110,70,30,.55)" ' +
+    'stroke-width="0.13">' + lines + "</g></svg>";
+})();
+function checkersInitialBoard(){
+  return CHECKERS_CELLS.map(function(cell){
+    return cell.camp === "red" ? "red" : cell.camp === "green" ? "green" : null;
+  });
+}
+function checkersProgress(board, color){
+  var target = color === "red" ? "green" : "red", n = 0;
+  for (var i = 0; i < CHECKERS_CELLS.length; i++)
+    if (board[i] === color && CHECKERS_CELLS[i].camp === target) n++;
+  return n;
+}
+/* Destinations for the piece at idx: adjacent steps plus every hole
+   reachable by chained jumps (stopping mid-chain is allowed, so each
+   jump landing is a legal final destination). Returns {idx: path[]}. */
+function checkersDestinations(board, idx){
+  var dests = {};
+  if (!board[idx]) return dests;
+  var dir, mid, land;
+  for (dir = 0; dir < 6; dir++){
+    mid = CHECKERS_NEIGHBORS[idx][dir];
+    if (mid >= 0 && !board[mid]) dests[mid] = [idx, mid];
+  }
+  var visited = {}, parent = {}, queue = [idx];
+  visited[idx] = true;
+  while (queue.length){
+    var cur = queue.shift();
+    for (dir = 0; dir < 6; dir++){
+      mid = CHECKERS_NEIGHBORS[cur][dir];
+      if (mid < 0 || mid === idx || !board[mid]) continue; /* start hole is vacated */
+      land = CHECKERS_NEIGHBORS[mid][dir];
+      if (land < 0 || board[land] || visited[land]) continue;
+      visited[land] = true;
+      parent[land] = cur;
+      queue.push(land);
+      var path = [land], p = cur;
+      while (p !== undefined){ path.unshift(p); p = parent[p]; }
+      dests[land] = path;
+    }
+  }
+  return dests;
+}
+
+/* ---------- gomoku helpers ---------- */
+var GOMOKU_SIZE = 15;
+function gomokuWinLine(board, idx, color){
+  var r = Math.floor(idx / GOMOKU_SIZE), c = idx % GOMOKU_SIZE;
+  var dirs = [[0,1],[1,0],[1,1],[1,-1]];
+  for (var d = 0; d < dirs.length; d++){
+    var line = [idx], step, nr, nc;
+    for (step = 1; step < 5; step++){
+      nr = r + dirs[d][0] * step; nc = c + dirs[d][1] * step;
+      if (nr < 0 || nr >= GOMOKU_SIZE || nc < 0 || nc >= GOMOKU_SIZE ||
+          board[nr * GOMOKU_SIZE + nc] !== color) break;
+      line.push(nr * GOMOKU_SIZE + nc);
+    }
+    for (step = 1; step < 5; step++){
+      nr = r - dirs[d][0] * step; nc = c - dirs[d][1] * step;
+      if (nr < 0 || nr >= GOMOKU_SIZE || nc < 0 || nc >= GOMOKU_SIZE ||
+          board[nr * GOMOKU_SIZE + nc] !== color) break;
+      line.unshift(nr * GOMOKU_SIZE + nc);
+    }
+    if (line.length >= 5) return line;
+  }
+  return null;
+}
 
 function topics(){
   var base = TOPIC_ROOT + roomCode + "/";
@@ -526,10 +1031,11 @@ function mySeat(){
   return null;
 }
 function isSeated(){ return mode === "local" || !!mySeat(); }
-function seatLabel(seat){
-  if (!state || !state.seats[seat]) return "等待加入";
-  var s = state.seats[seat];
-  return s.name + (s.color ? "（" + colorName(s.color) + "方）" : "");
+function seatLabel(seat, st){
+  st = st || state;
+  if (!st || !st.seats[seat]) return "等待加入";
+  var s = st.seats[seat];
+  return s.name + (s.color ? "（" + colorLabel(gameTypeOf(st), s.color) + "方）" : "");
 }
 function canActNow(){
   if (!state || state.phase !== "playing") return false;
@@ -611,19 +1117,9 @@ function settleTurn(draft, actorSeat){
   return null;
 }
 function resetBoardIn(draft){
-  draft.board = shuffledBoard();
-  draft.captured = { A:[], B:[] };
-  if (draft.seats.A) draft.seats.A.color = null;
-  if (draft.seats.B) draft.seats.B.color = null;
-  draft.starter = otherSeat(draft.starter || "A");
-  draft.turn = draft.starter;
-  draft.winner = null; draft.winReason = "";
-  draft.drawOffer = null; draft.restartOffer = null;
-  draft.chain = null;
-  draft.captureMode = captureModeOf(draft); /* keep 單吃/連吃 choice across games */
-  draft.lastMove = null; draft.moveCount = 0;
-  draft.phase = (draft.seats.A && draft.seats.B) ? "playing" : "waiting";
-  draft.lastAction = "新的一局開始，由 " + seatLabel(draft.turn) + " 先翻第一隻";
+  /* captureMode （單吃/連吃） and gomokuFirst choices carry across games */
+  initGameBoard(draft, false);
+  draft.lastAction = gameStartText(draft);
 }
 
 /* ---------- game actions ---------- */
@@ -763,6 +1259,158 @@ function doSetCaptureMode(next){
     return {changed:true, sound:"move", sys:sys, notice:notice};
   });
 }
+/* Shared tap validation for gomoku / checkers. Returns seat or null. */
+function validateTurnTap(){
+  if (!state) return null;
+  if (mode === "room" && connStatus !== "online"){
+    setNotice("目前離線或還在同步，先不能操作");
+    return null;
+  }
+  if (state.phase === "waiting"){
+    setNotice(mode === "local" ? "" : "等對手加入後就能開始");
+    return null;
+  }
+  if (state.phase === "finished"){
+    setNotice("這一局結束了，按「重新開局」再來一局");
+    return null;
+  }
+  var seat = actorSeatForAction();
+  if (mode === "room" && !seat){
+    setNotice("你正在觀戰這一局");
+    return null;
+  }
+  if (state.turn !== seat){
+    setNotice("還沒輪到你，等對方走完");
+    return null;
+  }
+  return seat;
+}
+function onGomokuTap(idx){
+  var seat = validateTurnTap();
+  if (!seat) return;
+  if (state.board[idx]){
+    setNotice("這裡已經有棋了，換一個交叉點");
+    return;
+  }
+  mutate(function(draft){
+    if (draft.phase !== "playing" || draft.turn !== seat || draft.board[idx])
+      return {changed:false};
+    var color = draft.seats[seat].color;
+    draft.board[idx] = color;
+    draft.moveCount++;
+    draft.lastMove = {type:"place", from:null, to:idx, seat:seat, at:Date.now()};
+    var name = draft.seats[seat].name;
+    var line = gomokuWinLine(draft.board, idx, color);
+    if (line){
+      draft.phase = "finished"; draft.winner = seat;
+      draft.winReason = colorLabel("gomoku", color) + "棋五子連珠";
+      draft.winLine = line;
+      draft.lastAction = name + " 下出五子連珠，獲勝";
+      draft.drawOffer = null; draft.restartOffer = null;
+      return {changed:true, sound:"win", sys:seatLabel(seat, draft) + " 獲勝：" + draft.winReason};
+    }
+    if (draft.moveCount >= GOMOKU_SIZE * GOMOKU_SIZE){
+      draft.phase = "finished"; draft.winner = "draw";
+      draft.winReason = "棋盤下滿";
+      draft.lastAction = "棋盤下滿，和棋";
+      draft.drawOffer = null; draft.restartOffer = null;
+      return {changed:true, sound:"win", sys:"棋盤下滿，這局和棋"};
+    }
+    draft.lastAction = name + " 下" + colorLabel("gomoku", color) + "棋（第 " +
+      draft.moveCount + " 手）";
+    draft.turn = otherSeat(seat);
+    draft.drawOffer = null; draft.restartOffer = null;
+    return {changed:true, sound:"move"};
+  });
+}
+/* Host switches 黑先/白先 (gomoku), synced via state. Only before the
+   first stone (or while waiting / finished, applying to the next game). */
+function doSetGomokuFirst(next){
+  if (next !== "black" && next !== "white") return;
+  if (mode === "room" && mySeat() !== "A"){
+    setNotice("只有房主（建立房間的人）可以切換先手");
+    return;
+  }
+  mutate(function(draft){
+    if ((draft.gomokuFirst || "black") === next)
+      return {changed:false, notice:"目前就是" + (next === "black" ? "黑先" : "白先")};
+    if (draft.phase === "playing" && draft.moveCount > 0)
+      return {changed:false, notice:"對局進行中不能改先手，下一局開始前再改"};
+    draft.gomokuFirst = next;
+    draft.starter = next === "white" ? "B" : "A";
+    if (draft.phase !== "finished") draft.turn = draft.starter;
+    var label = next === "black" ? "黑先" : "白先";
+    if (draft.phase === "playing") draft.lastAction = "先手改為「" + label + "」，由 " +
+      seatLabel(draft.turn, draft) + " 先下";
+    return {changed:true, sound:"move",
+      notice:"已切換為" + label + (draft.phase === "finished" ? "，下一局生效" : ""),
+      sys:(mode === "local" ? "先手" : draft.seats.A.name + "（房主）將先手") +
+        "切換為「" + label + "」"};
+  });
+}
+function onCheckersTap(idx){
+  var seat = validateTurnTap();
+  if (!seat) return;
+  var myColor = state.seats[seat].color;
+  if (selected !== null){
+    var dests = checkersDestinations(state.board, selected);
+    if (dests[idx]){
+      doCheckersMove(selected, idx, dests[idx]);
+      return;
+    }
+  }
+  var cell = state.board[idx];
+  if (cell === myColor){
+    if (selected === idx){ selected = null; renderBoard(); return; }
+    selected = idx;
+    var count = Object.keys(checkersDestinations(state.board, idx)).length;
+    setNotice(count ? "已選這顆" + colorLabel("checkers", myColor) +
+      "棋，點亮起的洞移動或連跳" : "這顆棋目前沒有路可走，換一顆");
+    renderBoard();
+    return;
+  }
+  if (cell){
+    setNotice("那是對方的棋，選自己的" + colorLabel("checkers", myColor) + "棋");
+    return;
+  }
+  selected = null;
+  renderBoard();
+}
+function doCheckersMove(from, to, path){
+  var seat = actorSeatForAction();
+  mutate(function(draft){
+    if (draft.phase !== "playing" || draft.turn !== seat)
+      return {changed:false, notice:"還沒輪到你"};
+    var color = draft.seats[seat].color;
+    if (draft.board[from] !== color) return {changed:false};
+    var dests = checkersDestinations(draft.board, from);
+    if (!dests[to]) return {changed:false, notice:"這一步不合規則"};
+    var realPath = dests[to];
+    var jumps = 0, i;
+    for (i = 1; i < realPath.length; i++)
+      if (CHECKERS_NEIGHBORS[realPath[i - 1]].indexOf(realPath[i]) === -1) jumps++;
+    draft.board[to] = color;
+    draft.board[from] = null;
+    draft.moveCount++;
+    draft.lastMove = {type: jumps ? "jump" : "move", from:from, to:to,
+      path:realPath, seat:seat, at:Date.now()};
+    var name = draft.seats[seat].name;
+    var progress = checkersProgress(draft.board, color);
+    draft.lastAction = name + (jumps > 1 ? " 連跳 " + jumps + " 步" :
+      jumps === 1 ? " 跳了一步" : " 移動一格") +
+      "（已進對面陣地 " + progress + "/10）";
+    draft.drawOffer = null; draft.restartOffer = null;
+    if (progress >= 10){
+      draft.phase = "finished"; draft.winner = seat;
+      draft.winReason = "10 顆棋全部進入對面陣地";
+      draft.lastAction = name + " 把 10 顆棋全部送進對面陣地，獲勝";
+      return {changed:true, sound:"win", sys:seatLabel(seat, draft) + " 獲勝：" + draft.winReason};
+    }
+    draft.turn = otherSeat(seat);
+    return {changed:true, sound: jumps > 1 ? "capture" : "move",
+      notice: progress >= 8 ? "快到了，已進陣地 " + progress + "/10" : ""};
+  });
+}
 function doResign(){
   var seat = actorSeatForAction();
   if (!seat) return;
@@ -877,15 +1525,19 @@ function claimSeatIfNeeded(){
     if (reclaim){
       if (!draft.seats[claim] || draft.seats[claim].name !== myName) return {changed:false};
       draft.seats[claim].id = CLIENT_ID;
+      if (!draft.seats[claim].color)
+        draft.seats[claim].color = defaultColorFor(gameTypeOf(draft), claim);
       draft.lastAction = myName + " 回到棋局";
       return {changed:true, sys:myName + " 回到棋局"};
     }
     if (draft.seats[claim]) return {changed:false};
-    draft.seats[claim] = {id:CLIENT_ID, name:myName, color:null};
+    draft.seats[claim] = {id:CLIENT_ID, name:myName,
+      color:defaultColorFor(gameTypeOf(draft), claim)};
     if (draft.seats.A && draft.seats.B && draft.phase === "waiting"){
       draft.phase = "playing";
       draft.turn = draft.starter;
-      draft.lastAction = myName + " 加入棋局，由 " + seatLabel(draft.turn) + " 先翻第一隻";
+      draft.lastAction = myName + " 加入" + GAME_META[gameTypeOf(draft)].name +
+        "棋局。" + gameStartText(draft);
     } else {
       draft.lastAction = myName + " 加入棋局";
     }
@@ -1015,7 +1667,9 @@ function adoptRemote(remote, retainFlag){
     if (state.lastMove && state.lastMove.at > lastSeenMoveAt){
       lastSeenMoveAt = state.lastMove.at;
       if (mode === "room" && state.lastMove.seat !== mySeat()){
-        playMoveSound(state.phase === "finished" && prevPhase !== "finished" ? "win" : state.lastMove.type);
+        var snd = state.lastMove.type === "place" ? "move" :
+          state.lastMove.type === "jump" ? "capture" : state.lastMove.type;
+        playMoveSound(state.phase === "finished" && prevPhase !== "finished" ? "win" : snd);
         if (navigator.vibrate) { try{ navigator.vibrate(40); }catch(e){} }
       }
     }
@@ -1219,15 +1873,18 @@ function finishInitialSync(){
       enterRoom(String(1000 + Math.floor(Math.random() * 9000)), "create");
       return;
     }
-    state = freshGame({id:CLIENT_ID, name:myName, color:null}, Date.now());
+    state = freshGame({id:CLIENT_ID, name:myName, color:null}, Date.now(),
+      selectedGame, {gomokuFirst:gomokuFirstChoice});
     chatMsgs = [];
     publishState();
     publishChat();
     publishPresence();
     intent = null;
-    setNotice("房間開好了，把房號 " + roomCode + " 告訴朋友，等他加入就能開始");
+    setNotice(GAME_META[selectedGame].name + "房間開好了，把房號 " + roomCode +
+      " 告訴朋友，他輸入房號就會自動加入這一款");
     renderAll();
-    systemChat(myName + " 建立了房間 " + roomCode + "，等對手加入");
+    systemChat(myName + " 建立了" + GAME_META[selectedGame].name +
+      "房間 " + roomCode + "，等對手加入");
     return;
   }
   /* join */
@@ -1249,6 +1906,7 @@ function finishInitialSync(){
   renderAll();
   claimSeatIfNeeded();
   if (!mySeat()) setNotice("這一局已經有兩位玩家，你先觀戰，也可以在下面聊天");
+  else setNotice("已加入房主開的" + GAME_META[gameTypeOf(state)].name + "棋局");
 }
 function finishReconnectSync(){
   if (connStatus === "syncing") connStatus = "online";
@@ -1258,6 +1916,7 @@ function finishReconnectSync(){
   claimSeatIfNeeded();
 }
 function leaveRoom(){
+  if (expanded) setExpanded(false);
   if (mode === "room") disconnect();
   mode = "lobby"; intent = null; state = null; chatMsgs = [];
   selected = null; confirmAction = null;
@@ -1268,10 +1927,11 @@ function leaveRoom(){
 }
 function startLocal(){
   mode = "local"; intent = null;
-  state = freshGame({id:"localA", name:myName || "玩家一", color:null}, Date.now());
+  state = freshGame({id:"localA", name:myName || "玩家一", color:null}, Date.now(),
+    selectedGame, {gomokuFirst:gomokuFirstChoice});
   state.seats.B = {id:"localB", name:"玩家二", color:null};
-  state.phase = "playing";
-  state.lastAction = "同機雙人：由 " + state.seats.A.name + " 先翻第一隻";
+  initGameBoard(state, true);
+  state.lastAction = "同機雙人" + GAME_META[selectedGame].name + "。" + gameStartText(state);
   chatMsgs = [];
   selected = null; confirmAction = null; noticeText = "";
   document.getElementById("lobby").classList.add("hidden");
@@ -1317,13 +1977,24 @@ function playerCard(seat){
     html += '<div class="pname"><span class="online-dot"></span>等待對手加入</div>' +
       '<div class="pmeta"><span>把房號告訴朋友</span></div>';
   } else {
-    var remaining = s.color ? countColor(state.board, s.color) : null;
+    var gt = gameTypeOf(state);
     html += '<div class="pname"><span class="online-dot' + (seatOnline(seat) ? " on" : "") + '"></span>' +
       esc(s.name) + (mine ? "（你）" : "") + "</div>";
     html += '<div class="pmeta">';
-    if (s.color) html += '<span class="color-badge ' + (s.color === "r" ? "red" : "black") + '">' + colorName(s.color) + "方</span>";
-    else html += '<span class="color-badge none">顏色未定</span>';
-    if (remaining !== null) html += "<span>剩 " + remaining + " 子</span>";
+    if (s.color){
+      var badgeCls = ["red","black","white","green"].indexOf(s.color) !== -1 ? s.color :
+        (s.color === "r" ? "red" : "black");
+      html += '<span class="color-badge ' + badgeCls + '">' +
+        colorLabel(gt, s.color) + "方</span>";
+    } else html += '<span class="color-badge none">顏色未定</span>';
+    if (gt === "anqi" && s.color)
+      html += "<span>剩 " + countColor(state.board, s.color) + " 子</span>";
+    else if (gt === "gomoku" && s.color){
+      var stones = 0;
+      state.board.forEach(function(v){ if (v === s.color) stones++; });
+      html += "<span>" + stones + " 子</span>";
+    } else if (gt === "checkers" && s.color)
+      html += "<span>進陣地 " + checkersProgress(state.board, s.color) + "/10</span>";
     html += "<span>" + (seatOnline(seat) ? "在線" : "離線") + "</span>";
     if (isTurn) html += "<span>輪到他</span>";
     html += "</div>";
@@ -1376,14 +2047,17 @@ function renderStatus(){
       el.textContent = "連吃中：" + seatLabel(chain.seat) + " 的" + chainDesc;
     }
   } else {
+    var gt = gameTypeOf(state);
     var colorsKnown = state.seats.A && state.seats.A.color;
     if (mode === "local"){
-      el.textContent = "輪到 " + seatLabel(state.turn) + (colorsKnown ? "" : " 翻第一隻棋");
+      el.textContent = "輪到 " + seatLabel(state.turn) +
+        (gt === "anqi" && !colorsKnown ? " 翻第一隻棋" : "");
     } else if (!me){
       el.textContent = "觀戰中：輪到 " + seatLabel(state.turn);
     } else if (state.turn === me){
       el.innerHTML = '<span class="you">輪到你了</span>' +
-        (colorsKnown ? "（" + colorName(state.seats[me].color) + "方）" : "，翻一隻棋決定顏色");
+        (colorsKnown ? "（" + colorLabel(gt, state.seats[me].color) + "方）" :
+          "，翻一隻棋決定顏色");
     } else {
       el.textContent = "輪到對方 " + seatLabel(state.turn) + "…";
     }
@@ -1392,6 +2066,20 @@ function renderStatus(){
 }
 function trayHtml(seat){
   if (!state || !state.seats[seat]) return "";
+  var gt = gameTypeOf(state);
+  if (gt === "checkers"){
+    var s = state.seats[seat];
+    var prog = s.color ? checkersProgress(state.board, s.color) : 0;
+    var dots = "";
+    for (var i = 0; i < 10; i++)
+      dots += '<span style="width:17px;height:17px;border-radius:50%;display:inline-block;opacity:' +
+        (i < prog ? "1" : ".25") + ";background:" +
+        (s.color === "green" ? "#1e7d46" : "#c0271b") +
+        ';box-shadow:inset -2px -3px 4px rgba(0,0,0,.3)"></span>';
+    return '<span class="tray-label">' + esc(s.name) + " 進陣地 " + prog +
+      '/10</span><span class="tray-pieces">' + dots + "</span>";
+  }
+  if (gt === "gomoku") return "";
   var pieces = (state.captured[seat] || []).slice()
     .sort(function(a,b){ return POWER[b.k] - POWER[a.k]; });
   var label = state.seats[seat].name + " 吃掉";
@@ -1405,6 +2093,9 @@ function trayHtml(seat){
 function renderTrays(){
   var top = document.getElementById("trayTop");
   var bottom = document.getElementById("trayBottom");
+  var hideTrays = !state || gameTypeOf(state) === "gomoku";
+  top.classList.toggle("hidden", hideTrays);
+  bottom.classList.toggle("hidden", hideTrays);
   if (!state){ top.innerHTML = ""; bottom.innerHTML = ""; return; }
   var me = mode === "local" ? null : mySeat();
   var topSeat = me === "B" ? "A" : "B";
@@ -1414,6 +2105,60 @@ function renderTrays(){
   bottom.innerHTML = trayHtml(bottomSeat);
 }
 function renderBoard(){
+  var gt = state ? gameTypeOf(state) : selectedGame;
+  document.body.setAttribute("data-game", gt);
+  document.getElementById("anqiWrap").classList.toggle("hidden", gt !== "anqi");
+  document.getElementById("gomokuWrap").classList.toggle("hidden", gt !== "gomoku");
+  document.getElementById("checkersWrap").classList.toggle("hidden", gt !== "checkers");
+  if (gt === "gomoku") renderGomokuBoard();
+  else if (gt === "checkers") renderCheckersBoard();
+  else renderAnqiBoard();
+}
+function renderGomokuBoard(){
+  var el = document.getElementById("gomokuBoard");
+  if (!el) return;
+  var board = state ? state.board : [];
+  var win = state && state.winLine ? state.winLine : [];
+  var html = "";
+  for (var i = 0; i < GOMOKU_SIZE * GOMOKU_SIZE; i++){
+    var v = board[i];
+    var cls = "gcell";
+    if (state && state.lastMove && state.lastMove.to === i) cls += " last";
+    if (win.indexOf(i) !== -1) cls += " win";
+    var label = "第" + (Math.floor(i / GOMOKU_SIZE) + 1) + "列第" +
+      (i % GOMOKU_SIZE + 1) + "行" + (v ? "，" + colorLabel("gomoku", v) + "棋" : "，空位");
+    html += '<div class="' + cls + '" data-gcell="' + i + '" aria-label="' +
+      label + '">' + (v ? '<span class="stone ' + (v === "white" ? "white" : "black") + '"></span>' : "") + "</div>";
+  }
+  el.innerHTML = html;
+}
+function renderCheckersBoard(){
+  var el = document.getElementById("checkersBoard");
+  if (!el) return;
+  var board = state ? state.board : checkersInitialBoard();
+  var dests = {};
+  if (state && selected !== null && canActNow())
+    dests = checkersDestinations(state.board, selected);
+  var path = state && state.lastMove && state.lastMove.path ? state.lastMove.path : [];
+  var html = CHECKERS_LINES_SVG;
+  for (var i = 0; i < CHECKERS_CELLS.length; i++){
+    var cell = CHECKERS_CELLS[i], v = board[i];
+    var cls = "hole";
+    if (cell.camp) cls += " camp-" + cell.camp;
+    if (selected === i) cls += " selected";
+    if (dests[i]) cls += " dest";
+    else if (path.indexOf(i) !== -1)
+      cls += state.lastMove.to === i ? " last-to" : " path";
+    var label = (cell.camp === "red" ? "紅方陣地" :
+      cell.camp === "green" ? "綠方陣地" : "棋盤") +
+      (v ? "，" + colorLabel("checkers", v) + "棋" : "，空洞");
+    html += '<div class="' + cls + '" data-ccell="' + i + '" aria-label="' +
+      label + '" style="left:' + cell.left.toFixed(2) + "%;top:" + cell.top.toFixed(2) + '%">' +
+      (v ? '<div class="checker ' + (v === "green" ? "green" : "red") + '"></div>' : "") + "</div>";
+  }
+  el.innerHTML = html;
+}
+function renderAnqiBoard(){
   var boardEl = document.getElementById("board");
   if (!boardEl) return;
   var targets = [];
@@ -1432,7 +2177,7 @@ function renderBoard(){
     if (chain && chain.idx === i) cls += " chain";
     var isTarget = targets.indexOf(i) !== -1;
     if (isTarget) cls += cell ? " capture-target" : " target";
-    html += '<div class="' + cls + '" data-cell="' + i + '" role="gridcell" aria-label="' + cellLabel(i, cell) + '">';
+    html += '<div class="' + cls + '" data-cell="' + i + '" aria-label="' + cellLabel(i, cell) + '">';
     if (cell){
       if (cell.up){
         var just = state.lastMove && state.lastMove.type === "flip" && state.lastMove.to === i &&
@@ -1492,24 +2237,45 @@ function renderBanner(){
   slot.innerHTML = html;
 }
 function renderRuleBar(){
-  var modeNow = captureModeOf(state);
-  var singleBtn = document.getElementById("modeSingleBtn");
-  var chainBtn = document.getElementById("modeChainBtn");
-  var hint = document.getElementById("ruleHint");
-  if (!singleBtn || !chainBtn || !hint) return;
-  singleBtn.classList.toggle("active", modeNow === "single");
-  chainBtn.classList.toggle("active", modeNow === "chain");
-  singleBtn.setAttribute("aria-pressed", modeNow === "single" ? "true" : "false");
-  chainBtn.setAttribute("aria-pressed", modeNow === "chain" ? "true" : "false");
+  var bar = document.getElementById("ruleBar");
+  if (!bar) return;
+  var gt = state ? gameTypeOf(state) : selectedGame;
   var isHost = mode === "local" || mySeat() === "A";
   var onlineOk = mode === "local" || connStatus === "online";
+  function seg(options, current, canToggle, label){
+    return '<div class="segmented" role="group" aria-label="' + label + '">' +
+      options.map(function(o){
+        return '<button type="button" data-rule="' + o[0] + '"' +
+          (current === o[0] ? ' class="active"' : "") +
+          ' aria-pressed="' + (current === o[0]) + '"' +
+          (canToggle ? "" : " disabled") + ">" + o[1] + "</button>";
+      }).join("") + "</div>";
+  }
+  if (gt === "checkers"){
+    bar.innerHTML = '<div class="rule-label"><b>跳棋目標</b>' +
+      "<small>10 顆全部進對面陣地獲勝；隔子可連跳，點亮起的洞直接跳過去</small></div>" +
+      '<span class="color-badge red">紅方先行</span>';
+    return;
+  }
+  if (gt === "gomoku"){
+    var first = state && state.gomokuFirst === "white" ? "white" : "black";
+    var canFirst = !!state && isHost && onlineOk &&
+      !(state.phase === "playing" && state.moveCount > 0);
+    var hint = (first === "white" ? "白先：對手執白先下" : "黑先：房主執黑先下") +
+      (mode === "room" && state && !isHost ? "（房主可切換）" :
+       state && state.phase === "playing" && state.moveCount > 0 ? "（開局前可改）" : "");
+    bar.innerHTML = '<div class="rule-label"><b>先手</b><small>' + hint + "</small></div>" +
+      seg([["black","黑先"],["white","白先"]], first, canFirst, "切換黑先或白先");
+    return;
+  }
+  var modeNow = captureModeOf(state);
   var canToggle = !!state && isHost && onlineOk;
-  singleBtn.disabled = !canToggle;
-  chainBtn.disabled = !canToggle;
-  hint.textContent = (modeNow === "chain"
+  var hint2 = (modeNow === "chain"
     ? "連吃：吃子後同一顆可繼續吃"
     : "單吃：吃一子換對方") +
     (mode === "room" && state && !isHost ? "（房主可切換）" : "");
+  bar.innerHTML = '<div class="rule-label"><b>吃子規則</b><small>' + hint2 + "</small></div>" +
+    seg([["single","單吃"],["chain","連吃"]], modeNow, canToggle, "切換單吃或連吃");
 }
 function renderChainBar(){
   var bar = document.getElementById("chainBar");
@@ -1554,7 +2320,18 @@ function renderChat(scrollToBottom){
   }).join("");
   if (scrollToBottom || nearBottom) box.scrollTop = box.scrollHeight;
 }
+function renderRules(){
+  var gt = state ? gameTypeOf(state) : selectedGame;
+  var summary = document.getElementById("rulesSummary");
+  var list = document.getElementById("rulesList");
+  if (!summary || !list) return;
+  summary.textContent = GAME_META[gt].name + "規則";
+  list.innerHTML = GAME_META[gt].rules.map(function(r){
+    return "<li>" + esc(r) + "</li>";
+  }).join("");
+}
 function renderAll(){
+  renderRules();
   renderConn();
   renderPlayers();
   renderStatus();
@@ -1568,6 +2345,9 @@ function renderAll(){
 /* ---------- board interaction ---------- */
 function onCellTap(idx){
   if (!state) return;
+  var gt = gameTypeOf(state);
+  if (gt === "gomoku"){ onGomokuTap(idx); return; }
+  if (gt === "checkers"){ onCheckersTap(idx); return; }
   if (mode === "room" && connStatus !== "online"){
     setNotice("目前離線或還在同步，先不能操作");
     return;
@@ -1636,6 +2416,39 @@ function readName(){
   document.getElementById("nameInput").value = v;
   return v;
 }
+function updateLobbyGame(){
+  var options = document.querySelectorAll("#gamePicker .game-option");
+  options.forEach(function(btn){
+    var active = btn.getAttribute("data-game") === selectedGame;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  document.getElementById("gameDesc").textContent = GAME_META[selectedGame].desc;
+  document.getElementById("gomokuFirstRow").classList.toggle("hidden", selectedGame !== "gomoku");
+  var firstBtns = document.querySelectorAll("#gomokuFirstSeg button");
+  firstBtns.forEach(function(btn){
+    var active = btn.getAttribute("data-first") === gomokuFirstChoice;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  document.getElementById("createBtn").textContent =
+    "建立" + GAME_META[selectedGame].name + "房間，邀朋友來下";
+  document.getElementById("localBtn").textContent =
+    "同機雙人" + GAME_META[selectedGame].name + "（一支手機輪流下）";
+  document.body.setAttribute("data-game", selectedGame);
+}
+document.getElementById("gamePicker").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-game]");
+  if (!btn) return;
+  selectedGame = btn.getAttribute("data-game");
+  updateLobbyGame();
+});
+document.getElementById("gomokuFirstSeg").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-first]");
+  if (!btn) return;
+  gomokuFirstChoice = btn.getAttribute("data-first");
+  updateLobbyGame();
+});
 document.getElementById("createBtn").addEventListener("click", function(){
   readName();
   createRetries = 0;
@@ -1677,8 +2490,21 @@ document.getElementById("bannerSlot").addEventListener("click", function(e){
   else if (action === "restart-decline") doRestartRespond(false);
   else if (action === "restart-cancel") doRestartCancel();
 });
-document.getElementById("modeSingleBtn").addEventListener("click", function(){ doSetCaptureMode("single"); });
-document.getElementById("modeChainBtn").addEventListener("click", function(){ doSetCaptureMode("chain"); });
+document.getElementById("gomokuBoard").addEventListener("click", function(e){
+  var cellEl = e.target.closest("[data-gcell]");
+  if (cellEl) onCellTap(Number(cellEl.getAttribute("data-gcell")));
+});
+document.getElementById("checkersBoard").addEventListener("click", function(e){
+  var cellEl = e.target.closest("[data-ccell]");
+  if (cellEl) onCellTap(Number(cellEl.getAttribute("data-ccell")));
+});
+document.getElementById("ruleBar").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-rule]");
+  if (!btn || btn.disabled) return;
+  var value = btn.getAttribute("data-rule");
+  if (value === "single" || value === "chain") doSetCaptureMode(value);
+  else doSetGomokuFirst(value);
+});
 document.getElementById("endChainBtn").addEventListener("click", doEndChain);
 document.getElementById("drawBtn").addEventListener("click", doDrawOffer);
 document.getElementById("restartBtn").addEventListener("click", doRestartRequest);
@@ -1728,8 +2554,92 @@ document.getElementById("quickRow").addEventListener("click", function(e){
   sendChat(btn.getAttribute("data-quick"));
 });
 
+/* ---------- expanded landscape mode ---------- */
+/* Try real fullscreen + orientation lock first (Android Chrome). iOS
+   Safari has no element fullscreen, so fall back to rotating the stage
+   90 degrees with CSS when the phone is held in portrait: the board
+   fills the long side of the screen either way. */
+var enteredFullscreen = false;
+function updateStage(){
+  var w = window.innerWidth, h = window.innerHeight;
+  var portrait = h > w;
+  document.body.classList.toggle("rotated", expanded && portrait);
+  var stageW = expanded && portrait ? h : w;
+  var stageH = expanded && portrait ? w : h;
+  document.documentElement.style.setProperty("--stage-w", stageW + "px");
+  document.documentElement.style.setProperty("--stage-h", stageH + "px");
+}
+function setExpanded(on){
+  expanded = on;
+  document.body.classList.toggle("expanded", on);
+  var btn = document.getElementById("expandBtn");
+  btn.textContent = on ? "⤡ 縮小" : "⤢ 放大橫式";
+  btn.setAttribute("aria-pressed", on ? "true" : "false");
+  updateStage();
+  if (on){
+    setNotice("橫式放大中，對話在側邊");
+    try{
+      var root = document.documentElement;
+      if (root.requestFullscreen){
+        var p = root.requestFullscreen();
+        if (p && p.then) p.then(function(){
+          enteredFullscreen = true;
+          if (screen.orientation && screen.orientation.lock)
+            screen.orientation.lock("landscape").catch(function(){});
+        }).catch(function(){ /* rotated fallback already applied */ });
+      }
+    }catch(e){ /* rotated fallback */ }
+  } else {
+    setNotice("");
+    try{
+      if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+    }catch(e){ /* ignore */ }
+    if (document.fullscreenElement && document.exitFullscreen){
+      enteredFullscreen = false;
+      var q = document.exitFullscreen();
+      if (q && q.catch) q.catch(function(){});
+    }
+  }
+  renderChat(true);
+}
+document.getElementById("expandBtn").addEventListener("click", function(){
+  setExpanded(!expanded);
+});
+document.getElementById("chatToggleBtn").addEventListener("click", function(){
+  chatCollapsed = !chatCollapsed;
+  document.body.classList.toggle("chat-collapsed", chatCollapsed);
+  this.textContent = chatCollapsed ? "展開" : "收合";
+  this.setAttribute("aria-expanded", chatCollapsed ? "false" : "true");
+  if (!chatCollapsed) renderChat(true);
+});
+document.addEventListener("fullscreenchange", function(){
+  /* User left fullscreen with a system gesture: leave expanded too.
+     (Never entered fullscreen on iOS fallback, so this stays quiet.) */
+  if (expanded && enteredFullscreen && !document.fullscreenElement){
+    enteredFullscreen = false;
+    setExpanded(false);
+  }
+  updateStage();
+});
+var stageRaf = null;
+window.addEventListener("resize", function(){
+  if (stageRaf) return;
+  stageRaf = requestAnimationFrame(function(){
+    stageRaf = null;
+    updateStage();
+  });
+});
+window.addEventListener("orientationchange", function(){
+  setTimeout(updateStage, 60);
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && expanded) setExpanded(false);
+});
+
 /* Prefill room code from ?room=1234 so a shared link lands ready to join. */
 (function initFromUrl(){
+  updateLobbyGame();
+  updateStage();
   try{
     var params = new URLSearchParams(location.search);
     var code = params.get("room");

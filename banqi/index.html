@@ -720,7 +720,7 @@
           </button>
           <button type="button" class="game-option" data-game="big2" aria-pressed="false">
             <span class="game-icon"><span class="playing-card-icon">2♠</span><span class="playing-card-icon red">A♥</span></span>
-            <b>大老二</b><small>四人比牌型大小</small>
+            <b>大老二</b><small>三人或四人比牌型</small>
           </button>
           <button type="button" class="game-option" data-game="sevens" aria-pressed="false">
             <span class="game-icon"><span class="playing-card-icon">7♠</span><span class="playing-card-icon red">7♥</span></span>
@@ -729,6 +729,14 @@
         </div>
       </div>
       <p class="game-desc" id="gameDesc"></p>
+      <div class="first-row hidden" id="big2PlayersRow">
+        <span>人數</span>
+        <div class="segmented" id="big2PlayersSeg" role="group" aria-label="大老二玩家人數">
+          <button type="button" data-players="3" aria-pressed="false">3 人</button>
+          <button type="button" data-players="4" class="active" aria-pressed="true">4 人</button>
+        </div>
+        <small>3 人：52 張分 18／17／17，多出的 1 張隨機給一人，梅花 3 先出</small>
+      </div>
       <div class="first-row hidden" id="gomokuFirstRow">
         <span>先手</span>
         <div class="segmented" id="gomokuFirstSeg" role="group" aria-label="五子棋先手">
@@ -766,7 +774,7 @@
         <div class="join-row">
           <div class="field">
             <label for="roomCodeInput">輸入 4 位數房號</label>
-            <input id="roomCodeInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000">
+            <input id="roomCodeInput" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="0000">
           </div>
           <button class="btn" id="joinBtn" type="button">加入房間</button>
         </div>
@@ -776,7 +784,7 @@
         <button class="btn local-btn" id="localBtn" type="button">同機雙人（一支手機輪流下）</button>
       </div>
     </div>
-    <p class="lobby-note">八款遊戲都可以跟 AI 玩、連線對戰或同機玩，共用同一套房號與對話視窗：開房的人選遊戲，把 4 位數房號告訴朋友，朋友輸入房號就會自動進入同一款遊戲，不用再選。大老二與牌七是四人局：跟 AI 玩是你加 3 位 AI，連線時朋友加入後再補 2 位 AI 湊滿四人（房主也可以不等朋友、直接補 AI 開局）。進房後按「放大橫式」，牌桌會轉橫式塞滿手機、只留一行狀態列，按「聊天」對話再從側邊滑入。</p>
+    <p class="lobby-note">八款遊戲都可以跟 AI 玩、連線對戰或同機玩，共用同一套房號與對話視窗：開房的人選遊戲，把 4 位數房號告訴朋友，朋友輸入房號就會自動進入同一款遊戲，不用再選。大老二可選 3 人或 4 人（3 人時 52 張分 18／17／17，多出的 1 張隨機分配給其中一人，梅花 3 先出），牌七是四人局：不足的人數由 AI 補上，房主也可以不等朋友、直接補 AI 開局。加入房間時會自動重試找房主，房主請保持停留在房間畫面。進房後按「放大橫式」，牌桌會轉橫式塞滿手機、只留一行狀態列，按「聊天」對話再從側邊滑入。</p>
   </section>
 
   <!-- Room -->
@@ -843,7 +851,7 @@
         <summary id="rulesSummary">暗棋規則</summary>
         <ul id="rulesList"></ul>
       </details>
-      <p class="foot-note">八款遊戲都能跟 AI 玩（難度簡單／普通／困難）、連線對戰或同機玩；大老二與牌七四人局不足的人數由 AI 補上。連線時把房號告訴朋友，他輸入房號就會自動加入同一款遊戲。按「放大橫式」牌桌會塞滿手機、只留一行狀態列，按狀態列的「聊天」對話會從側邊滑入（牌桌跟著縮小），關閉後恢復最大，再按「縮小」回到直式。重新整理後用同一個暱稱加入同一房號，可以接回自己的位置。</p>
+      <p class="foot-note">八款遊戲都能跟 AI 玩（難度簡單／普通／困難）、連線對戰或同機玩；大老二可選 3 人（18／17／17 張）或 4 人，牌七四人局，不足的人數由 AI 補上。連線時把房號告訴朋友，他輸入房號就會自動加入同一款遊戲。按「放大橫式」牌桌會塞滿手機、只留一行狀態列，按狀態列的「聊天」對話會從側邊滑入（牌桌跟著縮小），關閉後恢復最大，再按「縮小」回到直式。重新整理後用同一個暱稱加入同一房號，可以接回自己的位置。</p>
     </aside>
    </div>
   </section>
@@ -853,10 +861,13 @@
 "use strict";
 /* =====================================================================
    台灣暗棋（半棋）兩人連線對戰 + 聊天
-   同步方式比照羽球紀錄：公開 EMQX MQTT broker（secure WebSocket），
-   棋局快照用 retained message，晚加入的人訂閱就拿到最新棋局；
-   聊天紀錄同樣 retained 保存最近 60 則。單一 HTML 檔，無後端依賴，
-   可直接放到 GitHub Pages。
+   同步方式：公開 EMQX MQTT broker（secure WebSocket）。
+   注意：實測 broker.emqx.io 的 retained message 不會送達晚訂閱的人
+   （2026-12-28 兩個 client 實測，QoS 0/1 四種組合全數遺失），所以
+   不能靠 retained 找房間。改用 presence 握手：加入的人訂閱後發布
+   presence，房主（或已入座玩家）收到就即時重送棋局與聊天紀錄；
+   加入端沒收到就自動重試幾次。retained 仍照發（有送達算賺到），
+   房主等待加入時也會定時重送狀態。單一 HTML 檔，無後端依賴。
    ===================================================================== */
 var BROKER_URL = "wss://broker.emqx.io:8084/mqtt";
 var TOPIC_ROOT = "muse-anqi-v1/";
@@ -1047,6 +1058,7 @@ function freshGame(seatA, epoch, gameType, opts){
     captureMode:"single", /* anqi: single=單吃 | chain=連吃 */
     chain:null,           /* anqi: {seat, idx, count} while a 連吃 is in progress */
     gomokuFirst: opts.gomokuFirst === "white" ? "white" : "black",
+    big2Players: opts.big2Players === 3 ? 3 : 4, /* 大老二 3|4 人 */
     winLine:null,         /* gomoku: winning five indices */
     castling:"KQkq", enPassant:null, halfmoveClock:0, /* chess */
     card:null,            /* 撿紅點/大老二/牌七 state, see card section */
@@ -1118,9 +1130,14 @@ function gameStartText(g){
   if (gt === "fishing")
     return "新的一局撿紅點，桌上 4 張、手牌各 12 張，由 " +
       cardPlayerName(g, g.card.turn) + " 先出";
-  if (gt === "big2")
-    return "新的一局大老二，每人 13 張，梅花 3 在 " +
-      cardPlayerName(g, g.card.turn) + " 手上，由他先出";
+  if (gt === "big2"){
+    var sizes = g.card.players.map(function(pl){ return pl.hand.length; })
+      .sort(function(a, b){ return b - a; }).join("／");
+    return "新的一局大老二（" + g.card.players.length + " 人），手牌 " +
+      sizes + " 張" +
+      (g.card.players.length === 3 ? "，多出的 1 張已隨機分配" : "") +
+      "，梅花 3 在 " + cardPlayerName(g, g.card.turn) + " 手上，由他先出";
+  }
   if (gt === "sevens")
     return "新的一局牌七，每人 13 張，黑桃 7 在 " +
       cardPlayerName(g, g.card.turn) + " 手上，由他先出";
@@ -1187,6 +1204,8 @@ function isValidState(s){
     return false;
   if (s.gomokuFirst !== undefined && ["black","white"].indexOf(s.gomokuFirst) === -1)
     return false;
+  if (s.big2Players !== undefined && s.big2Players !== null &&
+      [3,4].indexOf(s.big2Players) === -1) return false;
   if (s.winLine !== null && s.winLine !== undefined){
     if (!Array.isArray(s.winLine) || s.winLine.length > 15) return false;
     for (i = 0; i < s.winLine.length; i++)
@@ -1301,6 +1320,11 @@ var lastSeenMoveAt = 0;
 var noticeText = "";
 var selectedGame = "anqi";       /* lobby game type, see GAME_META */
 var gomokuFirstChoice = "black"; /* lobby choice: black | white */
+var big2PlayerCountChoice = 4;   /* lobby choice for 大老二: 3 | 4 */
+var joinAttempts = 0;            /* join retries while looking for the host */
+var everConnack = false;         /* broker reached at least once this entry */
+var roomStatusText = "";         /* status line while state is not loaded yet */
+var initialDeadlineTimer = null;
 var lobbyMode = "online";        /* lobby choice: ai | online | local */
 var aiDifficulty = "normal";     /* easy | normal | hard */
 var aiThinking = false;
@@ -1388,15 +1412,16 @@ var GAME_META = {
       "連線時朋友加入就開局，房主也可以補 AI 開局；同機雙人輪流看自己的手牌出牌。"
     ]},
   big2: { name:"大老二", card:true, players:4,
-    desc:"四人撲克牌（不足的人數由 AI 補）：每人 13 張，梅花 3 先出，單張/對子/三條/順子/同花/葫蘆/鐵支/同花順比大小，2 最大、黑桃最大花色。先出完第一名，依出完順序排名。",
+    desc:"三人或四人撲克牌（開房／開始前可選人數，不足由 AI 補）：4 人每人 13 張；3 人分 18／17／17 張，多出的 1 張隨機分配給其中一人。梅花 3 先出，單張/對子/三條/順子/同花/葫蘆/鐵支/同花順比大小，2 最大、黑桃最大花色。先出完第一名，依出完順序排名。",
     rules:[
-      "四人每人 13 張：跟 AI 玩是你加 3 位 AI；連線時你和朋友再補 2 位 AI，房主也可以不等朋友、直接補 3 位 AI 開局。",
+      "人數可在首頁選 3 人或 4 人。4 人每人 13 張；3 人 52 張分給 3 人，多出的 1 張隨機分配給其中一人，手牌是 18／17／17 張，其餘規則相同。",
+      "跟 AI 玩：3 人局是你加 2 位 AI、4 人局是你加 3 位 AI；連線時你和朋友再補 AI 湊滿人數，房主也可以不等朋友、直接補 AI 開局。",
       "拿到梅花 3 的人先出，第一手必須包含梅花 3（可以是單張、對子、三條或五張牌型）。",
       "牌型：單張、對子、三條，以及五張的順子＜同花＜葫蘆＜鐵支（四條加一張）＜同花順。五張牌型可以壓較小的五張牌型；單張/對子/三條只能用同張數壓。",
       "點數大小：3＜4＜…＜K＜A＜2；花色大小：梅花＜方塊＜紅心＜黑桃。單張先比點數再比花色，對子比點數再比最大花色，三條比點數。",
       "順子最小 3-4-5-6-7、最大 J-Q-K-A-2（A-2-3-4-5 不是順子），比最大張點數、再比最大張花色；同花先比花色、再比最大張；葫蘆比三條點數，鐵支比四條點數，同花順比法同順子。",
       "輪流出牌壓過上一手，或按「過」跳過；領出的人（上一手沒人壓得過）不能過，必須出牌。",
-      "手牌出完的人依序得到名次，剩下最後一人第四名；結算會列出四人名次。",
+      "手牌出完的人依序得到名次，剩下最後一人就是最後一名；結算會列出所有人名次。",
       "點手牌選牌（可多選），按「出牌」打出；按「提示」會幫你選一手建議的牌。"
     ]},
   sevens: { name:"牌七", card:true, players:4,
@@ -2916,9 +2941,14 @@ function sevensLegalMoves(card, hand){
 }
 
 /* ----- card game setup ----- */
-function cardPlayerCount(gt){ return gt === "fishing" ? 2 : 4; }
+/* 大老二人數存在 state.big2Players（3 或 4，舊房間沒有就當 4）。 */
+function cardPlayerCount(gt, g){
+  if (gt === "fishing") return 2;
+  if (gt === "big2") return g && g.big2Players === 3 ? 3 : 4;
+  return 4;
+}
 function buildCardPlayers(g, gt, prev){
-  var players = [], count = cardPlayerCount(gt), i;
+  var players = [], count = cardPlayerCount(gt, g), i;
   for (i = 0; i < count; i++){
     var old = prev && prev[i] ? prev[i] : null;
     var name, seat = null, ai = false;
@@ -2959,10 +2989,19 @@ function dealCardGame(g, gt){
     card.turn = g.starter === "B" ? 1 : 0;
     card.firstMove = false;
   } else {
-    for (i = 0; i < 4; i++) players[i].hand = deck.splice(0, 13);
+    var count = players.length;
+    if (gt === "big2" && count === 3){
+      /* 52 張分 3 人：17 張各一，多出的 1 張隨機分配給其中一人，
+         所以手牌是 18／17／17。先各發 17 張，最後 1 張給隨機一位。 */
+      for (i = 0; i < 3; i++) players[i].hand = deck.splice(0, 17);
+      var extra = Math.floor(Math.random() * 3);
+      players[extra].hand.push(deck.splice(0, 1)[0]);
+    } else {
+      for (i = 0; i < count; i++) players[i].hand = deck.splice(0, 13);
+    }
     card.deck = [];
-    var keyCard = gt === "big2" ? 41 : 6; /* ♣3 / ♠7 */
-    for (i = 0; i < 4; i++)
+    var keyCard = gt === "big2" ? 41 : 6; /* ♣3 / ♠7，梅花 3 先出 */
+    for (i = 0; i < count; i++)
       if (players[i].hand.indexOf(keyCard) !== -1) card.turn = i;
   }
   players.forEach(function(pl){ pl.hand = sortCardHand(pl.hand, gt); });
@@ -3002,7 +3041,7 @@ function isValidCardState(s, gt){
   var card = s.card;
   if (!card || typeof card !== "object" || !Array.isArray(card.players))
     return false;
-  var count = cardPlayerCount(gt);
+  var count = cardPlayerCount(gt, s);
   if (card.players.length !== count) return false;
   if (typeof card.turn !== "number" || card.turn % 1 !== 0 ||
       card.turn < 0 || card.turn >= count) return false;
@@ -3032,12 +3071,12 @@ function isValidCardState(s, gt){
     if (typeof tr !== "object" || typeof tr.player !== "number" ||
         tr.player < 0 || tr.player >= count ||
         !isIdArray(tr.cards, 5) || !tr.cards.length ||
-        !Array.isArray(tr.passed) || tr.passed.length > 4 ||
+        !Array.isArray(tr.passed) || tr.passed.length > count ||
         !tr.passed.every(function(x){
           return typeof x === "number" && x >= 0 && x < count;
         })) return false;
   }
-  if (!Array.isArray(card.finishedOrder) || card.finishedOrder.length > 4 ||
+  if (!Array.isArray(card.finishedOrder) || card.finishedOrder.length > count ||
       !card.finishedOrder.every(function(x){
         return typeof x === "number" && x % 1 === 0 && x >= 0 && x < count;
       })) return false;
@@ -3061,11 +3100,12 @@ function isValidCardState(s, gt){
     if (!pl || typeof pl !== "object" || typeof pl.name !== "string" ||
         pl.name.length > 40 || typeof pl.ai !== "boolean" ||
         !(pl.seat === null || pl.seat === "A" || pl.seat === "B") ||
-        !isIdArray(pl.hand, 13) || !isIdArray(pl.captured, 52) ||
+        !isIdArray(pl.hand, gt === "big2" ? 18 : 13) ||
+        !isIdArray(pl.captured, 52) ||
         !isIdArray(pl.covered, 13) ||
         !(pl.finished === null || pl.finished === undefined ||
           (typeof pl.finished === "number" && pl.finished >= 1 &&
-           pl.finished <= 4))) return false;
+           pl.finished <= count))) return false;
     if (!claim(pl.hand) || !claim(pl.captured) || !claim(pl.covered))
       return false;
     if (gt === "sevens"){
@@ -3182,8 +3222,9 @@ function applyFishingAction(draft, idx, action){
   return {changed:false};
 }
 function big2NextActive(card, from){
-  for (var step = 1; step <= 4; step++){
-    var idx = (from + step) % 4;
+  var n = card.players.length;
+  for (var step = 1; step <= n; step++){
+    var idx = (from + step) % n;
     if (card.players[idx].hand.length) return idx;
   }
   return from;
@@ -3248,11 +3289,11 @@ function applyBig2Action(draft, idx, action){
     card.finishedOrder.push(idx);
     pl.finished = card.finishedOrder.length;
     text += "，" + name + " 出完了，第 " + pl.finished + " 名！";
-    if (card.finishedOrder.length >= 3){
+    if (card.finishedOrder.length >= card.players.length - 1){
       var last = card.players.map(function(p, i){ return i; })
         .filter(function(i){ return card.finishedOrder.indexOf(i) === -1; })[0];
       card.finishedOrder.push(last);
-      card.players[last].finished = 4;
+      card.players[last].finished = card.players.length;
       draft.phase = "finished";
       var champ = card.finishedOrder[0];
       draft.winner = card.players[champ].seat || null;
@@ -3692,7 +3733,8 @@ function renderCardBoard(){
       (mode === "room" && mySeat() === "A"
         ? "把房號 " + esc(roomCode) + " 告訴朋友，他加入就開局" +
           (gt === "fishing" ? "；或補一位 AI 直接開局。" :
-            "並補 AI 湊滿四人；或不等朋友、直接補 AI 開局。")
+            "並補 AI 湊滿" + (card.players.length === 3 ? "三" : "四") +
+            "人；或不等朋友、直接補 AI 開局。")
         : "等朋友加入後開局…") + "</p>";
     if (mode === "room" && mySeat() === "A")
       html += '<div class="card-actions"><button type="button" ' +
@@ -4633,10 +4675,37 @@ function publishState(){
 function publishChat(){
   mqttPublish(topics().chat, JSON.stringify({msgs:chatMsgs.slice(-60)}), true);
 }
+/* Role tells a creator whether someone is already hosting this code
+   (host/player/spectator), still creating it (creating), or waiting to
+   join it (joining — a friend who typed the code before we finished
+   creating; that must NOT make us switch codes). */
+function presenceRole(){
+  if (!initialSyncDone && intent === "create") return "creating";
+  if (!state) return "joining";
+  var seat = mySeat();
+  return seat === "A" ? "host" : seat === "B" ? "player" : "spectator";
+}
 function publishPresence(){
   if (mode !== "room") return;
   mqttPublish(topics().presencePrefix + CLIENT_ID,
-    JSON.stringify({name:myName, seat:mySeat()}), true);
+    JSON.stringify({name:myName, seat:mySeat(), role:presenceRole(),
+      at:Date.now()}), true);
+}
+/* The public broker does not deliver retained messages to late
+   subscribers (verified), so a joiner finds the room by publishing
+   presence; anyone already seated answers by re-sending the live
+   state + chat + presence. Debounced so retries don't flood. */
+var presenceReplyTimer = null;
+function schedulePresenceReply(){
+  if (presenceReplyTimer) return;
+  presenceReplyTimer = setTimeout(function(){
+    presenceReplyTimer = null;
+    if (mode !== "room" || connStatus !== "online" || !state || !mySeat())
+      return;
+    publishState();
+    publishChat();
+    publishPresence();
+  }, 180);
 }
 function scheduleHeal(forOp){
   if (connStatus !== "online" && connStatus !== "syncing") return;
@@ -4688,8 +4757,13 @@ function onMqttMessage(topic, payload, retainFlag){
     var remote = null;
     try{ remote = JSON.parse(payload); }catch(e){ return; }
     if (!isValidState(remote)) return;
-    if (connStatus === "syncing" && !initialSyncDone){
-      pendingRemote = remote;
+    if (!initialSyncDone && intent){
+      if (!pendingRemote || compareState(remote, pendingRemote) > 0)
+        pendingRemote = remote;
+      /* Joining: the host answered our presence — enter right away
+         instead of waiting out a fixed sync timer. Creating: keep
+         waiting a moment to check whether this code is occupied. */
+      if (intent === "join") finishInitialSync();
       return;
     }
     var wasSyncing = connStatus === "syncing";
@@ -4706,6 +4780,15 @@ function onMqttMessage(topic, payload, retainFlag){
     if (payload){
       try{ presence[cid] = JSON.parse(payload); }catch(e){ presence[cid] = {}; }
     } else delete presence[cid];
+    if (payload && cid !== CLIENT_ID){
+      if (state && mySeat() && connStatus === "online")
+        schedulePresenceReply();
+      else if (!state && intent === "join" && presence[cid] &&
+          ["host","creating","player"].indexOf(presence[cid].role) !== -1){
+        roomStatusText = "找到房主了，正在同步房間 " + roomCode + "…";
+        renderStatus(); renderStatusBar();
+      }
+    }
     renderPlayers(); renderConn();
   }
 }
@@ -4716,7 +4799,8 @@ function onPacket(type, body){
     reconnectDelay = 1000;
     publishedSinceSubscribe = false;
     presence = {};
-    presence[CLIENT_ID] = {name:myName, seat:mySeat()};
+    everConnack = true;
+    presence[CLIENT_ID] = {name:myName, seat:mySeat(), role:presenceRole()};
     connStatus = "syncing";
     renderConn();
     var t = topics();
@@ -4724,13 +4808,23 @@ function onPacket(type, body){
     mqttSubscribe(t.chat);
     mqttSubscribe(t.presencePrefix + "+");
     publishPresence();
+    if (!initialSyncDone && intent === "join" && !joinAttempts){
+      roomStatusText = "已連上伺服器，正在找房間 " + roomCode +
+        "，等房主回應…";
+      renderStatus(); renderStatusBar();
+    }
     if (syncTimer) clearTimeout(syncTimer);
+    /* Join: give the host time to answer our presence, then retry.
+       Create: wait long enough for an existing host to answer before
+       claiming the code. Reconnect: short resync window. */
+    var syncWait = !initialSyncDone ? (intent === "join" ? 2800 : 2600) : 1600;
     syncTimer = setTimeout(function(){
       syncTimer = null;
       if (connStatus !== "syncing") return;
-      if (!initialSyncDone) finishInitialSync();
+      if (!initialSyncDone && intent === "join") joinRetryOrFail();
+      else if (!initialSyncDone) finishInitialSync();
       else finishReconnectSync();
-    }, 1600);
+    }, syncWait);
     if (pingTimer) clearInterval(pingTimer);
     pingTimer = setInterval(function(){ wsSend(mqttPacket(0xc0, [])); }, 20000);
   } else if (kind === 3){ /* PUBLISH */
@@ -4790,6 +4884,12 @@ function connect(){
     presence = {};
     if (!intentionalClose && mode === "room"){
       connStatus = "offline";
+      if (!initialSyncDone){
+        roomStatusText = everConnack
+          ? "連線中斷，正在重連找房間 " + roomCode + "…"
+          : "連不上連線伺服器，正在重試…（請檢查網路）";
+        renderStatus(); renderStatusBar();
+      }
       renderConn(); renderPlayers(); renderControls();
       scheduleReconnect();
     }
@@ -4807,6 +4907,7 @@ function disconnect(){
   if (reconnectTimer){ clearTimeout(reconnectTimer); reconnectTimer = null; }
   if (pingTimer){ clearInterval(pingTimer); pingTimer = null; }
   if (syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
+  if (presenceReplyTimer){ clearTimeout(presenceReplyTimer); presenceReplyTimer = null; }
   if (ws){
     try{ mqttPublish(topics().presencePrefix + CLIENT_ID, "", true); }catch(e){}
     var old = ws; ws = null;
@@ -4839,17 +4940,46 @@ function setUrlRoom(code){
     history.replaceState(null, "", url);
   }catch(e){ /* sandboxed iframe may refuse */ }
 }
+/* Accept full-width digits （１２３４), stray spaces and pasted text
+   like 「房號：1234」 — keep only the digits. */
+function normalizeRoomCode(raw){
+  return String(raw == null ? "" : raw)
+    .replace(/[０-９]/g, function(c){
+      return String(c.charCodeAt(0) - 0xFF10);
+    })
+    .replace(/[^0-9]/g, "");
+}
+function clearInitialDeadline(){
+  if (initialDeadlineTimer){
+    clearTimeout(initialDeadlineTimer);
+    initialDeadlineTimer = null;
+  }
+}
 function enterRoom(code, intentKind){
   cancelAi();
   pendingPromotion = null;
-  roomCode = code;
+  roomCode = normalizeRoomCode(code);
+  code = roomCode;
   intent = intentKind;
   mode = "room";
   state = null;
   chatMsgs = [];
   pendingRemote = null;
   initialSyncDone = false;
-  selected = null; confirmAction = null; noticeText = "";
+  joinAttempts = 0;
+  everConnack = false;
+  roomStatusText = intentKind === "create"
+    ? "正在建立房間 " + code + "…連上後把房號告訴朋友"
+    : "連線中，正在找房間 " + code + "…";
+  selected = null; confirmAction = null; noticeText = roomStatusText;
+  clearInitialDeadline();
+  /* Overall deadline so a dead network never leaves the user staring
+     at 「連線中」 forever: report which stage failed. */
+  initialDeadlineTimer = setTimeout(function(){
+    initialDeadlineTimer = null;
+    if (mode !== "room" || initialSyncDone) return;
+    failInitialRoom(everConnack ? "notfound" : "unreachable");
+  }, 22000);
   document.getElementById("lobby").classList.add("hidden");
   document.getElementById("room").classList.remove("hidden");
   window.scrollTo(0, 0);
@@ -4862,22 +4992,86 @@ function enterRoom(code, intentKind){
   renderAll();
   connect();
 }
+/* Joining found no state yet: re-subscribe (in case a retained copy
+   does arrive) and re-publish presence so the host re-sends the room.
+   Five rounds ≈ 14 seconds before declaring the room not found. */
+function joinRetryOrFail(){
+  if (mode !== "room" || initialSyncDone || intent !== "join") return;
+  if (pendingRemote){ finishInitialSync(); return; }
+  joinAttempts++;
+  if (joinAttempts >= 5){ failInitialRoom("notfound"); return; }
+  roomStatusText = "正在找房間 " + roomCode + "…已自動重試 " +
+    joinAttempts + " 次，等房主回應（請確認房主還停留在房間畫面）";
+  noticeText = roomStatusText;
+  renderStatus(); renderStatusBar(); renderConn(); setNotice(noticeText);
+  var t = topics();
+  mqttSubscribe(t.state);
+  mqttSubscribe(t.chat);
+  mqttSubscribe(t.presencePrefix + "+");
+  publishPresence();
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(function(){
+    syncTimer = null;
+    if (connStatus === "syncing") joinRetryOrFail();
+  }, 2800);
+}
+function failInitialRoom(kind){
+  var code = roomCode, wasCreate = intent === "create";
+  clearInitialDeadline();
+  disconnect();
+  mode = "lobby"; intent = null; state = null; roomStatusText = "";
+  document.getElementById("room").classList.add("hidden");
+  document.getElementById("lobby").classList.remove("hidden");
+  document.getElementById("roomCodeInput").value = code;
+  document.getElementById("lobbyError").textContent =
+    kind === "unreachable"
+      ? "連不上連線伺服器（已重試約 22 秒），" +
+        (wasCreate ? "房間還沒建立成功" : "還沒加入房間 " + code) +
+        "。請檢查網路後再試一次。"
+      : wasCreate
+        ? "建立房間 " + code + " 逾時，請再試一次。"
+        : "找不到房號 " + code + "（已自動重試 " + Math.max(joinAttempts, 1) +
+          " 次）：請確認房號沒有打錯、房主已經建立好房間並還停留在" +
+          "房間畫面，然後再按一次「加入房間」。";
+  setUrlRoom("");
+}
 function finishInitialSync(){
+  if (initialSyncDone) return;
+  if (syncTimer){ clearTimeout(syncTimer); syncTimer = null; }
+  clearInitialDeadline();
   initialSyncDone = true;
   connStatus = "online";
+  roomStatusText = "";
   if (intent === "create"){
-    var othersHere = Object.keys(presence).some(function(id){ return id !== CLIENT_ID; });
-    var occupied = pendingRemote && othersHere &&
-      Date.now() - (pendingRemote.updatedAt || 0) < 30 * 60 * 1000;
+    /* Occupied = an existing host/player answered our presence, a
+       fresh room state arrived, or another creator won the tie-break.
+       A friend in "joining" state is waiting for THIS room: stay. */
+    var occupied = false;
+    Object.keys(presence).forEach(function(id){
+      if (id === CLIENT_ID) return;
+      var role = presence[id] && presence[id].role;
+      if (!role || role === "host" || role === "player" ||
+          role === "spectator") occupied = true;
+      else if (role === "creating" && id < CLIENT_ID) occupied = true;
+    });
+    if (pendingRemote &&
+        Date.now() - (pendingRemote.updatedAt || 0) < 30 * 60 * 1000)
+      occupied = true;
     if (occupied && createRetries < 6){
-      /* Someone is actively using this code: quietly pick another. */
+      /* Someone is actively using this code: pick another and say so. */
       createRetries++;
       disconnect();
       enterRoom(String(1000 + Math.floor(Math.random() * 9000)), "create");
+      noticeText = "剛才的房號有人在用，已自動換成新房號 " + roomCode +
+        "，建立好後把這個房號告訴朋友";
+      roomStatusText = noticeText;
+      renderAll();
       return;
     }
+    pendingRemote = null;
     state = freshGame({id:CLIENT_ID, name:myName, color:null}, Date.now(),
-      selectedGame, {gomokuFirst:gomokuFirstChoice});
+      selectedGame, {gomokuFirst:gomokuFirstChoice,
+        big2Players:big2PlayerCountChoice});
     chatMsgs = [];
     publishState();
     publishChat();
@@ -4891,17 +5085,7 @@ function finishInitialSync(){
     return;
   }
   /* join */
-  if (!pendingRemote){
-    var code = roomCode;
-    disconnect();
-    mode = "lobby"; intent = null; state = null;
-    document.getElementById("room").classList.add("hidden");
-    document.getElementById("lobby").classList.remove("hidden");
-    document.getElementById("lobbyError").textContent =
-      "找不到房號 " + code + "，請確認朋友已經建立房間、房號沒有打錯";
-    setUrlRoom("");
-    return;
-  }
+  if (!pendingRemote){ failInitialRoom("notfound"); return; }
   state = clone(pendingRemote);
   pendingRemote = null;
   intent = null;
@@ -4912,6 +5096,26 @@ function finishInitialSync(){
   else setNotice("已加入房主開的" + GAME_META[gameTypeOf(state)].name +
     (state.card ? "牌局" : "棋局"));
 }
+/* Belt and braces for the missing retained messages: while the host
+   waits for a friend, re-send the room state every few seconds so a
+   joiner who just subscribed catches it live; during play re-send
+   occasionally, and refresh presence so seat-online dots stay true. */
+var lastStateHeartbeatAt = 0, lastPresenceHeartbeatAt = 0;
+setInterval(function(){
+  if (mode !== "room" || connStatus !== "online" || !state) return;
+  var now = Date.now(), seat = mySeat();
+  if (seat && now - lastPresenceHeartbeatAt > 11000){
+    lastPresenceHeartbeatAt = now;
+    publishPresence();
+  }
+  if (seat === "A" && (state.phase === "waiting" ||
+      now - lastStateHeartbeatAt > 11000)){
+    if (now - lastStateHeartbeatAt > 3500){
+      lastStateHeartbeatAt = now;
+      publishState();
+    }
+  }
+}, 4000);
 function finishReconnectSync(){
   if (connStatus === "syncing") connStatus = "online";
   if (state) publishState();
@@ -4921,6 +5125,8 @@ function finishReconnectSync(){
 }
 function leaveRoom(){
   if (expanded) setExpanded(false);
+  clearInitialDeadline();
+  roomStatusText = "";
   cancelAi();
   pendingPromotion = null;
   if (mode === "room") disconnect();
@@ -4932,19 +5138,25 @@ function leaveRoom(){
   window.scrollTo(0, 0);
   setUrlRoom("");
 }
+/* Players in the lobby-selected game (大老二 can be 3 or 4). */
+function lobbyPlayerCount(){
+  return selectedGame === "big2" ? big2PlayerCountChoice
+    : GAME_META[selectedGame].players || 2;
+}
 function startLocal(){
   cancelAi();
   pendingPromotion = null;
   mode = "local"; intent = null;
   state = freshGame({id:"localA", name:myName || "玩家一", color:null}, Date.now(),
-    selectedGame, {gomokuFirst:gomokuFirstChoice, aiDifficulty:aiDifficulty});
-  if (GAME_META[selectedGame].players === 4)
+    selectedGame, {gomokuFirst:gomokuFirstChoice, aiDifficulty:aiDifficulty,
+      big2Players:big2PlayerCountChoice});
+  if (lobbyPlayerCount() > 2)
     state.seats.B = {id:"ai", name:AI_CARD_NAMES[0], color:null};
   else
     state.seats.B = {id:"localB", name:"玩家二", color:null};
   initGameBoard(state, true);
-  state.lastAction = (GAME_META[selectedGame].players === 4
-      ? "你加 3 位 AI 玩" : "同機雙人") +
+  state.lastAction = (lobbyPlayerCount() > 2
+      ? "你加 " + (lobbyPlayerCount() - 1) + " 位 AI 玩" : "同機雙人") +
     GAME_META[selectedGame].name + "。" + gameStartText(state);
   chatMsgs = [];
   selected = null; confirmAction = null; noticeText = "";
@@ -4954,8 +5166,8 @@ function startLocal(){
   document.getElementById("roomCodeLabel").classList.add("hidden");
   document.getElementById("copyCodeBtn").classList.add("hidden");
   document.getElementById("chatHint").textContent =
-    GAME_META[selectedGame].players === 4
-      ? "你加 3 位 AI，訊息留在這支手機"
+    lobbyPlayerCount() > 2
+      ? "你加 " + (lobbyPlayerCount() - 1) + " 位 AI，訊息留在這支手機"
       : "同機模式，訊息留在這支手機";
   renderAll();
 }
@@ -4963,7 +5175,8 @@ function startAI(){
   cancelAi();
   mode = "ai"; intent = null;
   state = freshGame({id:CLIENT_ID, name:myName || "玩家", color:null}, Date.now(),
-    selectedGame, {gomokuFirst:gomokuFirstChoice, aiDifficulty:aiDifficulty});
+    selectedGame, {gomokuFirst:gomokuFirstChoice, aiDifficulty:aiDifficulty,
+      big2Players:big2PlayerCountChoice});
   state.seats.B = {id:"ai",
     name: GAME_META[selectedGame].card ? AI_CARD_NAMES[0]
       : "AI（" + aiDiffLabel(aiDifficulty) + "）", color:null};
@@ -5026,7 +5239,8 @@ function renderConn(){
       ? "AI 對戰（" + aiDiffLabel(state && state.card
           ? cardAiDifficulty() : aiDifficulty) + "）"
       : state && state.card && cardHumanCount(state.card) < 2
-        ? "你加 3 位 AI（" + aiDiffLabel(cardAiDifficulty()) + "）"
+        ? "你加 " + state.card.players.filter(function(pl){ return pl.ai; }).length +
+          " 位 AI（" + aiDiffLabel(cardAiDifficulty()) + "）"
         : "同機雙人模式";
     return;
   }
@@ -5074,8 +5288,8 @@ function playerCard(seat){
           html += "<span>手牌 " + cpl.hand.length + " 張・蓋牌扣 " +
             sevensCoveredScore(cpl.covered) + " 分</span>";
       }
-      if (GAME_META[gt].players === 4)
-        html += "<span>另有 2 位 AI</span>";
+      var aiCount = state.card.players.filter(function(pl){ return pl.ai; }).length;
+      if (aiCount) html += "<span>另有 " + aiCount + " 位 AI</span>";
     } else if (s.color){
       var badgeCls = ["red","black","white","green"].indexOf(s.color) !== -1 ? s.color :
         s.color === "r" ? "red" : s.color === "w" ? "white" : "black";
@@ -5117,7 +5331,8 @@ function renderStatus(){
   var el = document.getElementById("statusText");
   var last = document.getElementById("lastAction");
   if (!state){
-    el.textContent = mode === "room" ? "連線中，正在進入房間 " + roomCode + "…" : "";
+    el.textContent = mode === "room"
+      ? (roomStatusText || "連線中，正在進入房間 " + roomCode + "…") : "";
     last.textContent = "";
     return;
   }
@@ -5576,8 +5791,10 @@ function renderRuleBar(){
       : gt === "big2"
         ? "梅花 3 先出，壓過上一手或過；2 最大、黑桃最大花色"
         : "黑桃 7 先出，依花色上下接龍；不能出蓋一張扣分";
-    var cardBadge = GAME_META[gt].players === 4
-      ? "四人・AI 補位" : "兩人對戰";
+    var cardBadge = gt === "fishing" ? "兩人對戰"
+      : ((state && state.card ? state.card.players.length
+          : gt === "big2" ? big2PlayerCountChoice : 4) === 3
+          ? "三人・AI 補位" : "四人・AI 補位");
     bar.innerHTML = '<div class="rule-label"><b>' + GAME_META[gt].name +
       "目標</b><small>" + cardHint + "</small></div>" +
       '<span class="color-badge none">' + cardBadge + "</span>" +
@@ -5703,8 +5920,9 @@ function renderStatusBar(){
           ? cardAiDifficulty() : aiDifficulty) : "");
   endBtn.classList.add("hidden");
   if (!state){
-    textEl.textContent = mode === "room" ? "連線中，進入房間 " + roomCode + "…" : "";
-    metaEl.textContent = "";
+    textEl.textContent = mode === "room"
+      ? (roomStatusText || "連線中，進入房間 " + roomCode + "…") : "";
+    metaEl.textContent = mode === "room" ? "房號 " + roomCode : "";
     return;
   }
   var me = mySeat();
@@ -5885,6 +6103,12 @@ function updateLobbyGame(){
   });
   document.getElementById("gameDesc").textContent = GAME_META[selectedGame].desc;
   document.getElementById("gomokuFirstRow").classList.toggle("hidden", selectedGame !== "gomoku");
+  document.getElementById("big2PlayersRow").classList.toggle("hidden", selectedGame !== "big2");
+  document.querySelectorAll("#big2PlayersSeg button").forEach(function(btn){
+    var active = Number(btn.getAttribute("data-players")) === big2PlayerCountChoice;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
   var firstBtns = document.querySelectorAll("#gomokuFirstSeg button");
   firstBtns.forEach(function(btn){
     var active = btn.getAttribute("data-first") === gomokuFirstChoice;
@@ -5892,15 +6116,19 @@ function updateLobbyGame(){
     btn.setAttribute("aria-pressed", active ? "true" : "false");
   });
   document.getElementById("createBtn").textContent =
-    "建立" + GAME_META[selectedGame].name + "房間，邀朋友來下";
+    "建立" + GAME_META[selectedGame].name + "房間" +
+    (selectedGame === "big2" ? "（" + big2PlayerCountChoice + " 人）" : "") +
+    "，邀朋友來下";
   document.getElementById("localBtn").textContent =
-    GAME_META[selectedGame].players === 4
-      ? "開始玩" + GAME_META[selectedGame].name + "（你加 3 位 AI）"
+    lobbyPlayerCount() > 2
+      ? "開始玩" + GAME_META[selectedGame].name +
+        "（你加 " + (lobbyPlayerCount() - 1) + " 位 AI）"
       : "同機雙人" + GAME_META[selectedGame].name + "（一支手機輪流玩）";
   document.getElementById("aiBtn").textContent =
     "開始跟 AI " + (GAME_META[selectedGame].card ? "玩" : "下") +
     GAME_META[selectedGame].name +
-    (GAME_META[selectedGame].players === 4 ? "（你加 3 位 AI）" : "");
+    (lobbyPlayerCount() > 2
+      ? "（你加 " + (lobbyPlayerCount() - 1) + " 位 AI）" : "");
   document.querySelectorAll("#modePicker .mode-option").forEach(function(btn){
     var active = btn.getAttribute("data-mode") === lobbyMode;
     btn.classList.toggle("active", active);
@@ -5923,6 +6151,12 @@ document.getElementById("gomokuFirstSeg").addEventListener("click", function(e){
   gomokuFirstChoice = btn.getAttribute("data-first");
   updateLobbyGame();
 });
+document.getElementById("big2PlayersSeg").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-players]");
+  if (!btn) return;
+  big2PlayerCountChoice = Number(btn.getAttribute("data-players")) === 3 ? 3 : 4;
+  updateLobbyGame();
+});
 document.getElementById("createBtn").addEventListener("click", function(){
   readName();
   createRetries = 0;
@@ -5930,11 +6164,13 @@ document.getElementById("createBtn").addEventListener("click", function(){
   enterRoom(String(1000 + Math.floor(Math.random() * 9000)), "create");
 });
 document.getElementById("joinBtn").addEventListener("click", function(){
-  var code = document.getElementById("roomCodeInput").value.trim();
+  var code = normalizeRoomCode(document.getElementById("roomCodeInput").value);
   if (!/^\d{4}$/.test(code)){
-    document.getElementById("lobbyError").textContent = "房號是 4 位數字，請再確認一次";
+    document.getElementById("lobbyError").textContent =
+      "房號是 4 位數字（全形數字也可以），請再確認一次";
     return;
   }
+  document.getElementById("roomCodeInput").value = code;
   readName();
   document.getElementById("lobbyError").textContent = "";
   enterRoom(code, "join");
@@ -6174,8 +6410,8 @@ document.addEventListener("keydown", function(e){
   updateStage();
   try{
     var params = new URLSearchParams(location.search);
-    var code = params.get("room");
-    if (code && /^\d{4}$/.test(code)){
+    var code = normalizeRoomCode(params.get("room"));
+    if (/^\d{4}$/.test(code)){
       document.getElementById("roomCodeInput").value = code;
       document.getElementById("lobbyError").textContent = "朋友邀你加入房號 " + code + "，填好暱稱後按「加入房間」";
     }

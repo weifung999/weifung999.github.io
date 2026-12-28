@@ -714,6 +714,300 @@
     body.expanded .chat-form input{min-height:36px}
     body.expanded .chat-form .btn{min-height:36px}
   }
+
+  /* ============================================================
+     Apple-style interface: light, airy, frosted glass, iOS colors.
+     UI accent is system blue; --gold is now iOS orange and stays
+     reserved for in-game highlights (turn / selected / playable)
+     so boards and cards keep their clear, familiar signals.
+     ============================================================ */
+  :root{
+    --bg:#f2f2f7; --bg-2:#e9eef5;
+    --surface:rgba(255,255,255,.78); --surface-solid:#ffffff;
+    --fill:rgba(118,118,128,.12); --fill-2:rgba(118,118,128,.18);
+    --accent:#007aff; --accent-ink:#ffffff;
+    --felt:#f2f2f7; --felt-2:#e9eef5;
+    --ink:#1c1c1e; --ink-dim:#636366;
+    --card:rgba(255,255,255,.78); --card-2:rgba(118,118,128,.12);
+    --line:rgba(60,60,67,.14);
+    --gold:#ff9f0a; --red:#d70015; --black:#1c1c1e;
+    --chat-mine:#007aff; --chat-theirs:#e9e9eb; --chat-theirs-ink:#1c1c1e;
+    --danger:#ff3b30;
+    --shadow:0 12px 36px rgba(0,0,0,.09),0 2px 8px rgba(0,0,0,.05);
+    --shadow-sm:0 4px 16px rgba(0,0,0,.07);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#000000; --bg-2:#101014;
+      --surface:rgba(28,28,30,.82); --surface-solid:#1c1c1e;
+      --fill:rgba(118,118,128,.24); --fill-2:rgba(118,118,128,.34);
+      --accent:#0a84ff;
+      --felt:#000000; --felt-2:#101014;
+      --ink:#f5f5f7; --ink-dim:#aeaeb2;
+      --card:rgba(28,28,30,.82); --card-2:rgba(118,118,128,.24);
+      --line:rgba(84,84,88,.45);
+      --gold:#ff9f0a; --red:#ff453a; --black:#1c1c1e;
+      --chat-mine:#0a84ff; --chat-theirs:#2c2c2e; --chat-theirs-ink:#f5f5f7;
+      --danger:#ff453a;
+      --shadow:0 12px 36px rgba(0,0,0,.5);
+      --shadow-sm:0 4px 16px rgba(0,0,0,.4);
+    }
+  }
+  body{
+    background:linear-gradient(180deg,var(--bg) 0%,var(--bg-2) 100%);
+    background-attachment:fixed;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",
+      "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+    letter-spacing:-.01em;
+    -webkit-font-smoothing:antialiased;
+  }
+  main{max-width:640px;padding:18px 16px 32px}
+  button{transition:background .15s ease,color .15s ease,box-shadow .15s ease,transform .1s ease}
+  button:focus-visible,input:focus-visible,select:focus-visible{
+    outline:none;box-shadow:0 0 0 4px rgba(0,122,255,.28);
+  }
+  @media (prefers-reduced-motion: reduce){ button{transition:none} }
+
+  /* lobby */
+  .lobby{padding-top:4vh}
+  .big-disc{width:78px;height:78px;font-size:39px;
+    box-shadow:0 10px 24px rgba(0,0,0,.14), inset 0 0 0 3px var(--piece), inset 0 0 0 5px currentColor}
+  .big-disc.down{box-shadow:0 10px 24px rgba(0,0,0,.16), inset 0 0 0 3px #8a5f30, inset 0 0 0 5px rgba(247,236,210,.5)}
+  .lobby h1{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang TC","Noto Sans TC",sans-serif;
+    font-size:36px;font-weight:800;letter-spacing:-.02em;margin:10px 0 4px;
+  }
+  .lobby .sub{font-size:15.5px;margin-bottom:24px}
+  .lobby-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:28px;
+    padding:22px;box-shadow:var(--shadow);
+    -webkit-backdrop-filter:blur(22px) saturate(1.7);
+    backdrop-filter:blur(22px) saturate(1.7);
+  }
+  .field label{font-size:13px;font-weight:600;color:var(--ink-dim);
+    letter-spacing:.02em;margin-bottom:8px}
+  .field input,.chat-form input{
+    background:var(--fill);border:1px solid transparent;border-radius:14px;
+    color:var(--ink);padding:11px 15px;
+  }
+  .field input:focus,.chat-form input:focus{
+    border-color:var(--accent);background:var(--surface-solid);
+    box-shadow:0 0 0 4px rgba(0,122,255,.2);
+  }
+  .field input::placeholder,.chat-form input::placeholder{color:#8e8e93}
+  .quick-name-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  .quick-name-row select{
+    width:100%;min-height:48px;border-radius:14px;border:1px solid transparent;
+    background:var(--fill);color:var(--ink);padding:10px 36px 10px 15px;
+    font:inherit;font-size:16px;font-weight:600;cursor:pointer;
+    -webkit-appearance:none;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%238e8e93' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center;
+  }
+  .quick-name-row select:focus{border-color:var(--accent);background-color:var(--surface-solid)}
+  .btn{
+    border:1px solid transparent;background:var(--fill);color:var(--accent);
+    border-radius:14px;padding:10px 18px;font-weight:600;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--accent);border-color:transparent;color:var(--accent-ink);
+    box-shadow:0 6px 18px rgba(0,122,255,.28)}
+  .btn.danger{background:rgba(255,59,48,.1);border-color:transparent;color:var(--danger)}
+  .btn.small{border-radius:99px;padding:6px 14px}
+  .expand-btn{background:var(--accent);border-color:transparent;color:#fff;font-weight:700}
+  .error{color:var(--danger);font-weight:600}
+
+  /* game / mode pickers */
+  .game-group-title{color:var(--ink);font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .game-group-title::after{border-top-color:var(--line)}
+  .game-option,.mode-option{
+    background:var(--fill);border:1px solid transparent;color:var(--ink);
+    border-radius:20px;
+  }
+  .game-option{padding:12px 4px 11px}
+  .game-option small{color:var(--ink-dim)}
+  .game-option.active,.mode-option.active{
+    background:rgba(0,122,255,.12);border-color:var(--accent);
+    box-shadow:0 0 0 1px var(--accent);color:var(--accent);
+  }
+  .game-option.active small{color:var(--accent);opacity:.85}
+  .chess-icon{color:var(--ink);text-shadow:none}
+  .playing-card-icon{
+    background:#ffffff;color:#1c1c1e;border:1px solid rgba(60,60,67,.16);
+    border-radius:6px;box-shadow:0 3px 8px rgba(0,0,0,.12);
+  }
+  .playing-card-icon.red{color:#d70015}
+  .segmented{
+    background:var(--fill-2);border:0;border-radius:99px;padding:3px;
+  }
+  .segmented button{color:var(--ink-dim);font-weight:600;border-radius:99px}
+  .segmented button.active{
+    background:var(--surface-solid);color:var(--ink);
+    box-shadow:0 3px 10px rgba(0,0,0,.16),0 1px 3px rgba(0,0,0,.1);
+  }
+  @media (prefers-color-scheme: dark){
+    .segmented button.active{background:#636366;color:#fff}
+    .game-option.active,.mode-option.active{background:rgba(10,132,255,.2)}
+  }
+
+  /* room chrome */
+  .player,.rule-bar,details.rules{
+    background:var(--surface);border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow-sm);
+    -webkit-backdrop-filter:blur(18px) saturate(1.6);
+    backdrop-filter:blur(18px) saturate(1.6);
+  }
+  .player.turn{border-color:var(--gold);box-shadow:0 0 0 1.5px var(--gold),var(--shadow-sm)}
+  .vs{font-family:inherit;font-weight:800;color:#8e8e93}
+  .status{letter-spacing:-.01em}
+  .status .you,.sb-status .you{color:var(--accent)}
+  .notice{color:#c93400;font-weight:600}
+  @media (prefers-color-scheme: dark){ .notice{color:#ffb340} }
+  .conn .dot{background:#ff9f0a}
+  .conn.online .dot{background:#30d158}
+  .online-dot.on{background:#30d158}
+  .color-badge.black{color:#fff;border-color:transparent}
+  .color-badge.none{background:var(--fill);color:var(--ink-dim)}
+  .color-badge.white{background:#fff;color:#1c1c1e;border-color:var(--line)}
+  .chain-bar,.banner{
+    background:rgba(255,159,10,.13);border:1px solid rgba(255,159,10,.45);
+    border-radius:20px;color:var(--ink);
+  }
+  .chain-badge{background:var(--gold);color:#fff}
+  .board-wrap{
+    border-radius:24px;padding:12px;
+    box-shadow:0 18px 42px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  .board{border-radius:12px}
+
+  /* chat: iMessage feel */
+  .chat{
+    background:var(--surface);border:1px solid var(--line);border-radius:24px;
+    box-shadow:var(--shadow-sm);
+    -webkit-backdrop-filter:blur(18px) saturate(1.6);
+    backdrop-filter:blur(18px) saturate(1.6);
+  }
+  .msg{border-radius:19px;padding:8px 13px}
+  .msg.mine{border-bottom-right-radius:6px}
+  .msg.theirs{border-bottom-left-radius:6px}
+  .quick button{
+    background:var(--fill);border:1px solid transparent;color:var(--accent);
+    border-radius:99px;font-weight:600;
+  }
+  .chat-form{border-top-color:var(--line)}
+  .chat-toggle{
+    background:var(--fill);border:1px solid transparent;color:var(--accent);
+    border-radius:99px;font-weight:600;
+  }
+  .chat-toggle.active{background:var(--accent);border-color:transparent;color:#fff}
+
+  /* card table keeps its green felt for readability, with white text */
+  .card-board{
+    --ink:#ffffff; --ink-dim:rgba(255,255,255,.74);
+    --line:rgba(255,255,255,.18);
+    background:radial-gradient(120% 100% at 50% 0%, #237a57 0%, #14532d 82%);
+    border-radius:24px;padding:14px;color:#fff;
+    box-shadow:0 18px 42px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.22),
+      inset 0 0 0 1px rgba(255,255,255,.14);
+  }
+  .card-player{
+    background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.16);
+    border-radius:16px;
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  }
+  .card-player.turn{border-color:var(--gold);box-shadow:0 0 0 1.5px var(--gold)}
+  .card-table-zone{
+    background:rgba(0,0,0,.16);border:1px dashed rgba(255,255,255,.32);
+    border-radius:18px;
+  }
+  .card-zone-label{color:rgba(255,255,255,.78)}
+  .card-zone-label .gold{color:#ffb340}
+  .card-board .chat-toggle{
+    background:rgba(255,255,255,.15);color:#fff;min-height:36px;
+  }
+  .card-board .chat-toggle.active{background:#fff;color:#14532d}
+  .card-board .chat-toggle.add-zone{background:var(--accent);color:#fff;
+    box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .card-board .btn{background:rgba(255,255,255,.16);color:#fff}
+  .card-board .btn.primary{background:var(--accent);color:#fff}
+  .playing-card{
+    background:#ffffff;color:#1c1c1e;border:1px solid rgba(60,60,67,.18);
+    border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,.28);
+  }
+  .playing-card.red{color:#d70015}
+  .playing-card.selected{border-color:var(--gold);
+    box-shadow:0 12px 18px rgba(0,0,0,.4),0 0 0 2.5px var(--gold)}
+  .playing-card.playable{box-shadow:0 4px 10px rgba(0,0,0,.28),0 0 0 2.5px var(--gold)}
+  .playing-card.pair-hint{box-shadow:0 4px 10px rgba(0,0,0,.28),0 0 0 2.5px #30d158}
+  .card-back{
+    border:1.5px solid rgba(255,255,255,.85);border-radius:10px;
+    background:repeating-linear-gradient(45deg,#0055d4 0 6px,#007aff 6px 12px);
+    box-shadow:0 4px 10px rgba(0,0,0,.3), inset 0 0 0 3px #fff;
+  }
+  .pile-chip{background:#fff;color:#1c1c1e;border-color:rgba(60,60,67,.18);border-radius:8px}
+  .pile-chip.red{color:#d70015}
+  .pile-chip.next{outline-color:var(--gold);background:rgba(255,159,10,.18);color:#ffb340}
+  .sevens-pile .pile-suit.red{color:#ff9d94}
+  .card-result{
+    background:rgba(255,159,10,.16);border:1px solid rgba(255,159,10,.5);
+    border-radius:16px;color:#fff;
+  }
+
+  /* 大老二 hand zones （牌區） */
+  .hand-zones{display:flex;flex-direction:column;gap:10px}
+  .hand-zone{
+    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+    border-radius:18px;padding:8px 10px 10px;
+    transition:border-color .15s ease,background .15s ease;
+  }
+  .hand-zone.zone-drop{
+    border-color:var(--gold);background:rgba(255,159,10,.16);
+    box-shadow:0 0 0 1.5px var(--gold);
+  }
+  .hand-zone-head{
+    display:flex;align-items:center;gap:8px;margin-bottom:2px;
+    font-size:13px;font-weight:700;color:rgba(255,255,255,.82);
+  }
+  .hand-zone-head .zone-count{font-weight:400;color:rgba(255,255,255,.6)}
+  .zone-close{
+    margin-left:auto;min-height:32px;border:1px solid transparent;
+    background:rgba(255,255,255,.15);color:#fff;border-radius:99px;
+    padding:3px 13px;font-size:13px;font-weight:600;cursor:pointer;
+  }
+  .zone-close:active{transform:scale(.96)}
+  .hand-zone .card-hand{padding-top:11px}
+  .hand-zone-empty{
+    border:1.5px dashed rgba(255,255,255,.35);border-radius:14px;
+    min-height:76px;display:grid;place-items:center;text-align:center;
+    color:rgba(255,255,255,.68);font-size:13.5px;padding:10px;margin-top:6px;
+  }
+  #cardWrap{background:transparent;box-shadow:none;padding:0}
+  body.expanded .hand-zones{flex-direction:row;align-items:flex-start;gap:6px}
+  body.expanded .hand-zone{flex:1 1 0;min-width:0}
+  body.expanded .hand-zone{padding:5px 8px 7px;border-radius:14px}
+  body.expanded .hand-zone .card-hand{padding-top:8px}
+  body.expanded .hand-zone-empty{min-height:52px;margin-top:4px}
+  body.expanded .zone-close{min-height:28px;padding:2px 11px;font-size:12.5px}
+
+  /* expanded landscape chrome */
+  body.expanded .status-bar{
+    background:var(--surface);border-bottom:1px solid var(--line);
+    -webkit-backdrop-filter:blur(20px) saturate(1.7);
+    backdrop-filter:blur(20px) saturate(1.7);
+  }
+  .sb-chip{color:var(--accent);border-color:rgba(0,122,255,.4)}
+  .sb-btn{background:var(--fill);border-color:transparent;color:var(--accent)}
+  .sb-btn.sb-shrink{background:var(--accent);border-color:transparent;color:#fff}
+  .sb-btn.sb-chain{background:var(--danger);border-color:transparent;color:#fff}
+  body.expanded .side-col{
+    background:var(--surface);border-left:1px solid var(--line);
+    -webkit-backdrop-filter:blur(20px) saturate(1.7);
+    backdrop-filter:blur(20px) saturate(1.7);
+  }
+  body.expanded .notice{background:rgba(28,28,30,.88);color:#ffb340}
+  .sq.light{background:#f0d9b5}.sq.dark{background:#b58863}
+  .sq.last-from{background:#f2ddae}.sq.last-to{background:#f6c453}
+
 </style>
 </head>
 <body>
@@ -726,7 +1020,7 @@
       <span class="big-disc black">將</span>
     </div>
     <h1>棋牌對戰</h1>
-    <p class="sub">五款棋類＋撿紅點、大老二、牌七，跟 AI 玩或連線邊玩邊聊</p>
+    <p class="sub">五款棋類＋大老二、撿紅點、牌七，跟 AI 玩或連線邊玩邊聊</p>
     <div class="lobby-card">
       <div class="field">
         <label>選擇遊戲（開房時選，加入的朋友會自動進入同一款）</label>
@@ -759,13 +1053,13 @@
          <div class="game-group">
           <div class="game-group-title">撲克牌<small>三款牌桌遊戲</small></div>
           <div class="game-picker">
-          <button type="button" class="game-option" data-game="fishing" aria-pressed="false">
-            <span class="game-icon"><span class="playing-card-icon red">A♥</span><span class="playing-card-icon">9♠</span></span>
-            <b>撿紅點</b><small>兩人配對吃紅牌</small>
-          </button>
           <button type="button" class="game-option" data-game="big2" aria-pressed="false">
             <span class="game-icon"><span class="playing-card-icon">2♠</span><span class="playing-card-icon red">A♥</span></span>
             <b>大老二</b><small>三人或四人比牌型</small>
+          </button>
+          <button type="button" class="game-option" data-game="fishing" aria-pressed="false">
+            <span class="game-icon"><span class="playing-card-icon red">A♥</span><span class="playing-card-icon">9♠</span></span>
+            <b>撿紅點</b><small>兩人配對吃紅牌</small>
           </button>
           <button type="button" class="game-option" data-game="sevens" aria-pressed="false">
             <span class="game-icon"><span class="playing-card-icon">7♠</span><span class="playing-card-icon red">7♥</span></span>
@@ -794,7 +1088,22 @@
       </div>
       <div class="field">
         <label for="nameInput">你的暱稱（聊天和對局都會顯示）</label>
-        <input id="nameInput" type="text" maxlength="12" placeholder="例如：阿舫" autocomplete="nickname">
+        <div class="quick-name-row">
+          <select id="quickNameCity" aria-label="快速暱稱：選城市">
+            <option value="">選城市</option>
+            <option value="台北">台北</option>
+            <option value="新竹">新竹</option>
+            <option value="台中">台中</option>
+            <option value="屏東">屏東</option>
+          </select>
+          <select id="quickNamePersona" aria-label="快速暱稱：選名字">
+            <option value="">選名字</option>
+            <option value="柯南">柯南</option>
+            <option value="金城武">金城武</option>
+            <option value="小叮噹">小叮噹</option>
+          </select>
+        </div>
+        <input id="nameInput" type="text" maxlength="12" placeholder="例如：台北柯南，或自己打一個" autocomplete="nickname">
       </div>
       <div class="field" style="margin-top:14px">
         <label>對戰方式</label>
@@ -1565,7 +1874,7 @@ var GAME_META = {
       "計分：紅心/方塊 A 各 20 分，紅 2~9 依點數，紅 10/J/Q/K 各 10 分；黑桃/梅花 A 各 10 分，黑 10/J/Q/K 各 10 分，其餘黑牌 0 分。",
       "牌堆與手牌都用完就結算，桌上剩下的牌不計分，總分高的人獲勝，同分平手。",
       "連線時朋友加入就開局，房主也可以補 AI 開局；同機雙人輪流看自己的手牌出牌。",
-      "手牌可拖曳自由整理（手機長按後拖、桌機直接拖），只影響你自己的畫面；按「依點數排／依花色排」一鍵整理，新的一局重置。"
+      "手牌可拖曳自由整理（手機長按後拖、桌機直接拖），只影響你自己的畫面；按「依點數排／依花色排／右至左排」一鍵整理，新的一局重置。"
     ]},
   big2: { name:"大老二", card:true, players:4,
     desc:"三人或四人撲克牌（開房／開始前可選人數，不足由 AI 補）：4 人每人 13 張；3 人分 18／17／17 張，多出的 1 張隨機分配給其中一人。梅花 3 先出，牌型只有單張、對子、順子、葫蘆、鐵支、同花順（沒有同花）；鐵支與同花順是炸彈，可跨形式直接壓制，同花順＞鐵支，其他牌型只能同類別比大小，2 最大、黑桃最大花色。先出完第一名，依出完順序排名。",
@@ -1581,7 +1890,7 @@ var GAME_META = {
       "輪流出能壓過上一手的牌（同類別比大小，或出炸彈），或按「過」跳過。其他人都過（沒人壓得過）之後，那一手贏的人重新領出，這時可以改其他形式任意出；領出的人不能過，必須出牌。",
       "手牌出完的人依序得到名次，剩下最後一人就是最後一名；結算會列出所有人名次。",
       "點手牌選牌（可多選），按「出牌」打出；按「提示」會幫你選一手建議的牌。",
-      "手牌可自由堆疊整理：拖曳手牌任意排序（手機長按後拖、桌機直接拖；選好的多張可整組一起拖），例如把一組順子、一組鐵支先挑到一邊，零散牌依大小放另一邊。還沒輪到你也能整理，只影響你自己的畫面、不會同步給別人；出牌後剩下的牌保持你排的順序，新的一局重置。按「依點數排／依花色排」可一鍵整理回自動排序。"
+      "手牌可自由堆疊整理：拖曳手牌任意排序（手機長按後拖、桌機直接拖；選好的多張可整組一起拖），例如把一組順子、一組鐵支先挑到一邊，零散牌依大小放另一邊。還沒輪到你也能整理，只影響你自己的畫面、不會同步給別人；出牌後剩下的牌保持你排的順序，新的一局重置。也可以按「增加牌區」把手牌分成好幾區（按一下加一區），把想出的牌組拖進各區分類；新增的牌區可以關閉，關閉後該區的牌會跳到上一區。按「依點數排／依花色排／右至左排」可一鍵整理回自動排序（牌區一併清除）。"
     ]},
   sevens: { name:"牌七", card:true, players:4,
     desc:"四人接龍（排七，不足的人數由 AI 補）：每人 13 張，黑桃 7 先出，依花色從 7 往上（8→K）往下（6→A）接龍；不能出要蓋一張扣分，蓋牌點數少的人獲勝。",
@@ -1592,7 +1901,7 @@ var GAME_META = {
       "蓋掉的牌不會再出現，那個花色的接龍就卡在那裡，後面的牌也接不上去，選蓋哪張很重要。",
       "手牌先出完的人跳過回合，等其他人也出完或蓋完；全部結束後結算，蓋牌總點數最少的人獲勝，依點數排名。",
       "手牌中亮金框的是現在能出的牌，點它就直接出；不能出時點一張手牌再按「蓋這張」。",
-      "手牌可拖曳自由整理（手機長按後拖、桌機直接拖），只影響你自己的畫面；按「依點數排／依花色排」一鍵整理，新的一局重置。"
+      "手牌可拖曳自由整理（手機長按後拖、桌機直接拖），只影響你自己的畫面；按「依點數排／依花色排／右至左排」一鍵整理，新的一局重置。"
     ]}
 };
 function gameTypeOf(s){ return s && GAME_META[s.gameType] ? s.gameType : "anqi"; }
@@ -3136,11 +3445,15 @@ var CARD_SUITS = ["♠","♥","♦","♣"];
 var CARD_SUIT_NAMES = ["黑桃","紅心","方塊","梅花"];
 var CARD_RANK_LABEL = ["","A","2","3","4","5","6","7","8","9","10","J","Q","K"];
 var AI_CARD_NAMES = ["AI 阿花","AI 小黑","AI 老王"];
-var cardSortMode = "rank"; /* rank | suit */
+var cardSortMode = "rank"; /* rank | suit | rtl （右至左：大到小） */
 var cardHandOrders = {};   /* key -> [card ids] free arrangement, LOCAL ONLY:
                               never written into synced state, so arranging
                               your hand (順子/鐵支挑一邊、零散牌放一邊)
                               only changes your own screen */
+var cardHandZones = {};    /* key -> [[ids],[ids],...] 大老二牌區，LOCAL ONLY:
+                              each zone is a group the player classified
+                              for a planned play; flattening the zones is
+                              the display order in cardHandOrders */
 var cardDrag = null;       /* in-progress hand-card drag, see drag section */
 var suppressCardClickUntil = 0; /* swallow the click after a drag/scroll */
 function cardSuit(id){ return Math.floor(id / 13); }
@@ -3178,6 +3491,9 @@ function sortCardHand(hand, gt){
     if (cardRank(a) !== cardRank(b)) return cardRank(a) - cardRank(b);
     return cardSuit(a) - cardSuit(b);
   });
+  /* 右至左：same order read from the right, so the biggest card sits
+     at the left end and the smallest at the right end. */
+  if (cardSortMode === "rtl") out.reverse();
   return out;
 }
 
@@ -3192,21 +3508,46 @@ function sortCardHand(hand, gt){
 function cardHandOrderKey(gt, handIdx){
   return [mode, roomCode || "", state ? state.epoch : "", gt, handIdx].join("|");
 }
+function flattenZones(zones){
+  var out = [];
+  zones.forEach(function(z){ out = out.concat(z); });
+  return out;
+}
+function copyZones(zones){
+  return zones.map(function(z){ return z.slice(); });
+}
+/* Store zones + their flattened order together (both local only). */
+function storeHandZones(key, zones){
+  cardHandZones[key] = copyZones(zones);
+  cardHandOrders[key] = flattenZones(zones);
+}
 function displayedHand(gt, handIdx, hand){
   var key = cardHandOrderKey(gt, handIdx);
+  var zones = cardHandZones[key];
   var stored = cardHandOrders[key];
-  if (stored){
-    var hasUnknown = hand.some(function(id){ return stored.indexOf(id) === -1; });
+  var known = zones ? flattenZones(zones) : stored;
+  if (known){
+    var hasUnknown = hand.some(function(id){ return known.indexOf(id) === -1; });
     if (!hasUnknown){
-      var out = stored.filter(function(id){ return hand.indexOf(id) !== -1; });
+      /* Prune played cards; empty zones stay so the player's
+         classification survives until they close the zone. */
+      var pruned = zones
+        ? zones.map(function(z){
+            return z.filter(function(id){ return hand.indexOf(id) !== -1; });
+          })
+        : [stored.filter(function(id){ return hand.indexOf(id) !== -1; })];
+      var out = flattenZones(pruned);
       if (out.length === hand.length){
-        cardHandOrders[key] = out.slice(); /* prune played cards */
-        return {ids:out, custom:true, key:key};
+        if (zones) storeHandZones(key, pruned);
+        else cardHandOrders[key] = out.slice();
+        return {ids:out, zones:pruned, custom:true, key:key};
       }
     }
     delete cardHandOrders[key]; /* new deal: back to default sort */
+    delete cardHandZones[key];
   }
-  return {ids:sortCardHand(hand, gt), custom:false, key:key};
+  var sorted = sortCardHand(hand, gt);
+  return {ids:sorted, zones:[sorted.slice()], custom:false, key:key};
 }
 /* The hand shown on this screen right now (mine, or the current
    player in 同機撿紅點), with its display order. */
@@ -3220,16 +3561,20 @@ function currentDisplayedHandInfo(){
   var hand = state.card.players[handIdx].hand;
   var disp = displayedHand(gt, handIdx, hand);
   return {gt:gt, handIdx:handIdx, hand:hand,
-    ids:disp.ids, custom:disp.custom, key:disp.key};
+    ids:disp.ids, zones:disp.zones, custom:disp.custom, key:disp.key};
 }
-/* Move `moving` (ids, kept in their current relative order) to
-   insertion point insertAt, expressed in the original ids coords. */
-function moveCardsInOrder(ids, moving, insertAt){
-  var rest = ids.filter(function(id){ return moving.indexOf(id) === -1; });
-  var at = ids.slice(0, insertAt).filter(function(id){
-    return moving.indexOf(id) === -1;
-  }).length;
-  return rest.slice(0, at).concat(moving, rest.slice(at));
+/* Move `moving` into zone `zoneIdx` at position `pos` (counted in
+   that zone after the moving cards are taken out). Returns new zones. */
+function moveCardsToZone(zones, moving, zoneIdx, pos){
+  var next = zones.map(function(z){
+    return z.filter(function(id){ return moving.indexOf(id) === -1; });
+  });
+  if (!next.length) next = [[]];
+  zoneIdx = Math.max(0, Math.min(zoneIdx, next.length - 1));
+  pos = Math.max(0, Math.min(pos, next[zoneIdx].length));
+  next[zoneIdx] = next[zoneIdx].slice(0, pos)
+    .concat(moving, next[zoneIdx].slice(pos));
+  return next;
 }
 /* Cards that travel together when `id` is dragged: in 大老二 a
    multi-selection drags as one group （先選好一組順/鐵支再整組拖到一邊）,
@@ -4329,10 +4674,13 @@ function renderCardBoard(){
   } else {
     var handPlayer = card.players[handIdx];
     var disp = displayedHand(gt, handIdx, handPlayer.hand);
+    var zoneCount = disp.zones.length;
+    var sortLabel = cardSortMode === "rank" ? "依點數排序"
+      : cardSortMode === "suit" ? "依花色排序" : "右至左排序";
     html += "<span>" + esc(handPlayer.name) + " 的手牌（" +
       handPlayer.hand.length + " 張" +
-      (disp.custom ? "・自由整理" :
-        "・依" + (cardSortMode === "rank" ? "點數" : "花色") + "排序") +
+      (zoneCount > 1 ? "・分 " + zoneCount + " 區整理"
+        : disp.custom ? "・自由整理" : "・" + sortLabel) +
       "）</span>" +
       '<button type="button" class="chat-toggle' +
       (!disp.custom && cardSortMode === "rank" ? " active" : "") +
@@ -4342,17 +4690,29 @@ function renderCardBoard(){
       (!disp.custom && cardSortMode === "suit" ? " active" : "") +
       '" data-card-action="sort-suit" aria-pressed="' +
       (!disp.custom && cardSortMode === "suit") + '">依花色排</button>' +
-      '<span class="hand-drag-hint">拖曳自由整理（手機長按後拖，只影響你的畫面）</span></div>';
+      '<button type="button" class="chat-toggle' +
+      (!disp.custom && cardSortMode === "rtl" ? " active" : "") +
+      '" data-card-action="sort-rtl" aria-pressed="' +
+      (!disp.custom && cardSortMode === "rtl") +
+      '" aria-label="右至左排（大牌在左、小牌在右）">右至左排</button>' +
+      (gt === "big2"
+        ? '<button type="button" class="chat-toggle add-zone" ' +
+          'data-card-action="add-zone"' +
+          (zoneCount >= 8 ? " disabled" : "") +
+          '>＋ 增加牌區</button>'
+        : "") +
+      '<span class="hand-drag-hint">' +
+      (gt === "big2"
+        ? "拖曳分類（手機長按後拖，只影響你的畫面）"
+        : "拖曳自由整理（手機長按後拖，只影響你的畫面）") +
+      "</span></div>";
     var legalSevens = gt === "sevens" && myTurn
       ? sevensLegalMoves(card, handPlayer.hand) : [];
-    html += '<div class="card-row card-hand">';
-    if (!handPlayer.hand.length)
-      html += '<span class="card-empty">手牌出完了</span>';
-    disp.ids.forEach(function(id){
+    function handCardHtml(id){
       var selected = gt === "fishing"
         ? fishingSel.hand === id
         : cardSelected.indexOf(id) !== -1;
-      html += playingCardHtml(id, {
+      return playingCardHtml(id, {
         /* Always a button so the hand can be rearranged any time,
            even while waiting for others; click-to-select/play is
            still gated on myTurn in onCardBoardClick. */
@@ -4362,8 +4722,41 @@ function renderCardBoard(){
         dim: gt === "sevens" && myTurn && legalSevens.length &&
           legalSevens.indexOf(id) === -1
       });
-    });
-    html += "</div>";
+    }
+    if (zoneCount > 1){
+      /* 大老二牌區：each zone is a labelled tray the player drags
+         planned combos into; added zones can be closed, which sends
+         their cards to the previous zone. */
+      html += '<div class="hand-zones">';
+      disp.zones.forEach(function(zone, zi){
+        html += '<section class="hand-zone" data-hand-zone="' + zi +
+          '" aria-label="牌區 ' + (zi + 1) + '">' +
+          '<div class="hand-zone-head"><span>牌區 ' + (zi + 1) +
+          '</span><span class="zone-count">' + zone.length + ' 張</span>' +
+          (zi > 0
+            ? '<button type="button" class="zone-close" ' +
+              'data-card-action="close-zone" data-zone="' + zi +
+              '" aria-label="關閉牌區 ' + (zi + 1) +
+              '，牌移到上一區">關閉 ✕</button>'
+            : "") +
+          "</div>";
+        if (zone.length){
+          html += '<div class="card-row card-hand">';
+          zone.forEach(function(id){ html += handCardHtml(id); });
+          html += "</div>";
+        } else {
+          html += '<div class="hand-zone-empty">把想出的牌組拖到這一區</div>';
+        }
+        html += "</section>";
+      });
+      html += "</div>";
+    } else {
+      html += '<div class="card-row card-hand" data-hand-zone="0">';
+      if (!handPlayer.hand.length)
+        html += '<span class="card-empty">手牌出完了</span>';
+      disp.ids.forEach(function(id){ html += handCardHtml(id); });
+      html += "</div>";
+    }
     /* action buttons */
     if (state.phase === "playing" && myTurn){
       html += '<div class="card-actions">';
@@ -4425,11 +4818,51 @@ function onCardBoardClick(e){
   if (actionBtn && !actionBtn.disabled){
     var action = actionBtn.getAttribute("data-card-action");
     if (action === "fill-ai"){ doFillAi(); return; }
-    if (action === "sort-rank" || action === "sort-suit"){
-      /* One-tap tidy: drop the free arrangement, sort by 點數/花色. */
-      cardSortMode = action === "sort-rank" ? "rank" : "suit";
+    if (action === "sort-rank" || action === "sort-suit" ||
+        action === "sort-rtl"){
+      /* One-tap tidy: drop the free arrangement and any 牌區，
+         sort by 點數 / 花色 / 右至左. */
+      cardSortMode = action === "sort-rank" ? "rank"
+        : action === "sort-suit" ? "suit" : "rtl";
       var info = currentDisplayedHandInfo();
-      if (info) delete cardHandOrders[info.key];
+      if (info){
+        delete cardHandOrders[info.key];
+        delete cardHandZones[info.key];
+      }
+      renderBoard();
+      return;
+    }
+    if (action === "add-zone" || action === "close-zone"){
+      /* 大老二牌區：local-only classification trays. Adding appends
+         one empty zone per tap; closing a zone sends its cards to
+         the previous zone. Never synced, works off-turn too. */
+      var zinfo = currentDisplayedHandInfo();
+      if (!zinfo || zinfo.gt !== "big2") return;
+      var zones = copyZones(zinfo.zones);
+      if (action === "add-zone"){
+        if (zones.length >= 8){
+          setNotice("牌區最多 8 區，先關掉一區再加");
+          return;
+        }
+        zones.push([]);
+        storeHandZones(zinfo.key, zones);
+        setNotice("已增加牌區 " + zones.length +
+          "，把想出的牌組拖進去分類（手機長按後拖）");
+      } else {
+        var zi = Number(actionBtn.getAttribute("data-zone"));
+        if (!(zi > 0 && zi < zones.length)) return;
+        zones[zi - 1] = zones[zi - 1].concat(zones[zi]);
+        zones.splice(zi, 1);
+        if (zones.length === 1 &&
+            flattenZones(zones).join() ===
+              sortCardHand(zinfo.hand, zinfo.gt).join()){
+          delete cardHandOrders[zinfo.key];
+          delete cardHandZones[zinfo.key];
+        } else {
+          storeHandZones(zinfo.key, zones);
+        }
+        setNotice("牌區已關閉，牌移到上一區");
+      }
       renderBoard();
       return;
     }
@@ -4534,16 +4967,38 @@ function onCardBoardClick(e){
    hand cards means we do that scroll manually). The dragged card
    follows the finger, a gold bar marks the drop slot, and dropping
    commits the new order locally — it is never synced. In 大老二 a
-   multi-selected set drags as one group. Alt+←/→ does the same from
-   the keyboard. */
+   multi-selected set drags as one group, and cards can be dragged
+   between 牌區 trays (including into an empty zone). Alt+←/→ does
+   the same from the keyboard, crossing zone boundaries at the ends. */
 function handCardEls(){
   return Array.prototype.slice.call(
     document.querySelectorAll(".card-hand [data-hand-drag]"));
+}
+function handZoneEls(){
+  return Array.prototype.slice.call(
+    document.querySelectorAll("[data-hand-zone]"));
 }
 function clearDropMarks(){
   handCardEls().forEach(function(el){
     el.classList.remove("drop-before", "drop-after");
   });
+  handZoneEls().forEach(function(el){
+    el.classList.remove("zone-drop");
+  });
+}
+/* Where a card sits: {zone, pos} with pos counted among the
+   non-moving cards of that zone (moveCardsToZone coords). */
+function zonePosOf(zones, group, id){
+  for (var zi = 0; zi < zones.length; zi++){
+    var at = zones[zi].indexOf(id);
+    if (at !== -1){
+      var pos = zones[zi].slice(0, at).filter(function(x){
+        return group.indexOf(x) === -1;
+      }).length;
+      return {zone:zi, pos:pos};
+    }
+  }
+  return {zone:0, pos:0};
 }
 function scrollFromHandDrag(dx, dy){
   var board = document.getElementById("cardBoard");
@@ -4565,8 +5020,10 @@ function activateCardDrag(){
     cardDrag = null; return;
   }
   d.ids = info.ids.slice();
+  d.zones = copyZones(info.zones);
   d.group = dragGroupFor(info, d.id);
-  d.insertAt = info.ids.indexOf(d.id);
+  var home = zonePosOf(d.zones, d.group, d.id);
+  d.dropZone = home.zone; d.dropPos = home.pos;
   d.active = true;
   try{ d.el.setPointerCapture(d.pointerId); }catch(err){ /* optional */ }
   d.el.classList.add("dragging");
@@ -4578,24 +5035,50 @@ function activateCardDrag(){
   if (navigator.vibrate) navigator.vibrate(12);
   updateCardDragVisual(d.lastX, d.lastY);
 }
-/* Insertion index (original ids coords) nearest the pointer. Points
-   are the gaps before/after each non-dragged card, so wrapped rows
-   work: the end of one row and the start of the next are two points
-   for the same index. Dragged-group cards are excluded — their rects
-   follow the finger and would pin the slot to themselves. */
-function cardDropIndex(x, y){
-  var d = cardDrag, best = null, bestScore = Infinity;
-  handCardEls().forEach(function(el, i){
+/* Drop target nearest the pointer: first the nearest 牌區 tray
+   (an empty zone is a target too), then the nearest gap before /
+   after a non-dragged card inside it, so wrapped rows work.
+   Dragged-group cards are excluded — their rects follow the finger
+   and would pin the slot to themselves. pos is counted among the
+   zone's non-moving cards (moveCardsToZone coords). */
+function cardDropTarget(x, y){
+  var d = cardDrag;
+  var zoneEls = handZoneEls();
+  if (!zoneEls.length){
+    var home = zonePosOf(d.zones, d.group, d.id);
+    return home;
+  }
+  var bestZone = 0, bestZoneScore = Infinity;
+  zoneEls.forEach(function(el, zi){
+    var r = el.getBoundingClientRect();
+    var dx = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
+    var dy = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
+    var score = dx * dx + dy * dy;
+    if (score < bestZoneScore){ bestZoneScore = score; bestZone = zi; }
+  });
+  var rotated = document.body.classList.contains("expanded") &&
+    document.body.classList.contains("rotated");
+  var els = Array.prototype.slice.call(
+    zoneEls[bestZone].querySelectorAll("[data-hand-drag]"));
+  var bestPos = 0, bestScore = Infinity, rest = 0;
+  els.forEach(function(el){
     var id = Number(el.getAttribute("data-card-hand"));
     if (d.group.indexOf(id) !== -1) return;
-    var r = el.getBoundingClientRect(), cy = r.top + r.height / 2;
-    [[r.left - 3, i], [r.right + 3, i + 1]].forEach(function(pt){
-      var dx = x - pt[0], dy = y - cy;
+    var r = el.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    /* In rotated landscape local left/right point at the phone's
+       top/bottom, so the before/after gaps swap axes. */
+    var pts = rotated
+      ? [[cx, r.top - 3, rest], [cx, r.bottom + 3, rest + 1]]
+      : [[r.left - 3, cy, rest], [r.right + 3, cy, rest + 1]];
+    pts.forEach(function(pt){
+      var dx = x - pt[0], dy = y - pt[1];
       var score = dx * dx + dy * dy * 2.25;
-      if (score < bestScore){ bestScore = score; best = pt[1]; }
+      if (score < bestScore){ bestScore = score; bestPos = pt[2]; }
     });
+    rest++;
   });
-  return best === null ? d.ids.indexOf(d.id) : best;
+  return {zone:bestZone, pos:bestPos};
 }
 function updateCardDragVisual(x, y){
   var d = cardDrag;
@@ -4608,15 +5091,24 @@ function updateCardDragVisual(x, y){
   var lift = d.el.classList.contains("selected") ? -11 : 0;
   d.el.style.transform =
     "translate(" + lx + "px," + (ly + lift) + "px) scale(1.06)";
-  d.insertAt = cardDropIndex(x, y);
+  var target = cardDropTarget(x, y);
+  d.dropZone = target.zone; d.dropPos = target.pos;
   clearDropMarks();
-  var next = moveCardsInOrder(d.ids, d.group, d.insertAt);
-  var unchanged = next.length === d.ids.length &&
-    next.every(function(id, i){ return id === d.ids[i]; });
-  if (unchanged) return;
-  var els = handCardEls();
-  if (d.insertAt < els.length) els[d.insertAt].classList.add("drop-before");
-  else if (els.length) els[els.length - 1].classList.add("drop-after");
+  var next = moveCardsToZone(d.zones, d.group, d.dropZone, d.dropPos);
+  if (JSON.stringify(next) === JSON.stringify(d.zones)) return;
+  var zoneEls = handZoneEls();
+  var zoneEl = zoneEls[d.dropZone];
+  if (!zoneEl) return;
+  if (zoneEls.length > 1) zoneEl.classList.add("zone-drop");
+  var restEls = Array.prototype.slice.call(
+    zoneEl.querySelectorAll("[data-hand-drag]")).filter(function(el){
+      return d.group.indexOf(
+        Number(el.getAttribute("data-card-hand"))) === -1;
+    });
+  if (d.dropPos < restEls.length)
+    restEls[d.dropPos].classList.add("drop-before");
+  else if (restEls.length)
+    restEls[restEls.length - 1].classList.add("drop-after");
 }
 function endCardDrag(commit){
   var d = cardDrag;
@@ -4628,9 +5120,9 @@ function endCardDrag(commit){
     var stillMine = info && info.key === d.key &&
       d.group.every(function(id){ return info.hand.indexOf(id) !== -1; });
     if (stillMine){
-      var next = moveCardsInOrder(d.ids, d.group, d.insertAt);
-      var changed = next.some(function(id, i){ return id !== d.ids[i]; });
-      if (changed) cardHandOrders[d.key] = next;
+      var next = moveCardsToZone(d.zones, d.group, d.dropZone, d.dropPos);
+      if (JSON.stringify(next) !== JSON.stringify(d.zones))
+        storeHandZones(d.key, next);
     }
   }
   if (wasActive || d.scrolling)
@@ -4647,10 +5139,12 @@ function onCardHandPointerDown(e){
   if (!info) return;
   var id = Number(el.getAttribute("data-card-hand"));
   if (info.ids.indexOf(id) === -1) return;
+  var home = zonePosOf(info.zones, dragGroupFor(info, id), id);
   cardDrag = {
     pointerId:e.pointerId, pointerType:e.pointerType || "mouse",
     id:id, group:dragGroupFor(info, id), el:el, key:info.key,
-    ids:info.ids.slice(), insertAt:info.ids.indexOf(id),
+    ids:info.ids.slice(), zones:copyZones(info.zones),
+    dropZone:home.zone, dropPos:home.pos,
     startX:e.clientX, startY:e.clientY,
     lastX:e.clientX, lastY:e.clientY,
     active:false, scrolling:false, timer:null
@@ -4707,11 +5201,29 @@ function onCardHandKeyDown(e){
   if (info.ids.indexOf(id) === -1) return;
   e.preventDefault();
   var group = dragGroupFor(info, id);
-  var first = info.ids.indexOf(group[0]);
-  var last = info.ids.indexOf(group[group.length - 1]);
-  var insertAt = e.key === "ArrowLeft" ? first - 1 : last + 2;
-  if (insertAt < 0 || insertAt > info.ids.length) return;
-  cardHandOrders[info.key] = moveCardsInOrder(info.ids, group, insertAt);
+  var first = zonePosOf(info.zones, group, group[0]);
+  var last = zonePosOf(info.zones, group, group[group.length - 1]);
+  var target = null;
+  if (e.key === "ArrowLeft"){
+    if (first.pos > 0) target = {zone:first.zone, pos:first.pos - 1};
+    else if (first.zone > 0){
+      var prevRest = info.zones[first.zone - 1].filter(function(x){
+        return group.indexOf(x) === -1;
+      }).length;
+      target = {zone:first.zone - 1, pos:prevRest};
+    }
+  } else {
+    var zoneRest = info.zones[last.zone].filter(function(x){
+      return group.indexOf(x) === -1;
+    }).length;
+    if (last.pos < zoneRest) target = {zone:last.zone, pos:first.pos + 1};
+    else if (last.zone < info.zones.length - 1)
+      target = {zone:last.zone + 1, pos:0};
+  }
+  if (!target) return;
+  var next = moveCardsToZone(info.zones, group, target.zone, target.pos);
+  if (JSON.stringify(next) === JSON.stringify(info.zones)) return;
+  storeHandZones(info.key, next);
   renderBoard();
   var again = document.querySelector(
     '.card-hand [data-card-hand="' + id + '"]');
@@ -6884,6 +7396,19 @@ function updateLobbyGame(){
   document.getElementById("localSection").classList.toggle("hidden", lobbyMode !== "local");
   document.body.setAttribute("data-game", selectedGame);
 }
+/* Quick nickname: city + persona dropdowns above the custom field
+   compose into it (e.g. 台北 + 柯南 = 台北柯南）; the field stays
+   freely editable afterwards. */
+function applyQuickName(){
+  var city = document.getElementById("quickNameCity").value;
+  var persona = document.getElementById("quickNamePersona").value;
+  var combined = (city + persona).slice(0, 12);
+  if (combined) document.getElementById("nameInput").value = combined;
+}
+document.getElementById("quickNameCity")
+  .addEventListener("change", applyQuickName);
+document.getElementById("quickNamePersona")
+  .addEventListener("change", applyQuickName);
 document.getElementById("gamePicker").addEventListener("click", function(e){
   var btn = e.target.closest("[data-game]");
   if (!btn) return;

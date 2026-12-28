@@ -629,13 +629,25 @@ function shuffledBoard(){
   }
   return pieces;
 }
-/* Adjacent capture test (cannon never captures adjacent). */
-function canCaptureAdjacent(atk, def){
-  if (!atk || !def || !def.up || atk.c === def.c) return false;
-  if (atk.k === "pao") return false;
+/* Size settlement, ignoring color and face-up/down: 將帥>士仕>象相>
+   車俥>馬傌>炮>卒兵, equal ranks may capture, 兵卒 beats 將帥 and
+   將帥 cannot take 兵卒. A cannon jump-capture beats any size.
+   Used both for face-up captures and for settling a 連吃 attempt on a
+   face-down piece once it is revealed. */
+function beatsBySize(atk, def){
+  if (!atk || !def) return false;
+  if (atk.k === "pao") return true;
   if (atk.k === "zu" && def.k === "jiang") return true;
   if (atk.k === "jiang" && def.k === "zu") return false;
   return POWER[atk.k] >= POWER[def.k];
+}
+/* Adjacent capture test (cannon never captures adjacent). Face-up
+   targets only: a stronger face-up piece, or any face-up piece of your
+   own color, can never be taken — you can see it, so no eating wrong. */
+function canCaptureAdjacent(atk, def){
+  if (!atk || !def || !def.up || atk.c === def.c) return false;
+  if (atk.k === "pao") return false;
+  return beatsBySize(atk, def);
 }
 /* All cells the face-up piece at idx may move to (empty step, adjacent
    capture, or cannon jump-capture over exactly one screen). */
@@ -669,15 +681,18 @@ function legalTargets(board, idx){
   }
   return out;
 }
-/* Capture-only targets for a 連吃 continuation. Unlike a normal move
-   (legalTargets, where face-down pieces can never be captured), a piece
-   that is already chain-capturing may directly capture a face-down
-   piece: adjacent face-down pieces for non-cannons, and for a cannon
-   the face-down piece behind exactly one screen. Face-up captures keep
-   the usual size rules, so a stronger face-up opponent (or any face-up
-   piece of your own color) is still not a target. A face-down piece's
-   color/size is unknown until eaten, so it is always a valid chain
-   target even if it turns out to be your own color. */
+/* Capture-only targets under 連吃 rules. In 連吃 mode, selecting one of
+   your face-up pieces is enough to start chain-capturing — no first
+   capture is needed to trigger it. Targets may be face-up or face-down,
+   but every attempt settles by size (beatsBySize):
+   - Face-up: only a weaker/equal opponent is a target (canCaptureAdjacent);
+     a stronger face-up piece or your own face-up piece is never offered.
+   - Face-down: always offered (adjacent for non-cannons, behind exactly
+     one screen for a cannon) because its size/color is unknown. On the
+     attempt it is revealed and settled by size in doMove: smaller/equal
+     (or 兵卒 taking 將帥) is eaten, bigger means the attacker disappears
+     and the revealed piece stays. Own-color face-down pieces settle the
+     same way. A cannon jump-capture beats any size, so it never dies. */
 function captureTargets(board, idx){
   var p = board[idx];
   if (!p || !p.up) return [];
@@ -706,6 +721,19 @@ function captureTargets(board, idx){
       }
     });
   }
+  return out;
+}
+/* Everything a selected face-up piece may do this turn: plain moves and
+   normal captures (legalTargets), plus — in 連吃 mode — the chain
+   captures above, so face-down neighbours light up as soon as the piece
+   is selected. Selecting is local UI only: until the first capture the
+   player may still deselect, move normally, or flip instead. */
+function pieceTargets(board, idx, chainMode){
+  var out = legalTargets(board, idx);
+  if (!chainMode) return out;
+  captureTargets(board, idx).forEach(function(t){
+    if (out.indexOf(t) === -1) out.push(t);
+  });
   return out;
 }
 function hasAnyMove(board, color){
@@ -854,7 +882,7 @@ function isValidState(s){
     for (i = 0; i < seatKeys.length; i++){
       var cap = s.captured[seatKeys[i]];
       if (cap === undefined) continue;
-      if (!Array.isArray(cap) || cap.length > 16) return false;
+      if (!Array.isArray(cap) || cap.length > 32) return false; /* 誤吃隊友/吃錯消失也會進托盤 */
       for (var j = 0; j < cap.length; j++)
         if (!cap[j] || ["r","b"].indexOf(cap[j].c) === -1 ||
             !POWER.hasOwnProperty(cap[j].k)) return false;
@@ -908,7 +936,7 @@ var chatSeenIds = {};
 
 var GAME_META = {
   anqi: { name:"暗棋",
-    desc:"4×8 棋盤，紅黑各 16 隻蓋著洗牌。先翻的人決定顏色；將帥最大、兵卒可吃將帥、炮隔一子跳吃。吃光對方或讓對方無棋可走獲勝，可切換單吃／連吃。",
+    desc:"4×8 棋盤，紅黑各 16 隻蓋著洗牌。先翻的人決定顏色；將帥最大、兵卒可吃將帥、炮隔一子跳吃。吃光對方或讓對方無棋可走獲勝，可切換單吃／連吃（連吃可吃蓋棋，照大小結算，吃錯自己的棋消失）。",
     rules:[
       "4×8 棋盤，紅黑各 16 隻，全部蓋著隨機洗牌。",
       "建立房間的人先翻第一隻，翻到紅棋就執紅、翻到黑棋就執黑，對方執另一色。",
@@ -916,8 +944,9 @@ var GAME_META = {
       "大小：將帥 ＞ 士仕 ＞ 象相 ＞ 車俥 ＞ 馬傌 ＞ 炮 ＞ 卒兵。同級可以互吃。",
       "兵卒可以吃將帥，但將帥不能吃兵卒。",
       "炮走法同其他棋（一步），但吃子必須隔著恰好一隻棋跳吃，可以吃任何棋；炮不能貼身吃子，也不能隔子移動到空位。",
-      "一般移動不能吃自己顏色的棋，也不能吃還沒翻開的棋；但連吃進行中例外（見下一條）。",
-      "吃子規則可在棋盤上方切換（房主切換，雙方同步）：「單吃」吃一子就換對方；「連吃」吃掉一子後，若同一顆棋還能再吃，可以繼續連續吃，也可以按「結束回合」停下。翻棋不觸發連吃，只有吃子後才可連；連吃進行中只能動那一顆棋，而且可以直接吃還沒翻開（蓋著）的棋，不必先翻開——相鄰的蓋棋可直接吃，炮隔一子後的蓋棋也可跳吃，吃掉後才顯示是什麼棋（不論大小，連自己顏色的蓋棋也可能被吃掉）。第一下吃子仍須照一般規則，不能直接吃蓋著的棋。",
+      "單吃模式與一般移動不能吃自己顏色的棋，也不能吃還沒翻開的棋；連吃模式例外（見下一條）。",
+      "吃子規則可在棋盤上方切換（房主切換，雙方同步）：「單吃」吃一子就換對方，也不能吃蓋著的棋。「連吃」點選自己一隻已翻開的棋就能開始連吃相鄰的棋，不必先吃一子；吃成功後同一顆棋還能再吃就可以繼續連續吃，也可以按「結束回合」停下，連吃中只能動那一顆棋。",
+      "連吃的目標不論已翻開或未翻開都可以嘗試吃，一律照大小規則結算（將帥＞士仕＞象相＞車俥＞馬傌＞炮＞卒兵，同級可吃，兵卒可吃將帥、將帥不可吃兵卒）。已翻開的目標看得到大小：比自己大的、或自己顏色的已翻開棋不能選、不能吃。未翻開的蓋棋可直接吃，翻開結算：對方比自己小或同級（或兵吃將）就吃掉對方、自己移過去，可繼續連吃或結束回合；對方比自己大（例如紅相吃到蓋著的黑士），自己的棋直接消失（吃錯的代價），對方棋翻開留在原地，回合結束換對方。蓋棋若是自己顏色的棋也照大小結算：比自己小或同級會被自己誤吃掉，比自己大則自己消失、隊友翻開保留。炮連吃是隔一子跳吃，目標已翻或未翻都可以，炮可吃任何大小，不會吃錯消失。",
       "對方棋子全被吃光、或輪到對方卻無棋可走（沒得翻也沒得走），就獲勝。",
       "求和與重新開局都要對方同意；認輸立刻判負。"
     ]},
@@ -1145,6 +1174,13 @@ function settleTurn(draft, actorSeat){
   draft.chain = null;
   var foe = otherSeat(actorSeat);
   var foeColor = draft.seats[foe] ? draft.seats[foe].color : null;
+  var actorColor = draft.seats[actorSeat] ? draft.seats[actorSeat].color : null;
+  /* 連吃吃錯消失可能把自己最後一隻棋也賠掉：立刻判負 */
+  if (actorColor && countColor(draft.board, actorColor) === 0){
+    draft.phase = "finished"; draft.winner = foe;
+    draft.winReason = "對方吃錯消失，棋子全沒了";
+    return "win";
+  }
   if (foeColor && countColor(draft.board, foeColor) === 0){
     draft.phase = "finished"; draft.winner = actorSeat;
     draft.winReason = "吃光對方所有棋子";
@@ -1208,22 +1244,57 @@ function doMove(from, to){
     var piece = draft.board[from];
     if (!piece || !piece.up) return {changed:false};
     if (piece.c !== draft.seats[seat].color) return {changed:false, notice:"那不是你的棋"};
+    var chainMode = captureModeOf(draft) === "chain";
     var isLegal = legalTargets(draft.board, from).indexOf(to) !== -1;
-    /* 連吃進行中可直接吃蓋著的棋（一般移動/單吃不行） */
-    if (!isLegal && chain && captureTargets(draft.board, from).indexOf(to) !== -1)
+    /* 連吃模式：點選已翻開的棋就能開始連吃，不必先吃一子，第一下即可
+       直接吃蓋著的棋（一般移動/單吃不行）；連吃進行中同樣適用。
+       已翻開的目標仍照大小：比自己大或自己顏色的已翻開棋不在
+       captureTargets 裡，所以選不到、吃不了。 */
+    if (!isLegal && chainMode &&
+        captureTargets(draft.board, from).indexOf(to) !== -1)
       isLegal = true;
     if (!isLegal)
       return {changed:false, notice:"這一步不合規則"};
     var target = draft.board[to];
     var name = draft.seats[seat].name;
     var sys = null, sound = "move", notice = "";
+    /* 連吃吃蓋棋照大小結算：翻開比自己大（將帥吃到卒兵也算吃不動；
+       炮跳吃任何大小都吃得動，永遠不會吃錯），自己的棋直接消失，
+       對方棋翻開留在原地，回合結束換對方。自己顏色的蓋棋同樣結算：
+       比自己大就自己消失、隊友翻開保留。 */
+    if (target && chainMode && !target.up && !beatsBySize(piece, target)){
+      target.up = true;
+      draft.board[from] = null;
+      var defenderSeat = draft.seats.A && draft.seats.A.color === target.c ? "A" :
+        draft.seats.B && draft.seats.B.color === target.c ? "B" : otherSeat(seat);
+      draft.captured[defenderSeat].push({c:piece.c, k:piece.k});
+      draft.moveCount++;
+      draft.lastMove = {type:"capture", death:true, from:from, to:to, seat:seat, at:Date.now()};
+      notice = "吃到" + colorName(target.c) + pieceChar(target) + "，" +
+        colorName(piece.c) + pieceChar(piece) + "消失！";
+      draft.lastAction = name + " 用" + colorName(piece.c) + pieceChar(piece) +
+        " 吃蓋著的棋，翻開是" + colorName(target.c) + pieceChar(target) +
+        (target.c === piece.c ? "（自己顏色的棋）" : "") +
+        "，吃錯了，" + colorName(piece.c) + pieceChar(piece) + "消失" +
+        (chain ? "，連吃中斷（已連吃 " + chain.count + " 子）" : "") +
+        "，換對方";
+      sys = draft.lastAction;
+      var deathEnd = settleTurn(draft, seat);
+      if (deathEnd === "win"){
+        sound = "win";
+        sys += "；" + seatLabel(draft.winner, draft) + " 獲勝：" + draft.winReason;
+      } else {
+        sound = "capture";
+      }
+      return {changed:true, sound:sound, sys:sys, notice:notice};
+    }
     if (target){
       draft.captured[seat].push({c:target.c, k:target.k});
       draft.lastAction = name + " 用" + colorName(piece.c) + pieceChar(piece) +
         (target.up
           ? " 吃掉" + colorName(target.c) + pieceChar(target)
-          : " 連吃吃掉一隻蓋著的棋，翻開是" + colorName(target.c) + pieceChar(target) +
-            (target.c === piece.c ? "（吃到自己顏色的棋）" : ""));
+          : " 吃掉一隻蓋著的棋，翻開是" + colorName(target.c) + pieceChar(target) +
+            (target.c === piece.c ? "（誤吃自己顏色的棋）" : ""));
       sound = "capture";
     } else {
       draft.lastAction = name + " 移動" + colorName(piece.c) + pieceChar(piece);
@@ -1232,10 +1303,12 @@ function doMove(from, to){
     draft.board[from] = null;
     draft.moveCount++;
     draft.lastMove = {type: target ? "capture" : "move", from:from, to:to, seat:seat, at:Date.now()};
-    /* 連吃: after a capture, if the same piece can capture again the turn
-       stays with the attacker until they stop or run out of captures.
-       Flips and plain moves never start a chain. */
-    if (target && captureModeOf(draft) === "chain"){
+    /* 連吃: selecting a face-up piece already offers every chain capture
+       (face-down included, settled by size above), so any successful
+       capture in 連吃 mode may open a chain. After a capture, if the same
+       piece can capture again the turn stays with the attacker until they
+       stop or run out of captures. Flips and plain moves never chain. */
+    if (target && chainMode){
       var foeColor = draft.seats[otherSeat(seat)] ? draft.seats[otherSeat(seat)].color : null;
       var chainCount = (chain ? chain.count : 0) + 1;
       if (!foeColor || countColor(draft.board, foeColor) > 0){
@@ -1245,16 +1318,18 @@ function doMove(from, to){
           draft.drawOffer = null;
           draft.restartOffer = null;
           draft.lastAction += "，連吃中（已連吃 " + chainCount + " 子），可繼續吃或結束回合";
-          notice = "連吃！還能再吃，點紅圈的棋繼續（蓋著的棋也可以直接吃），或按「結束回合」停下";
+          notice = "連吃！還能再吃，點紅圈的棋繼續（蓋著的也可吃，但照大小結算，吃到更大的會消失），或按「結束回合」停下";
           return {changed:true, sound:sound, sys:sys, notice:notice};
         }
-        draft.lastAction += chainCount > 1
-          ? "，連吃結束（共吃 " + chainCount + " 子）"
-          : "，無法再連吃";
+        if (chainCount > 1)
+          draft.lastAction += "，連吃結束（共吃 " + chainCount + " 子）";
       }
     }
     var end = settleTurn(draft, seat);
-    if (end === "win"){ sound = "win"; sys = seatLabel(seat) + " 獲勝：" + draft.winReason; }
+    if (end === "win"){
+      sound = "win";
+      sys = seatLabel(draft.winner, draft) + " 獲勝：" + draft.winReason;
+    }
     return {changed:true, sound:sound, sys:sys, notice:notice};
   });
 }
@@ -1289,8 +1364,8 @@ function doSetCaptureMode(next){
     draft.captureMode = next;
     var label = next === "chain" ? "連吃" : "單吃";
     var explain = next === "chain"
-      ? "吃掉一子後，同一顆棋還能再吃就可以繼續連續吃（連吃中可直接吃蓋著的棋），也可以按「結束回合」停下"
-      : "吃一子就換對方";
+      ? "點選已翻開的棋就能開始連吃，不必先吃一子；已翻或蓋著的棋都可吃，一律照大小結算，吃蓋棋吃到比自己大的，自己的棋直接消失、對方翻開保留並換手；吃成功還能再吃可繼續，也可以按「結束回合」停下"
+      : "吃一子就換對方，也不能吃蓋著的棋";
     var sys = (mode === "local" ? "吃子規則" : draft.seats.A.name + "（房主）將吃子規則") +
       "切換為「" + label + "」：" + explain;
     var notice = "已切換為" + label + "模式";
@@ -2214,7 +2289,8 @@ function renderAnqiBoard(){
   var targets = [];
   var chain = chainOf(state);
   if (chain && canActNow()) targets = captureTargets(state.board, chain.idx);
-  else if (state && selected !== null && canActNow()) targets = legalTargets(state.board, selected);
+  else if (state && selected !== null && canActNow())
+    targets = pieceTargets(state.board, selected, captureModeOf(state) === "chain");
   var html = "";
   for (var i = 0; i < CELLS; i++){
     var cell = state ? state.board[i] : null;
@@ -2227,10 +2303,10 @@ function renderAnqiBoard(){
     if (chain && chain.idx === i) cls += " chain";
     var isTarget = targets.indexOf(i) !== -1;
     if (isTarget) cls += cell ? " capture-target" : " target";
-    html += '<div class="' + cls + '" data-cell="' + i + '" aria-label="' + cellLabel(i, cell, isTarget && chain) + '">';
+    html += '<div class="' + cls + '" data-cell="' + i + '" aria-label="' + cellLabel(i, cell, isTarget) + '">';
     if (cell){
       if (cell.up){
-        var just = state.lastMove && state.lastMove.type === "flip" && state.lastMove.to === i &&
+        var just = state.lastMove && (state.lastMove.type === "flip" || state.lastMove.death) && state.lastMove.to === i &&
           Date.now() - state.lastMove.at < 1200;
         html += '<span class="piece ' + (cell.c === "r" ? "red" : "black") + (just ? " just-flipped" : "") + '">' +
           pieceChar(cell) + "</span>";
@@ -2249,7 +2325,7 @@ function cellLabel(i, cell, chainTarget){
   var pos = "第" + (Math.floor(i / COLS) + 1) + "列第" + (i % COLS + 1) + "格";
   if (!cell) return pos + "，空位";
   if (!cell.up) return pos + (chainTarget
-    ? "，蓋著的棋，連吃可直接吃掉"
+    ? "，蓋著的棋，連吃可直接吃，照大小結算，吃到比自己大的自己的棋會消失"
     : "，蓋著的棋，點一下翻開");
   return pos + "，" + colorName(cell.c) + pieceChar(cell);
 }
@@ -2323,8 +2399,8 @@ function renderRuleBar(){
   var modeNow = captureModeOf(state);
   var canToggle = !!state && isHost && onlineOk;
   var hint2 = (modeNow === "chain"
-    ? "連吃：吃子後同一顆可繼續吃"
-    : "單吃：吃一子換對方") +
+    ? "連吃：點選棋即可連吃，蓋棋照大小結算，吃錯消失"
+    : "單吃：吃一子換對方，不能吃蓋棋") +
     (mode === "room" && state && !isHost ? "（房主可切換）" : "");
   bar.innerHTML = '<div class="rule-label"><b>吃子規則</b><small>' + hint2 + "</small></div>" +
     seg([["single","單吃"],["chain","連吃"]], modeNow, canToggle, "切換單吃或連吃");
@@ -2340,7 +2416,7 @@ function renderChainBar(){
   document.getElementById("chainText").textContent =
     (mine ? "連吃中" : seatLabel(chain.seat) + " 連吃中") + "：" +
     colorName(piece.c) + pieceChar(piece) + "已連吃 " + chain.count +
-    " 子，只能用這顆棋繼續吃（蓋著的棋也可直接吃）" + (mine ? "，或結束回合。" : "，等他決定。");
+    " 子，只能用這顆棋繼續吃（蓋著的也可吃，但照大小結算，吃到更大的會消失）" + (mine ? "，或結束回合。" : "，等他決定。");
   var btn = document.getElementById("endChainBtn");
   btn.textContent = mine ? "結束回合" : "等對方決定";
   btn.disabled = !(mine && canActNow());
@@ -2436,7 +2512,7 @@ function renderStatusBar(){
     var desc = colorName(cp.c) + pieceChar(cp) + "已連吃 " + chain.count + " 子";
     if (mode === "local") textEl.textContent = "連吃中：" + seatLabel(chain.seat) + " " + desc;
     else if (me === chain.seat)
-      textEl.innerHTML = '<span class="you">連吃中！</span>' + desc + "，可吃紅圈棋（含蓋著的）";
+      textEl.innerHTML = '<span class="you">連吃中！</span>' + desc + "，可吃紅圈棋（含蓋著的，吃錯會消失）";
     else textEl.textContent = "對方連吃中（" + desc + "）…";
     if ((mode === "local" || me === chain.seat)){
       endBtn.classList.remove("hidden");
@@ -2511,7 +2587,7 @@ function onCellTap(idx){
     if (captureTargets(state.board, chain.idx).indexOf(idx) !== -1){
       doMove(chain.idx, idx);
     } else {
-      setNotice("連吃進行中，只能用這顆棋吃紅圈的棋（蓋著的也可直接吃），或按「結束回合」停下");
+      setNotice("連吃進行中，只能用這顆棋吃紅圈的棋（蓋著的也可吃，但照大小結算，吃到更大的會消失），或按「結束回合」停下");
     }
     return;
   }
@@ -2520,17 +2596,23 @@ function onCellTap(idx){
     return;
   }
   var cell = state.board[idx];
+  var chainMode = captureModeOf(state) === "chain";
   if (selected !== null){
     if (idx === selected){ selected = null; renderBoard(); return; }
-    if (legalTargets(state.board, selected).indexOf(idx) !== -1){
+    if (pieceTargets(state.board, selected, chainMode).indexOf(idx) !== -1){
       doMove(selected, idx);
       return;
     }
   }
+  /* Not a capture target: flipping instead is still allowed, even with a
+     piece selected — 連吃 is never forced before the first capture. */
   if (cell && !cell.up){ doFlip(idx); return; }
   if (cell && cell.up && cell.c === state.seats[seat].color){
     selected = idx;
-    setNotice("已選" + colorName(cell.c) + pieceChar(cell) + "，點亮起的格子移動或吃子");
+    setNotice(chainMode
+      ? "已選" + colorName(cell.c) + pieceChar(cell) +
+        "，點紅圈的棋開始連吃（蓋著的也可吃，但照大小結算，吃到比自己大的會消失），或點空位移動、再點一次取消"
+      : "已選" + colorName(cell.c) + pieceChar(cell) + "，點亮起的格子移動或吃子");
     renderBoard();
     return;
   }

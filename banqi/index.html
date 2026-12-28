@@ -1546,15 +1546,17 @@ var GAME_META = {
       "連線時朋友加入就開局，房主也可以補 AI 開局；同機雙人輪流看自己的手牌出牌。"
     ]},
   big2: { name:"大老二", card:true, players:4,
-    desc:"三人或四人撲克牌（開房／開始前可選人數，不足由 AI 補）：4 人每人 13 張；3 人分 18／17／17 張，多出的 1 張隨機分配給其中一人。梅花 3 先出，牌型只有單張、對子與五張組合（順子＜同花＜葫蘆＜鐵支＜同花順），跟牌要同形式，2 最大、黑桃最大花色。先出完第一名，依出完順序排名。",
+    desc:"三人或四人撲克牌（開房／開始前可選人數，不足由 AI 補）：4 人每人 13 張；3 人分 18／17／17 張，多出的 1 張隨機分配給其中一人。梅花 3 先出，牌型只有單張、對子、順子、葫蘆、鐵支、同花順（沒有同花）；鐵支與同花順是炸彈，可跨形式直接壓制，同花順＞鐵支，其他牌型只能同類別比大小，2 最大、黑桃最大花色。先出完第一名，依出完順序排名。",
     rules:[
       "人數可在首頁選 3 人或 4 人。4 人每人 13 張；3 人 52 張分給 3 人，多出的 1 張隨機分配給其中一人，手牌是 18／17／17 張，其餘規則相同。",
       "跟 AI 玩：3 人局是你加 2 位 AI、4 人局是你加 3 位 AI；連線時你和朋友再補 AI 湊滿人數，房主也可以不等朋友、直接補 AI 開局。",
       "拿到梅花 3 的人先出，第一手必須包含梅花 3（可以是單張、對子或五張組合）。",
-      "牌型只有三種形式：單張、對子、五張組合（順子＜同花＜葫蘆（3 張同點＋1 對）＜鐵支（四條加一張）＜同花順）。跟牌必須同形式：單張跟單張、對子跟對子、五張跟五張（五張可以壓較小的五張牌型）；不能用不同形式壓，例如對子不能壓單張、五張不能壓對子，三張也不是牌型。",
+      "牌型只有：單張、對子、順子、葫蘆（3 張同點＋1 對）、鐵支（四條加一張）、同花順。沒有「同花」：5 張同花色但不是順子不算合法組合，三張、四張也不是牌型。",
+      "鐵支和同花順是「炸彈」，大於其他所有牌組，可以在任何形式中直接壓制：單張、對子、順子、葫蘆都能被鐵支／同花順壓。同花順＞鐵支；炸彈跟炸彈比大小，同花順比最大張、鐵支比四條點數。桌上是炸彈時，也只能用更大的炸彈壓。",
+      "其他牌型只能在自己的類別中比較大小，不能跨類別壓：單張跟單張、對子跟對子、順子跟順子、葫蘆跟葫蘆。例如葫蘆不能壓單張、順子不能壓對子、葫蘆也不能壓順子（想跨形式壓只能出鐵支或同花順）。",
       "點數大小：3＜4＜…＜K＜A＜2；花色大小：梅花＜方塊＜紅心＜黑桃。單張先比點數再比花色，對子比點數再比最大花色。",
-      "順子最小 3-4-5-6-7、最大 J-Q-K-A-2（A-2-3-4-5 不是順子），比最大張點數、再比最大張花色；同花先比花色、再比最大張；葫蘆比三張同點的點數，鐵支比四條點數，同花順比法同順子。",
-      "輪流出同形式、比上一手大的牌，或按「過」跳過。其他人都過（沒人壓得過）之後，那一手贏的人重新領出，這時才能改其他形式或花色任意出；領出的人不能過，必須出牌。",
+      "順子最小 3-4-5-6-7、最大 J-Q-K-A-2（A-2-3-4-5 不是順子），比最大張點數、再比最大張花色；葫蘆比三張同點的點數，鐵支比四條點數，同花順比法同順子。",
+      "輪流出能壓過上一手的牌（同類別比大小，或出炸彈），或按「過」跳過。其他人都過（沒人壓得過）之後，那一手贏的人重新領出，這時可以改其他形式任意出；領出的人不能過，必須出牌。",
       "手牌出完的人依序得到名次，剩下最後一人就是最後一名；結算會列出所有人名次。",
       "點手牌選牌（可多選），按「出牌」打出；按「提示」會幫你選一手建議的牌。"
     ]},
@@ -3168,10 +3170,18 @@ function fishingCapturedScore(cards){
   return n;
 }
 
-/* ----- 大老二 combos ----- */
-var BIG2_TYPE_RANK = {straight:1, flush:2, full:3, four:4, straightflush:5};
+/* ----- 大老二 combos -----
+   Legal combos: single, pair, straight, full house, four-of-a-kind,
+   straight flush. There is NO flush (同花): five suited non-straight
+   cards are not a combo. 鐵支 (four) and 同花順 (straightflush) are
+   bombs — see big2Beats. BIG2_TYPE_RANK is only a rough strength
+   ordering for AI costing, not a cross-category comparison. */
+var BIG2_TYPE_RANK = {straight:1, full:2, four:3, straightflush:4};
 var BIG2_TYPE_LABEL = {single:"單張", pair:"對子",
-  straight:"順子", flush:"同花", full:"葫蘆", four:"鐵支", straightflush:"同花順"};
+  straight:"順子", full:"葫蘆", four:"鐵支", straightflush:"同花順"};
+function big2IsBomb(combo){
+  return !!combo && (combo.type === "four" || combo.type === "straightflush");
+}
 var BIG2_STRAIGHTS = [
   [3,4,5,6,7],[4,5,6,7,8],[5,6,7,8,9],[6,7,8,9,10],[7,8,9,10,11],
   [8,9,10,11,12],[9,10,11,12,13],[10,11,12,13,1],[11,12,13,1,2]
@@ -3220,27 +3230,27 @@ function evaluateBig2(cards){
   if (counts[byCount[0]] === 3 && counts[byCount[1]] === 2)
     return {type:"full", size:5, label:"葫蘆",
       key:[big2RankValue(byCount[0])]};
-  if (isFlush){
-    var sorted = cards.slice().sort(function(a, b){
-      return big2RankValue(cardRank(b)) - big2RankValue(cardRank(a));
-    });
-    return {type:"flush", size:5, label:"同花",
-      key:[cardSuitStrength(cards[0])].concat(sorted.map(function(id){
-        return big2RankValue(cardRank(id));
-      }))};
-  }
+  /* No flush (同花) combo: five suited cards that are not a straight
+     flush (handled above) are not a legal play. */
   return null;
 }
-/* Can combo a be played over combo b? Following must keep the same
-   form: single over single, pair over pair, five over five (where a
-   bigger five-card type beats a smaller one: 同花順>鐵支>葫蘆>同花>順子).
-   A different form can never beat the trick — only after everyone
-   passes does the trick winner lead again and may change form. */
+/* Can combo a be played over combo b?
+   - 鐵支 and 同花順 are bombs: a bomb beats every non-bomb combo in
+     any form (single / pair / straight / full house). Between bombs
+     同花順 > 鐵支; same bomb type compares by key (straight flush by
+     its top card, four-of-a-kind by the quad rank).
+   - A non-bomb can never beat a bomb.
+   - Everything else only compares inside its own category: single vs
+     single, pair vs pair, straight vs straight, full house vs full
+     house — never across categories. Only after everyone passes does
+     the trick winner lead again and may change form freely. */
 function big2Beats(a, b){
   if (!a || !b) return false;
-  if (a.size !== b.size) return false;
-  if (a.size === 5 && BIG2_TYPE_RANK[a.type] !== BIG2_TYPE_RANK[b.type])
-    return BIG2_TYPE_RANK[a.type] > BIG2_TYPE_RANK[b.type];
+  var aBomb = big2IsBomb(a), bBomb = big2IsBomb(b);
+  if (aBomb && !bBomb) return true;
+  if (!aBomb && bBomb) return false;
+  if (aBomb && bBomb && a.type !== b.type)
+    return a.type === "straightflush"; /* 同花順 > 鐵支 */
   if (a.type !== b.type) return false;
   for (var i = 0; i < Math.max(a.key.length, b.key.length); i++){
     var d = (a.key[i] || 0) - (b.key[i] || 0);
@@ -3582,7 +3592,7 @@ function applyBig2Action(draft, idx, action){
       syncCardTurn(draft);
       draft.lastAction = name + " 過，沒人壓得過，由 " +
         card.players[leader].name +
-        " 領出，可以改形式任意出單張、對子或五張組合";
+        " 領出，可以改形式任意出單張、對子、順子、葫蘆或炸彈";
     } else {
       card.turn = big2NextActive(card, idx);
       syncCardTurn(draft);
@@ -3597,31 +3607,46 @@ function applyBig2Action(draft, idx, action){
     if (pl.hand.indexOf(cards[i]) === -1)
       return {changed:false, notice:"選的牌不在你的手牌裡"};
   var combo = evaluateBig2(cards);
-  if (!combo)
+  if (!combo){
+    var allSameSuit = cards.length === 5 && cards.every(function(id){
+      return cardSuit(id) === cardSuit(cards[0]);
+    });
     return {changed:false, notice: cards.length === 3 || cards.length === 4
-      ? "三張、四張不是牌型：大老二只有單張、對子、五張組合（順子/同花/葫蘆/鐵支/同花順）"
-      : "這不是合法牌型（單張/對子/順子/同花/葫蘆/鐵支/同花順）"};
+      ? "三張、四張不是牌型：大老二只有單張、對子、順子、葫蘆、鐵支、同花順（沒有同花）"
+      : allSameSuit
+        ? "同花不是牌型：5 張同花色要成順子才是同花順，否則不能出"
+        : "這不是合法牌型（單張/對子/順子/葫蘆/鐵支/同花順，沒有同花）"};
+  }
   if (card.firstMove && cards.indexOf(41) === -1)
     return {changed:false, notice:"第一手必須包含梅花 3"};
   if (card.trick){
     var trickCombo = evaluateBig2(card.trick.cards);
-    if (!big2Beats(combo, trickCombo))
-      return {changed:false, notice: trickCombo &&
-          combo.size !== trickCombo.size
-        ? "跟牌要同形式：桌上是" + trickCombo.label + "，要用" +
-          (trickCombo.size === 5 ? "五張組合" :
-           trickCombo.size === 2 ? "對子" : "單張") +
-          "壓，或按「過」；都過後贏家領出才能改形式"
-        : "這手" + combo.label + "壓不過桌上的" +
+    if (!big2Beats(combo, trickCombo)){
+      var notice;
+      if (trickCombo && big2IsBomb(trickCombo) && !big2IsBomb(combo))
+        notice = "桌上是炸彈（" + trickCombo.label +
+          "），只能用更大的炸彈壓（同花順＞鐵支），或按「過」";
+      else if (trickCombo && big2IsBomb(combo))
+        notice = "這手炸彈" + combo.label + "壓不過桌上的" +
+          trickCombo.label + "（同花順＞鐵支，鐵支比四條點數、同花順比最大張），或按「過」";
+      else if (trickCombo && combo.type !== trickCombo.type)
+        notice = "只能同類別比大小：桌上是" + trickCombo.label +
+          "，要用更大的" + trickCombo.label +
+          "壓；想跨形式壓只能出炸彈（鐵支／同花順），或按「過」，都過後贏家領出才能改形式";
+      else
+        notice = "這手" + combo.label + "壓不過桌上的" +
           (trickCombo ? trickCombo.label : "牌") +
-          "，換大一點的同形式牌或按「過」"};
+          "，換大一點的同類別牌、出炸彈（鐵支／同花順），或按「過」";
+      return {changed:false, notice:notice};
+    }
   }
   cards.forEach(function(id){ removeCardFrom(pl.hand, id); });
   if (card.trick) card.discard = card.discard.concat(card.trick.cards);
   card.trick = {player:idx, cards:cards, passed:[]};
   card.firstMove = false;
   draft.moveCount++;
-  var text = name + " 出" + combo.label + "：" +
+  var text = name + " 出" + combo.label +
+    (big2IsBomb(combo) ? "（炸彈）" : "") + "：" +
     cards.map(cardShort).join(" ");
   card.lastPlay = {player:idx, cards:cards.slice(), text:text};
   if (!pl.hand.length){
@@ -3843,6 +3868,12 @@ function big2ComboCost(cards, hand, leading){
   cost += primary;
   cost -= cards.length * (leading ? 11 : 7); /* shed more cards */
   cards.forEach(function(id){
+    /* Inside a bomb the quad / straight-flush strength is already in
+       `primary`; don't quadruple-count its 2s and As (only a 鐵支
+       kicker still counts), so the weakest bomb stays cheapest. */
+    if (combo.type === "straightflush") return;
+    if (combo.type === "four" &&
+        big2RankValue(cardRank(id)) === combo.key[0]) return;
     if (cardRank(id) === 2) cost += leading ? 55 : 38; /* keep 2s */
     else if (cardRank(id) === 1) cost += 13;
   });
@@ -3856,12 +3887,14 @@ function big2ComboCost(cards, hand, leading){
   });
   Object.keys(useCounts).forEach(function(r){
     if (handCounts[r] > useCounts[r] && handCounts[r] >= 2 &&
-        combo.type !== "straight" && combo.type !== "flush" &&
-        combo.type !== "straightflush")
+        combo.type !== "straight" && combo.type !== "straightflush")
       cost += 17;
+    /* Never casually break up a four-of-a-kind bomb. */
+    if (handCounts[r] === 4 && useCounts[r] < 4 && !big2IsBomb(combo))
+      cost += 60;
   });
-  if (combo.size === 5 && BIG2_TYPE_RANK[combo.type] >= 4)
-    cost += 42; /* save 鐵支/同花順 as bombs */
+  if (big2IsBomb(combo))
+    cost += leading ? 72 : 58; /* save 鐵支/同花順 bombs for key moments */
   return cost;
 }
 function chooseBig2Ai(card, idx, diff){
@@ -3871,6 +3904,22 @@ function chooseBig2Ai(card, idx, diff){
     combos = combos.filter(function(c){ return c.indexOf(41) !== -1; });
   if (!card.trick){
     if (!combos.length) return {type:"big2-play", cards:[hand[0]]};
+    /* Leading a bomb is normally wasteful, but if an opponent is
+       about to go out and the hand is short, bomb first to shed five
+       cards and keep control. */
+    var oppMin = Math.min.apply(null, card.players.map(function(p, i){
+      return i === idx || !p.hand.length ? 99 : p.hand.length;
+    }));
+    if (!card.firstMove && oppMin <= 2 && hand.length <= 8 &&
+        hand.length > 5 && diff !== "easy"){
+      var leadBombs = combos.filter(function(c){
+        return big2IsBomb(evaluateBig2(c));
+      }).sort(function(a, b){
+        return big2ComboCost(a, hand, true) - big2ComboCost(b, hand, true);
+      });
+      if (leadBombs.length)
+        return {type:"big2-play", cards:leadBombs[0]};
+    }
     var leadScored = combos.map(function(c){
       return {cards:c, cost:big2ComboCost(c, hand, true) +
         (diff === "easy" ? Math.random() * 46 : diff === "hard" ? 0 : Math.random() * 9)};
@@ -3882,24 +3931,44 @@ function chooseBig2Ai(card, idx, diff){
     return big2Beats(evaluateBig2(c), trickCombo);
   });
   if (!beating.length) return {type:"big2-pass"};
-  var scored = beating.map(function(c){
+  var trickPlayerCards = card.players[card.trick.player].hand.length;
+  /* Bombs （鐵支/同花順） can crush any form, but they are precious:
+     if a same-category play can beat the trick, never spend a bomb
+     (unless the bomb itself goes out and wins). Only when nothing
+     else beats it does the AI even consider bombing, and then only
+     at a key moment — going out, a short hand, or the trick winner
+     about to go out. */
+  var nonBomb = beating.filter(function(c){
+    return !big2IsBomb(evaluateBig2(c));
+  });
+  var bombGoesOut = beating.some(function(c){
+    return c.length === hand.length && big2IsBomb(evaluateBig2(c));
+  });
+  var pool = (nonBomb.length && !bombGoesOut) ? nonBomb : beating;
+  var scored = pool.map(function(c){
     return {cards:c, cost:big2ComboCost(c, hand, false)};
   }).sort(function(a, b){ return a.cost - b.cost; });
   var best = scored[0];
-  var trickPlayerCards = card.players[card.trick.player].hand.length;
+  var bestCombo = evaluateBig2(best.cards);
+  var usesBomb = big2IsBomb(bestCombo);
   var mustFight = hand.length <= 5 || trickPlayerCards <= 1 ||
     best.cards.length === hand.length;
   if (!mustFight){
     if (diff === "easy" && Math.random() < 0.32) return {type:"big2-pass"};
-    /* Don't burn a 2 or a bomb early just to win a trick. */
+    /* Don't burn a 2 early just to win a trick. */
     var usesTwo = best.cards.some(function(id){ return cardRank(id) === 2; });
-    var bestCombo = evaluateBig2(best.cards);
-    var usesBomb = bestCombo.size === 5 &&
-      BIG2_TYPE_RANK[bestCombo.type] >= 4;
     if (usesTwo && hand.length > 6 && trickCombo.size === 1)
       return {type:"big2-pass"};
-    if (usesBomb && hand.length > 7) return {type:"big2-pass"};
-    if (diff === "hard" && best.cost > 74 && hand.length > 8)
+    if (usesBomb){
+      /* Key moments only: short-ish hand, or stop a player who is
+         close to going out. Easy AI occasionally bombs for fun. */
+      var keyMoment = hand.length <= 7 || trickPlayerCards <= 2 ||
+        (trickPlayerCards <= 3 && hand.length <= 9);
+      if (!keyMoment &&
+          !(diff === "easy" && Math.random() < 0.18))
+        return {type:"big2-pass"};
+    }
+    if (diff === "hard" && !usesBomb && best.cost > 74 && hand.length > 8)
       return {type:"big2-pass"};
   }
   if (diff === "easy" && scored.length > 1 && Math.random() < 0.3)
@@ -4012,8 +4081,8 @@ function cardStatusText(){
         ? "輪到你：翻到" + cardLabel(card.drawn) + "，點桌上能配的牌收走，或放到桌上"
         : "輪到你：點一張手牌，再點桌上能配的牌收走；不配就打到桌上";
     if (gt === "big2")
-      return card.trick ? "輪到你：選同形式的牌壓過桌上，或按「過」"
-        : "輪到你領出：可任意出單張、對子或五張組合";
+      return card.trick ? "輪到你：選同類別比大小、或出炸彈壓過桌上，或按「過」"
+        : "輪到你領出：可任意出單張、對子、順子、葫蘆或炸彈";
     return sevensLegalMoves(card, cur.hand).length
       ? "輪到你：點亮金框的牌出牌"
       : "輪到你：沒有牌能接，選一張蓋牌扣分";
@@ -4103,7 +4172,7 @@ function renderCardBoard(){
     if (card.trick){
       var tc = evaluateBig2(card.trick.cards);
       html += "<span>" + esc(card.players[card.trick.player].name) +
-        " 出的" + (tc ? tc.label : "") + "</span>" +
+        " 出的" + (tc ? tc.label + (big2IsBomb(tc) ? "（炸彈）" : "") : "") + "</span>" +
         (card.trick.passed.length
           ? "<span>已過：" + card.trick.passed.map(function(i){
               return esc(card.players[i].name);
@@ -4113,7 +4182,7 @@ function renderCardBoard(){
         (state.phase === "playing"
           ? esc(card.players[card.turn].name) + " 領出" +
             (card.firstMove ? "（第一手要含梅花 3）"
-              : "（可任意出單張／對子／五張組合）")
+              : "（可任意出單張／對子／順子／葫蘆／炸彈）")
           : "牌桌") + "</span>";
     }
     html += "</div><div class=\"card-row\">";
@@ -4226,8 +4295,8 @@ function renderCardBoard(){
           : "點一張手牌，桌上能配的牌會亮綠框，點它就收走兩張；不配就按「打到桌上」。";
       else if (myTurn && gt === "big2")
         hintText = card.trick
-          ? "跟牌要同形式：單張跟單張、對子跟對子、五張跟五張（同花順＞鐵支＞葫蘆＞同花＞順子），選比桌上大的，或按「過」。都過後贏家重新領出，才能改形式。"
-          : "你是領出的人，可改形式任意出單張、對子或五張組合" +
+          ? "只能同類別比大小：單張跟單張、對子跟對子、順子跟順子、葫蘆跟葫蘆；鐵支／同花順是炸彈，可跨形式直接壓（同花順＞鐵支）。選能壓過桌上的，或按「過」，都過後贏家重新領出才能改形式。"
+          : "你是領出的人，可改形式任意出單張、對子、順子、葫蘆或炸彈（鐵支／同花順）" +
             (card.firstMove ? "，第一手要包含梅花 3。" : "。");
       else if (myTurn && gt === "sevens")
         hintText = legalSevens.length
@@ -6153,7 +6222,7 @@ function renderRuleBar(){
     var cardHint = gt === "fishing"
       ? "配對相加 10 或 10/J/Q/K 同點，收紅牌得分，牌堆抽完比總分"
       : gt === "big2"
-        ? "梅花 3 先出；跟牌同形式（單張/對子/五張），都過後贏家領出可改形式"
+        ? "梅花 3 先出；同類別比大小，鐵支／同花順是炸彈可跨形式壓（同花順＞鐵支），都過後贏家領出可改形式"
         : "黑桃 7 先出，依花色上下接龍；不能出蓋一張扣分";
     var cardBadge = gt === "fishing" ? "兩人對戰"
       : ((state && state.card ? state.card.players.length

@@ -1008,6 +1008,78 @@
   .sq.light{background:#f0d9b5}.sq.dark{background:#b58863}
   .sq.last-from{background:#f2ddae}.sq.last-to{background:#f6c453}
 
+  /* ---- 上方三個棋子（帥／暗／將）維持原來的樣子，不做成蘋果
+     視窗的紅黃綠圓點：回復原本的尺寸、襯線字與陰影 ---- */
+  .lobby-discs{gap:14px;margin-bottom:10px}
+  .big-disc{width:84px;height:84px;font-size:42px;
+    box-shadow:0 6px 14px rgba(0,0,0,.35), inset 0 0 0 3px var(--piece), inset 0 0 0 5px currentColor}
+  .big-disc.down{box-shadow:0 6px 14px rgba(0,0,0,.35), inset 0 0 0 3px #8a5f30, inset 0 0 0 5px rgba(247,236,210,.5)}
+
+  /* ---- 背景主題：淡色／淡藍／淡綠／灰色／黑色（html[data-theme]） ---- */
+  html[data-theme="light"]{color-scheme:light;
+    --bg:#f2f2f7;--bg-2:#e9eef5;--surface:rgba(255,255,255,.78);--surface-solid:#ffffff;
+    --fill:rgba(118,118,128,.12);--fill-2:rgba(118,118,128,.18);--accent:#007aff;
+    --felt:#f2f2f7;--felt-2:#e9eef5;--ink:#1c1c1e;--ink-dim:#636366;
+    --card:rgba(255,255,255,.78);--card-2:rgba(118,118,128,.12);--line:rgba(60,60,67,.14);
+    --gold:#ff9f0a;--red:#d70015;--chat-mine:#007aff;--chat-theirs:#e9e9eb;--chat-theirs-ink:#1c1c1e;
+    --danger:#ff3b30;--shadow:0 12px 36px rgba(0,0,0,.09),0 2px 8px rgba(0,0,0,.05);
+    --shadow-sm:0 4px 16px rgba(0,0,0,.07)}
+  html[data-theme="blue"]{color-scheme:light;
+    --bg:#dcecfb;--bg-2:#c3dcf5;--surface:rgba(255,255,255,.8);--surface-solid:#ffffff;
+    --fill:rgba(58,102,155,.14);--fill-2:rgba(58,102,155,.2);--accent:#0071e3;
+    --felt:#dcecfb;--felt-2:#c3dcf5;--ink:#10233b;--ink-dim:#48637f;
+    --card:rgba(255,255,255,.8);--card-2:rgba(58,102,155,.14);--line:rgba(38,78,125,.18);
+    --gold:#ff9f0a;--red:#d70015;--chat-mine:#0071e3;--chat-theirs:#e3edf8;--chat-theirs-ink:#10233b;
+    --danger:#ff3b30;--shadow:0 12px 36px rgba(20,60,110,.14),0 2px 8px rgba(20,60,110,.07);
+    --shadow-sm:0 4px 16px rgba(20,60,110,.1)}
+  html[data-theme="green"]{color-scheme:light;
+    --bg:#ddf0e2;--bg-2:#c2e4cd;--surface:rgba(255,255,255,.8);--surface-solid:#ffffff;
+    --fill:rgba(46,110,72,.13);--fill-2:rgba(46,110,72,.19);--accent:#178a4c;
+    --felt:#ddf0e2;--felt-2:#c2e4cd;--ink:#12291c;--ink-dim:#476653;
+    --card:rgba(255,255,255,.8);--card-2:rgba(46,110,72,.13);--line:rgba(34,92,58,.18);
+    --gold:#ff9f0a;--red:#d70015;--chat-mine:#178a4c;--chat-theirs:#e2f1e7;--chat-theirs-ink:#12291c;
+    --danger:#ff3b30;--shadow:0 12px 36px rgba(18,80,44,.14),0 2px 8px rgba(18,80,44,.07);
+    --shadow-sm:0 4px 16px rgba(18,80,44,.1)}
+  html[data-theme="gray"]{color-scheme:light;
+    --bg:#d8d8de;--bg-2:#c2c2ca;--surface:rgba(255,255,255,.74);--surface-solid:#f5f5f7;
+    --fill:rgba(72,72,84,.16);--fill-2:rgba(72,72,84,.24);--accent:#0058c9;
+    --felt:#d8d8de;--felt-2:#c2c2ca;--ink:#1c1c1e;--ink-dim:#4f4f57;
+    --card:rgba(255,255,255,.74);--card-2:rgba(72,72,84,.16);--line:rgba(52,52,64,.2);
+    --gold:#e8890c;--red:#d70015;--chat-mine:#0058c9;--chat-theirs:#e6e6eb;--chat-theirs-ink:#1c1c1e;
+    --danger:#d92d20;--shadow:0 12px 36px rgba(30,30,40,.16),0 2px 8px rgba(30,30,40,.08);
+    --shadow-sm:0 4px 16px rgba(30,30,40,.11)}
+  html[data-theme="black"]{color-scheme:dark;
+    --bg:#000000;--bg-2:#101014;--surface:rgba(28,28,30,.85);--surface-solid:#1c1c1e;
+    --fill:rgba(118,118,128,.24);--fill-2:rgba(118,118,128,.34);--accent:#0a84ff;
+    --felt:#000000;--felt-2:#101014;--ink:#f5f5f7;--ink-dim:#aeaeb2;
+    --card:rgba(28,28,30,.85);--card-2:rgba(118,118,128,.24);--line:rgba(84,84,88,.45);
+    --gold:#ff9f0a;--red:#ff453a;--chat-mine:#0a84ff;--chat-theirs:#2c2c2e;--chat-theirs-ink:#f5f5f7;
+    --danger:#ff453a;--shadow:0 12px 36px rgba(0,0,0,.5);--shadow-sm:0 4px 16px rgba(0,0,0,.4)}
+  /* hard-coded dark-media bits follow the chosen theme, not the OS */
+  html[data-theme="light"] .segmented button.active,
+  html[data-theme="blue"] .segmented button.active,
+  html[data-theme="green"] .segmented button.active,
+  html[data-theme="gray"] .segmented button.active{
+    background:var(--surface-solid);color:var(--ink)}
+  html[data-theme="light"] .notice,html[data-theme="blue"] .notice,
+  html[data-theme="green"] .notice,html[data-theme="gray"] .notice{color:#c93400}
+  html[data-theme="black"] .segmented button.active{background:#636366;color:#fff}
+  html[data-theme="black"] .notice{color:#ffb340}
+  html[data-theme="black"] .game-option.active,
+  html[data-theme="black"] .mode-option.active{background:rgba(10,132,255,.2)}
+
+  /* background picker */
+  .theme-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+    gap:7px;margin:0 0 16px}
+  .theme-row .theme-label{font-size:13px;font-weight:600;color:var(--ink-dim);margin-right:2px}
+  .theme-pick{display:inline-flex;align-items:center;gap:6px;min-height:36px;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:99px;padding:5px 13px 5px 8px;font-size:13.5px;font-weight:600;cursor:pointer}
+  .theme-pick .swatch{width:18px;height:18px;border-radius:50%;flex:0 0 auto;
+    border:1px solid rgba(60,60,67,.3)}
+  .theme-pick.active{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent);color:var(--accent)}
+  .theme-row.in-room{justify-content:flex-start;margin:12px 0 0}
+
 </style>
 </head>
 <body>
@@ -1021,6 +1093,14 @@
     </div>
     <h1>棋牌對戰</h1>
     <p class="sub">五款棋類＋大老二、撿紅點、牌七，跟 AI 玩或連線邊玩邊聊</p>
+    <div class="theme-row" role="group" aria-label="背景主題">
+      <span class="theme-label">背景</span>
+      <button type="button" class="theme-pick" data-theme-pick="light" aria-pressed="false"><span class="swatch" style="background:#f2f2f7"></span>淡色</button>
+      <button type="button" class="theme-pick" data-theme-pick="blue" aria-pressed="false"><span class="swatch" style="background:#bcd9f7"></span>淡藍</button>
+      <button type="button" class="theme-pick" data-theme-pick="green" aria-pressed="false"><span class="swatch" style="background:#b7e3c6"></span>淡綠</button>
+      <button type="button" class="theme-pick" data-theme-pick="gray" aria-pressed="false"><span class="swatch" style="background:#b9b9c2"></span>灰色</button>
+      <button type="button" class="theme-pick" data-theme-pick="black" aria-pressed="false"><span class="swatch" style="background:#101014"></span>黑色</button>
+    </div>
     <div class="lobby-card">
       <div class="field">
         <label>選擇遊戲（開房時選，加入的朋友會自動進入同一款）</label>
@@ -1189,7 +1269,15 @@
         <button class="btn" id="soundBtn" type="button">聲音：開</button>
         <button class="btn" id="leaveBtn" type="button">離開房間</button>
       </div>
-      <section class="chat" aria-label="對話視窗">
+      <div class="theme-row in-room" role="group" aria-label="背景主題">
+      <span class="theme-label">背景</span>
+      <button type="button" class="theme-pick" data-theme-pick="light" aria-pressed="false"><span class="swatch" style="background:#f2f2f7"></span>淡色</button>
+      <button type="button" class="theme-pick" data-theme-pick="blue" aria-pressed="false"><span class="swatch" style="background:#bcd9f7"></span>淡藍</button>
+      <button type="button" class="theme-pick" data-theme-pick="green" aria-pressed="false"><span class="swatch" style="background:#b7e3c6"></span>淡綠</button>
+      <button type="button" class="theme-pick" data-theme-pick="gray" aria-pressed="false"><span class="swatch" style="background:#b9b9c2"></span>灰色</button>
+      <button type="button" class="theme-pick" data-theme-pick="black" aria-pressed="false"><span class="swatch" style="background:#101014"></span>黑色</button>
+    </div>
+    <section class="chat" aria-label="對話視窗">
         <div class="chat-head"><span>對話</span><span class="hint" id="chatHint"></span><button class="chat-toggle" id="chatToggleBtn" type="button" aria-expanded="true">收合</button></div>
         <div class="chat-msgs" id="chatMsgs"></div>
         <div class="quick" id="quickRow">
@@ -1243,6 +1331,26 @@ function esc(s){
   });
 }
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+/* 背景主題：淡色／淡藍／淡綠／灰色／黑色。選擇記在本次開啟期間，
+   大廳與房間的選項同步；預設淡色。 */
+var BG_THEMES = ["light","blue","green","gray","black"];
+var bgTheme = "light";
+function applyBgTheme(name){
+  if (BG_THEMES.indexOf(name) === -1) name = "light";
+  bgTheme = name;
+  document.documentElement.setAttribute("data-theme", name);
+  document.querySelectorAll("[data-theme-pick]").forEach(function(btn){
+    var on = btn.getAttribute("data-theme-pick") === name;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+document.addEventListener("click", function(e){
+  var btn = e.target.closest ? e.target.closest("[data-theme-pick]") : null;
+  if (btn) applyBgTheme(btn.getAttribute("data-theme-pick"));
+});
+applyBgTheme(bgTheme);
 
 /* ===================== RULES START (pure, testable) ===================== */
 var ROWS = 4, COLS = 8, CELLS = ROWS * COLS;
@@ -1874,7 +1982,7 @@ var GAME_META = {
       "計分：紅心/方塊 A 各 20 分，紅 2~9 依點數，紅 10/J/Q/K 各 10 分；黑桃/梅花 A 各 10 分，黑 10/J/Q/K 各 10 分，其餘黑牌 0 分。",
       "牌堆與手牌都用完就結算，桌上剩下的牌不計分，總分高的人獲勝，同分平手。",
       "連線時朋友加入就開局，房主也可以補 AI 開局；同機雙人輪流看自己的手牌出牌。",
-      "手牌可拖曳自由整理（手機長按後拖、桌機直接拖），只影響你自己的畫面；按「依點數排／依花色排／右至左排」一鍵整理，新的一局重置。"
+      "手牌可拖曳自由整理（手機長按後拖、桌機直接拖），只影響你自己的畫面；按「依點數排／依花色排」一鍵整理，「方向」可切換左至右／右至左（依大小或依花色由右排到左），新的一局重置。"
     ]},
   big2: { name:"大老二", card:true, players:4,
     desc:"三人或四人撲克牌（開房／開始前可選人數，不足由 AI 補）：4 人每人 13 張；3 人分 18／17／17 張，多出的 1 張隨機分配給其中一人。梅花 3 先出，牌型只有單張、對子、順子、葫蘆、鐵支、同花順（沒有同花）；鐵支與同花順是炸彈，可跨形式直接壓制，同花順＞鐵支，其他牌型只能同類別比大小，2 最大、黑桃最大花色。先出完第一名，依出完順序排名。",
@@ -1886,11 +1994,11 @@ var GAME_META = {
       "鐵支和同花順是「炸彈」，大於其他所有牌組，可以在任何形式中直接壓制：單張、對子、順子、葫蘆都能被鐵支／同花順壓。同花順＞鐵支；炸彈跟炸彈比大小，同花順比最大張、鐵支比四條點數。桌上是炸彈時，也只能用更大的炸彈壓。",
       "其他牌型只能在自己的類別中比較大小，不能跨類別壓：單張跟單張、對子跟對子、順子跟順子、葫蘆跟葫蘆。例如葫蘆不能壓單張、順子不能壓對子、葫蘆也不能壓順子（想跨形式壓只能出鐵支或同花順）。",
       "點數大小：3＜4＜…＜K＜A＜2；花色大小：梅花＜方塊＜紅心＜黑桃。單張先比點數再比花色，對子比點數再比最大花色。",
-      "順子最小 3-4-5-6-7、最大 J-Q-K-A-2（A-2-3-4-5 不是順子），比最大張點數、再比最大張花色；葫蘆比三張同點的點數，鐵支比四條點數，同花順比法同順子。",
+      "順子最小 1-2-3-4-5、最大 2-3-4-5-6，大小依序 23456＞10-J-Q-K-A＞…＞3-4-5-6-7＞12345；沒有 J-Q-K-A-2、Q-K-A-2-3、K-A-2-3-4 這種排法。同點順比關鍵牌花色：23456 比 2 的花色、12345 比 5 的花色、10-J-Q-K-A 比 A 的花色，其餘比最大張花色。葫蘆比三張同點的點數，鐵支比四條點數，同花順的順子範圍與比法同順子。",
       "輪流出能壓過上一手的牌（同類別比大小，或出炸彈），或按「過」跳過。其他人都過（沒人壓得過）之後，那一手贏的人重新領出，這時可以改其他形式任意出；領出的人不能過，必須出牌。",
       "手牌出完的人依序得到名次，剩下最後一人就是最後一名；結算會列出所有人名次。",
       "點手牌選牌（可多選），按「出牌」打出；按「提示」會幫你選一手建議的牌。",
-      "手牌可自由堆疊整理：拖曳手牌任意排序（手機長按後拖、桌機直接拖；選好的多張可整組一起拖），例如把一組順子、一組鐵支先挑到一邊，零散牌依大小放另一邊。還沒輪到你也能整理，只影響你自己的畫面、不會同步給別人；出牌後剩下的牌保持你排的順序，新的一局重置。也可以按「增加牌區」把手牌分成好幾區（按一下加一區），把想出的牌組拖進各區分類；新增的牌區可以關閉，關閉後該區的牌會跳到上一區。按「依點數排／依花色排／右至左排」可一鍵整理回自動排序（牌區一併清除）。"
+      "手牌可自由堆疊整理：拖曳手牌任意排序（手機長按後拖、桌機直接拖；選好的多張可整組一起拖），例如把一組順子、一組鐵支先挑到一邊，零散牌依大小放另一邊。還沒輪到你也能整理，只影響你自己的畫面、不會同步給別人；出牌後剩下的牌保持你排的順序，新的一局重置。也可以按「增加牌區」把手牌分成好幾區（按一下加一區），把想出的牌組拖進各區分類；新增的牌區可以關閉，關閉後該區的牌會跳到上一區。按「依點數排／依花色排」可一鍵整理回自動排序（牌區一併清除），「方向：左至右／右至左」切換排的方向，依大小或依花色都可以由右排到左。"
     ]},
   sevens: { name:"牌七", card:true, players:4,
     desc:"四人接龍（排七，不足的人數由 AI 補）：每人 13 張，黑桃 7 先出，依花色從 7 往上（8→K）往下（6→A）接龍；不能出要蓋一張扣分，蓋牌點數少的人獲勝。",
@@ -1901,7 +2009,7 @@ var GAME_META = {
       "蓋掉的牌不會再出現，那個花色的接龍就卡在那裡，後面的牌也接不上去，選蓋哪張很重要。",
       "手牌先出完的人跳過回合，等其他人也出完或蓋完；全部結束後結算，蓋牌總點數最少的人獲勝，依點數排名。",
       "手牌中亮金框的是現在能出的牌，點它就直接出；不能出時點一張手牌再按「蓋這張」。",
-      "手牌可拖曳自由整理（手機長按後拖、桌機直接拖），只影響你自己的畫面；按「依點數排／依花色排／右至左排」一鍵整理，新的一局重置。"
+      "手牌可拖曳自由整理（手機長按後拖、桌機直接拖），只影響你自己的畫面；按「依點數排／依花色排」一鍵整理，「方向」可切換左至右／右至左（依大小或依花色由右排到左），新的一局重置。"
     ]}
 };
 function gameTypeOf(s){ return s && GAME_META[s.gameType] ? s.gameType : "anqi"; }
@@ -3445,7 +3553,10 @@ var CARD_SUITS = ["♠","♥","♦","♣"];
 var CARD_SUIT_NAMES = ["黑桃","紅心","方塊","梅花"];
 var CARD_RANK_LABEL = ["","A","2","3","4","5","6","7","8","9","10","J","Q","K"];
 var AI_CARD_NAMES = ["AI 阿花","AI 小黑","AI 老王"];
-var cardSortMode = "rank"; /* rank | suit | rtl （右至左：大到小） */
+var cardSortMode = "rank"; /* rank （依點數） | suit （依花色） */
+var cardSortDir = "ltr";   /* ltr 左至右 | rtl 右至左：方向套用到依點數
+                              與依花色兩種排法（右至左＝整排反過來讀，
+                              由右邊往左讀是小到大） */
 var cardHandOrders = {};   /* key -> [card ids] free arrangement, LOCAL ONLY:
                               never written into synced state, so arranging
                               your hand (順子/鐵支挑一邊、零散牌放一邊)
@@ -3491,9 +3602,10 @@ function sortCardHand(hand, gt){
     if (cardRank(a) !== cardRank(b)) return cardRank(a) - cardRank(b);
     return cardSuit(a) - cardSuit(b);
   });
-  /* 右至左：same order read from the right, so the biggest card sits
-     at the left end and the smallest at the right end. */
-  if (cardSortMode === "rtl") out.reverse();
+  /* 右至左：the same 依點數／依花色 order laid out right-to-left,
+     so reading from the right end gives the usual small-to-big
+     (or suit-group) order; the biggest card ends up at the left. */
+  if (cardSortDir === "rtl") out.reverse();
   return out;
 }
 
@@ -3617,9 +3729,16 @@ var BIG2_TYPE_LABEL = {single:"單張", pair:"對子",
 function big2IsBomb(combo){
   return !!combo && (combo.type === "four" || combo.type === "straightflush");
 }
+/* 順子範圍（弱→強）：最小 1-2-3-4-5，最大 2-3-4-5-6；
+   沒有 J-Q-K-A-2、Q-K-A-2-3、K-A-2-3-4 這種排法。
+   大小：23456 ＞ 10-J-Q-K-A ＞ … ＞ 3-4-5-6-7 ＞ 12345。
+   每組最後一個是比花色的關鍵牌：23456 比 2 的花色、
+   12345 比 5 的花色、10-J-Q-K-A 比 A 的花色，其餘比最大張。
+   同花順用同樣的順子範圍。AI 與提示都走 evaluateBig2，自動同步。 */
 var BIG2_STRAIGHTS = [
-  [3,4,5,6,7],[4,5,6,7,8],[5,6,7,8,9],[6,7,8,9,10],[7,8,9,10,11],
-  [8,9,10,11,12],[9,10,11,12,13],[10,11,12,13,1],[11,12,13,1,2]
+  [1,2,3,4,5],[3,4,5,6,7],[4,5,6,7,8],[5,6,7,8,9],[6,7,8,9,10],
+  [7,8,9,10,11],[8,9,10,11,12],[9,10,11,12,13],[10,11,12,13,1],
+  [3,4,5,6,2]
 ];
 function evaluateBig2(cards){
   if (!cards || !cards.length || cards.length > 5) return null;
@@ -4675,8 +4794,8 @@ function renderCardBoard(){
     var handPlayer = card.players[handIdx];
     var disp = displayedHand(gt, handIdx, handPlayer.hand);
     var zoneCount = disp.zones.length;
-    var sortLabel = cardSortMode === "rank" ? "依點數排序"
-      : cardSortMode === "suit" ? "依花色排序" : "右至左排序";
+    var sortLabel = (cardSortMode === "rank" ? "依點數" : "依花色") +
+      (cardSortDir === "rtl" ? "・右至左" : "・左至右") + "排序";
     html += "<span>" + esc(handPlayer.name) + " 的手牌（" +
       handPlayer.hand.length + " 張" +
       (zoneCount > 1 ? "・分 " + zoneCount + " 區整理"
@@ -4691,10 +4810,11 @@ function renderCardBoard(){
       '" data-card-action="sort-suit" aria-pressed="' +
       (!disp.custom && cardSortMode === "suit") + '">依花色排</button>' +
       '<button type="button" class="chat-toggle' +
-      (!disp.custom && cardSortMode === "rtl" ? " active" : "") +
-      '" data-card-action="sort-rtl" aria-pressed="' +
-      (!disp.custom && cardSortMode === "rtl") +
-      '" aria-label="右至左排（大牌在左、小牌在右）">右至左排</button>' +
+      (cardSortDir === "rtl" ? " active" : "") +
+      '" data-card-action="sort-dir" aria-pressed="' +
+      (cardSortDir === "rtl") +
+      '" aria-label="切換排序方向：左至右或右至左（套用到依點數與依花色）">方向：' +
+      (cardSortDir === "rtl" ? "右至左" : "左至右") + '</button>' +
       (gt === "big2"
         ? '<button type="button" class="chat-toggle add-zone" ' +
           'data-card-action="add-zone"' +
@@ -4819,11 +4939,14 @@ function onCardBoardClick(e){
     var action = actionBtn.getAttribute("data-card-action");
     if (action === "fill-ai"){ doFillAi(); return; }
     if (action === "sort-rank" || action === "sort-suit" ||
-        action === "sort-rtl"){
-      /* One-tap tidy: drop the free arrangement and any 牌區，
-         sort by 點數 / 花色 / 右至左. */
-      cardSortMode = action === "sort-rank" ? "rank"
-        : action === "sort-suit" ? "suit" : "rtl";
+        action === "sort-dir"){
+      /* One-tap tidy: drop the free arrangement and any 牌區， then
+         sort by 點數 or 花色 in the chosen direction. 「方向」toggles
+         左至右／右至左 and re-sorts the current 點數／花色 order. */
+      if (action === "sort-dir")
+        cardSortDir = cardSortDir === "rtl" ? "ltr" : "rtl";
+      else
+        cardSortMode = action === "sort-rank" ? "rank" : "suit";
       var info = currentDisplayedHandInfo();
       if (info){
         delete cardHandOrders[info.key];

@@ -1108,6 +1108,40 @@
   .theme-pick.active{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent);color:var(--accent)}
   .theme-row.in-room{justify-content:flex-start;margin:12px 0 0}
 
+  /* ---- 精簡版面：標題／說明拿掉，背景收成一顆按鈕點開選色，
+     遊戲按鈕只留圖示＋名稱 ---- */
+  .lobby{padding-top:10px}
+  .lobby-discs{margin-bottom:12px}
+  .theme-picker{display:flex;flex-direction:column;align-items:center;margin:0 0 12px}
+  .theme-picker.in-room{align-items:flex-start;margin:10px 0 0}
+  .theme-toggle{display:inline-flex;align-items:center;gap:7px;min-height:38px;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:99px;padding:5px 12px 5px 9px;font-size:14px;font-weight:600;cursor:pointer}
+  .theme-toggle .swatch{width:18px;height:18px;border-radius:50%;flex:0 0 auto;
+    border:1px solid rgba(60,60,67,.3)}
+  .theme-toggle .theme-chevron{color:var(--ink-dim);font-size:17px;line-height:1;
+    transition:transform .18s ease}
+  .theme-toggle[aria-expanded="true"] .theme-chevron{transform:rotate(90deg)}
+  @media (prefers-reduced-motion: reduce){ .theme-toggle .theme-chevron{transition:none} }
+  .theme-picker .theme-row{margin:8px 0 0}
+  .theme-picker.in-room .theme-row{justify-content:flex-start}
+  .lobby-card{padding:16px;border-radius:24px}
+  .field label{margin-bottom:5px}
+  .game-group{margin-bottom:10px}
+  .game-group-title{font-size:15px;margin:0 0 6px}
+  .game-picker{gap:7px}
+  .game-option{min-height:0;padding:9px 4px 8px;gap:5px;border-radius:16px}
+  .game-icon{height:34px}
+  .game-icon .mini-disc{width:30px;height:30px;font-size:16px}
+  .game-icon .playing-card-icon{width:26px;height:34px;font-size:13px}
+  .chess-icon{font-size:32px}
+  .first-row{margin:8px 0 2px}
+  .quick-name-row{margin-bottom:8px}
+  .mode-option{min-height:44px;padding:8px 4px}
+  .lobby .btn.primary{min-height:50px;margin-top:12px}
+  .or{margin:14px 0 2px}
+  .join-row{margin-top:10px}
+
 </style>
 </head>
 <body>
@@ -1119,72 +1153,70 @@
       <span class="big-disc down">暗</span>
       <span class="big-disc black">將</span>
     </div>
-    <h1>棋牌對戰</h1>
-    <p class="sub">五款棋類＋大老二、撿紅點、牌七，跟 AI 玩或連線邊玩邊聊</p>
-    <div class="theme-row" role="group" aria-label="背景主題">
-      <span class="theme-label">背景</span>
+    <div class="theme-picker">
+      <button type="button" class="theme-toggle" aria-expanded="false" aria-label="背景：淡色，點開選顏色"><span class="swatch theme-current" style="background:#f2f2f7"></span>背景<span class="theme-chevron" aria-hidden="true">›</span></button>
+      <div class="theme-row hidden" role="group" aria-label="背景主題">
       <button type="button" class="theme-pick" data-theme-pick="light" aria-pressed="false"><span class="swatch" style="background:#f2f2f7"></span>淡色</button>
-      <button type="button" class="theme-pick" data-theme-pick="blue" aria-pressed="false"><span class="swatch" style="background:#bcd9f7"></span>淡藍</button>
-      <button type="button" class="theme-pick" data-theme-pick="green" aria-pressed="false"><span class="swatch" style="background:#b7e3c6"></span>淡綠</button>
-      <button type="button" class="theme-pick" data-theme-pick="gray" aria-pressed="false"><span class="swatch" style="background:#b9b9c2"></span>灰色</button>
-      <button type="button" class="theme-pick" data-theme-pick="black" aria-pressed="false"><span class="swatch" style="background:#101014"></span>黑色</button>
+              <button type="button" class="theme-pick" data-theme-pick="blue" aria-pressed="false"><span class="swatch" style="background:#bcd9f7"></span>淡藍</button>
+              <button type="button" class="theme-pick" data-theme-pick="green" aria-pressed="false"><span class="swatch" style="background:#b7e3c6"></span>淡綠</button>
+              <button type="button" class="theme-pick" data-theme-pick="gray" aria-pressed="false"><span class="swatch" style="background:#b9b9c2"></span>灰色</button>
+              <button type="button" class="theme-pick" data-theme-pick="black" aria-pressed="false"><span class="swatch" style="background:#101014"></span>黑色</button>
+      </div>
     </div>
     <div class="lobby-card">
       <div class="field">
-        <label>選擇遊戲（開房時選，加入的朋友會自動進入同一款）</label>
+        <label>選擇遊戲</label>
         <div id="gamePicker" role="group" aria-label="選擇遊戲">
          <div class="game-group">
-          <div class="game-group-title">棋類<small>五款棋盤對戰，可悔棋</small></div>
+          <div class="game-group-title">棋類</div>
           <div class="game-picker">
           <button type="button" class="game-option active" data-game="anqi" aria-pressed="true">
             <span class="game-icon"><span class="mini-disc red">帥</span><span class="mini-disc black">將</span></span>
-            <b>暗棋</b><small>翻棋吃子</small>
+            <b>暗棋</b>
           </button>
           <button type="button" class="game-option" data-game="checkers" aria-pressed="false">
             <span class="game-icon"><span class="dot-icon red"></span><span class="dot-icon green"></span></span>
-            <b>跳棋</b><small>六角星盤連跳</small>
+            <b>跳棋</b>
           </button>
           <button type="button" class="game-option" data-game="gomoku" aria-pressed="false">
             <span class="game-icon"><span class="dot-icon black"></span><span class="dot-icon white"></span></span>
-            <b>五子棋</b><small>15×15 五連珠</small>
+            <b>五子棋</b>
           </button>
           <button type="button" class="game-option" data-game="chess" aria-pressed="false">
             <span class="game-icon"><span class="chess-icon">♞</span></span>
-            <b>西洋棋</b><small>8×8 標準規則</small>
+            <b>西洋棋</b>
           </button>
           <button type="button" class="game-option" data-game="xiangqi" aria-pressed="false">
             <span class="game-icon"><span class="mini-disc red">車</span><span class="mini-disc black">馬</span></span>
-            <b>象棋</b><small>9×10 楚河漢界</small>
+            <b>象棋</b>
           </button>
           </div>
          </div>
          <div class="game-group">
-          <div class="game-group-title">撲克牌<small>三款牌桌遊戲</small></div>
+          <div class="game-group-title">撲克牌</div>
           <div class="game-picker">
           <button type="button" class="game-option" data-game="big2" aria-pressed="false">
             <span class="game-icon"><span class="playing-card-icon">2♠</span><span class="playing-card-icon red">A♥</span></span>
-            <b>大老二</b><small>三人或四人比牌型</small>
+            <b>大老二</b>
           </button>
           <button type="button" class="game-option" data-game="fishing" aria-pressed="false">
             <span class="game-icon"><span class="playing-card-icon red">A♥</span><span class="playing-card-icon">9♠</span></span>
-            <b>撿紅點</b><small>兩人配對吃紅牌</small>
+            <b>撿紅點</b>
           </button>
           <button type="button" class="game-option" data-game="sevens" aria-pressed="false">
             <span class="game-icon"><span class="playing-card-icon">7♠</span><span class="playing-card-icon red">7♥</span></span>
-            <b>牌七</b><small>四人接龍蓋牌扣分</small>
+            <b>牌七</b>
           </button>
           </div>
          </div>
         </div>
       </div>
-      <p class="game-desc" id="gameDesc"></p>
       <div class="first-row hidden" id="big2PlayersRow">
         <span>人數</span>
         <div class="segmented" id="big2PlayersSeg" role="group" aria-label="大老二玩家人數">
           <button type="button" data-players="3" aria-pressed="false">3 人</button>
           <button type="button" data-players="4" class="active" aria-pressed="true">4 人</button>
         </div>
-        <small>3 人：52 張分 18／17／17，多出的 1 張隨機給一人，梅花 3 先出</small>
       </div>
       <div class="first-row hidden" id="gomokuFirstRow">
         <span>先手</span>
@@ -1192,10 +1224,9 @@
           <button type="button" data-first="black" class="active" aria-pressed="true">黑先</button>
           <button type="button" data-first="white" aria-pressed="false">白先</button>
         </div>
-        <small>房主執黑、對手執白</small>
       </div>
-      <div class="field">
-        <label for="nameInput">你的暱稱（聊天和對局都會顯示）</label>
+      <div class="field" style="margin-top:12px">
+        <label for="nameInput">暱稱</label>
         <div class="quick-name-row">
           <select id="quickNameCity" aria-label="快速暱稱：選城市">
             <option value="">選城市</option>
@@ -1211,9 +1242,9 @@
             <option value="小叮噹">小叮噹</option>
           </select>
         </div>
-        <input id="nameInput" type="text" maxlength="12" placeholder="例如：台北柯南，或自己打一個" autocomplete="nickname">
+        <input id="nameInput" type="text" maxlength="12" placeholder="例如：台北柯南" autocomplete="nickname">
       </div>
-      <div class="field" style="margin-top:14px">
+      <div class="field" style="margin-top:12px">
         <label>對戰方式</label>
         <div class="mode-picker" id="modePicker" role="group" aria-label="選擇對戰方式">
           <button type="button" class="mode-option" data-mode="ai" aria-pressed="false">跟 AI 玩</button>
@@ -1248,7 +1279,6 @@
         <button class="btn local-btn" id="localBtn" type="button">同機雙人（一支手機輪流下）</button>
       </div>
     </div>
-    <p class="lobby-note">八款遊戲都可以跟 AI 玩、連線對戰或同機玩，共用同一套房號與對話視窗：開房的人選遊戲，把 4 位數房號告訴朋友，朋友輸入房號就會自動進入同一款遊戲，不用再選。大老二可選 3 人或 4 人（3 人時 52 張分 18／17／17，多出的 1 張隨機分配給其中一人，梅花 3 先出），牌七是四人局：不足的人數由 AI 補上，房主也可以不等朋友、直接補 AI 開局。加入房間時會自動重試找房主，房主請保持停留在房間畫面。進房後按「放大橫式」，牌桌會轉橫式塞滿手機、只留一行狀態列，按「聊天」對話再從側邊滑入。</p>
   </section>
 
   <!-- Room -->
@@ -1297,14 +1327,16 @@
         <button class="btn" id="soundBtn" type="button">聲音：開</button>
         <button class="btn" id="leaveBtn" type="button">離開房間</button>
       </div>
-      <div class="theme-row in-room" role="group" aria-label="背景主題">
-      <span class="theme-label">背景</span>
-      <button type="button" class="theme-pick" data-theme-pick="light" aria-pressed="false"><span class="swatch" style="background:#f2f2f7"></span>淡色</button>
-      <button type="button" class="theme-pick" data-theme-pick="blue" aria-pressed="false"><span class="swatch" style="background:#bcd9f7"></span>淡藍</button>
-      <button type="button" class="theme-pick" data-theme-pick="green" aria-pressed="false"><span class="swatch" style="background:#b7e3c6"></span>淡綠</button>
-      <button type="button" class="theme-pick" data-theme-pick="gray" aria-pressed="false"><span class="swatch" style="background:#b9b9c2"></span>灰色</button>
-      <button type="button" class="theme-pick" data-theme-pick="black" aria-pressed="false"><span class="swatch" style="background:#101014"></span>黑色</button>
-    </div>
+      <div class="theme-picker in-room">
+        <button type="button" class="theme-toggle" aria-expanded="false" aria-label="背景：淡色，點開選顏色"><span class="swatch theme-current" style="background:#f2f2f7"></span>背景<span class="theme-chevron" aria-hidden="true">›</span></button>
+        <div class="theme-row hidden" role="group" aria-label="背景主題">
+        <button type="button" class="theme-pick" data-theme-pick="light" aria-pressed="false"><span class="swatch" style="background:#f2f2f7"></span>淡色</button>
+                <button type="button" class="theme-pick" data-theme-pick="blue" aria-pressed="false"><span class="swatch" style="background:#bcd9f7"></span>淡藍</button>
+                <button type="button" class="theme-pick" data-theme-pick="green" aria-pressed="false"><span class="swatch" style="background:#b7e3c6"></span>淡綠</button>
+                <button type="button" class="theme-pick" data-theme-pick="gray" aria-pressed="false"><span class="swatch" style="background:#b9b9c2"></span>灰色</button>
+                <button type="button" class="theme-pick" data-theme-pick="black" aria-pressed="false"><span class="swatch" style="background:#101014"></span>黑色</button>
+        </div>
+      </div>
     <section class="chat" aria-label="對話視窗">
         <div class="chat-head"><span>對話</span><span class="hint" id="chatHint"></span><button class="chat-toggle" id="chatToggleBtn" type="button" aria-expanded="true">收合</button></div>
         <div class="chat-msgs" id="chatMsgs"></div>
@@ -1324,7 +1356,6 @@
         <summary id="rulesSummary">暗棋規則</summary>
         <ul id="rulesList"></ul>
       </details>
-      <p class="foot-note">八款遊戲都能跟 AI 玩（難度簡單／普通／困難）、連線對戰或同機玩；棋類五款可按「悔棋」回到上一手之前（連線要對方同意，同機／AI 直接退，退完要先走一步才能再悔）；大老二可選 3 人（18／17／17 張）或 4 人，牌七四人局，不足的人數由 AI 補上。連線時把房號告訴朋友，他輸入房號就會自動加入同一款遊戲。按「放大橫式」牌桌會塞滿手機、只留一行狀態列，按狀態列的「聊天」對話會從側邊滑入（牌桌跟著縮小），關閉後恢復最大，再按「縮小」回到直式。重新整理後用同一個暱稱加入同一房號，可以接回自己的位置。</p>
     </aside>
    </div>
   </section>
@@ -1363,6 +1394,8 @@ function clone(o){ return JSON.parse(JSON.stringify(o)); }
 /* 背景主題：淡色／淡藍／淡綠／灰色／黑色。選擇記在本次開啟期間，
    大廳與房間的選項同步；預設淡色。 */
 var BG_THEMES = ["light","blue","green","gray","black"];
+var BG_SWATCH = {light:"#f2f2f7", blue:"#bcd9f7", green:"#b7e3c6", gray:"#b9b9c2", black:"#101014"};
+var BG_NAME = {light:"淡色", blue:"淡藍", green:"淡綠", gray:"灰色", black:"黑色"};
 var bgTheme = "light";
 function applyBgTheme(name){
   if (BG_THEMES.indexOf(name) === -1) name = "light";
@@ -1373,10 +1406,39 @@ function applyBgTheme(name){
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-pressed", on ? "true" : "false");
   });
+  document.querySelectorAll(".theme-current").forEach(function(sw){
+    sw.style.background = BG_SWATCH[name];
+  });
+  document.querySelectorAll(".theme-toggle").forEach(function(t){
+    t.setAttribute("aria-label", "背景：" + BG_NAME[name] + "，點開選顏色");
+  });
+}
+function closeThemePickers(except){
+  document.querySelectorAll(".theme-picker").forEach(function(p){
+    if (p === except) return;
+    var row = p.querySelector(".theme-row");
+    var t = p.querySelector(".theme-toggle");
+    if (row) row.classList.add("hidden");
+    if (t) t.setAttribute("aria-expanded", "false");
+  });
 }
 document.addEventListener("click", function(e){
-  var btn = e.target.closest ? e.target.closest("[data-theme-pick]") : null;
-  if (btn) applyBgTheme(btn.getAttribute("data-theme-pick"));
+  if (!e.target.closest) return;
+  var toggle = e.target.closest(".theme-toggle");
+  if (toggle){
+    var picker = toggle.closest(".theme-picker");
+    var row = picker ? picker.querySelector(".theme-row") : null;
+    var open = row && row.classList.contains("hidden");
+    closeThemePickers(picker);
+    if (row) row.classList.toggle("hidden", !open);
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    return;
+  }
+  var btn = e.target.closest("[data-theme-pick]");
+  if (btn){
+    applyBgTheme(btn.getAttribute("data-theme-pick"));
+    closeThemePickers(null);
+  }
 });
 applyBgTheme(bgTheme);
 
@@ -7788,7 +7850,6 @@ function updateLobbyGame(){
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-pressed", active ? "true" : "false");
   });
-  document.getElementById("gameDesc").textContent = GAME_META[selectedGame].desc;
   document.getElementById("gomokuFirstRow").classList.toggle("hidden", selectedGame !== "gomoku");
   document.getElementById("big2PlayersRow").classList.toggle("hidden", selectedGame !== "big2");
   document.querySelectorAll("#big2PlayersSeg button").forEach(function(btn){

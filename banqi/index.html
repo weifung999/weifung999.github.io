@@ -1197,6 +1197,32 @@
   .join-row{margin-top:8px}
   .lobby .error:empty{display:none}
 
+  /* ---- 最底下戰績統計：共幾盤、每人勝／負（／和）＋重置鈕。
+     直式排在聊天之後的最後一行；放大橫式排在側邊面板最下面。 ---- */
+  .stats-bar{
+    order:14;display:flex;align-items:center;gap:10px;margin-top:12px;
+    padding:8px 8px 8px 14px;background:var(--surface);
+    border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);
+    -webkit-backdrop-filter:blur(18px) saturate(1.6);
+    backdrop-filter:blur(18px) saturate(1.6);
+  }
+  .stats-text{flex:1 1 auto;min-width:0;font-size:13.5px;line-height:1.55;
+    color:var(--ink-dim)}
+  .stats-text b{color:var(--ink);font-weight:700}
+  .stats-reset{
+    flex:0 0 auto;min-height:34px;border:1px solid transparent;
+    background:var(--fill);color:var(--accent);border-radius:99px;
+    padding:4px 14px;font-size:13px;font-weight:700;cursor:pointer;
+  }
+  .stats-reset:active{transform:scale(.96)}
+  body.expanded .stats-bar{order:4;margin:0;padding:6px 6px 6px 11px;
+    border-radius:14px}
+  body.expanded .stats-text{font-size:12.5px;line-height:1.45}
+
+  /* 大老二「增加牌區」移到綠色牌桌最下面（手牌與出牌按鈕之後） */
+  .add-zone-row{display:flex;margin-top:10px}
+  body.expanded .add-zone-row{margin-top:7px}
+
 </style>
 </head>
 <body>
@@ -1414,6 +1440,10 @@
           <button class="btn primary" type="submit">送出</button>
         </form>
       </section>
+      <div class="stats-bar" id="statsBar">
+        <span class="stats-text" id="statsText" role="status" aria-label="戰績統計"></span>
+        <button type="button" class="stats-reset" id="statsResetBtn">重置</button>
+      </div>
     </aside>
    </div>
   </section>
@@ -5205,12 +5235,6 @@ function renderCardBoard(){
       (cardSortDir === "rtl") +
       '" aria-label="切換排序方向：左至右或右至左（套用到依點數與依花色）">方向：' +
       (cardSortDir === "rtl" ? "右至左" : "左至右") + '</button>' +
-      (gt === "big2"
-        ? '<button type="button" class="chat-toggle add-zone" ' +
-          'data-card-action="add-zone"' +
-          (zoneCount >= 8 ? " disabled" : "") +
-          '>＋ 增加牌區</button>'
-        : "") +
       '<span class="hand-drag-hint">' +
       (gt === "big2"
         ? "拖曳分類（手機長按後拖，只影響你的畫面）"
@@ -5297,6 +5321,15 @@ function renderCardBoard(){
           '<button type="button" class="btn" data-card-action="hint">提示</button>';
       }
       html += "</div>";
+    }
+    /* 「增加牌區」在綠色牌桌的最下面：手牌（與出牌按鈕）之後，
+       不再跟排序開關擠在同一列。 */
+    if (gt === "big2"){
+      html += '<div class="add-zone-row">' +
+        '<button type="button" class="chat-toggle add-zone" ' +
+        'data-card-action="add-zone"' +
+        (zoneCount >= 8 ? " disabled" : "") +
+        '>＋ 增加牌區</button></div>';
     }
   }
   html += "</div>";
@@ -7806,7 +7839,109 @@ function updateUnread(){
   }
   renderStatusBar();
 }
+/* ---------- 戰績統計（房間最底下一行） ----------
+   本次開啟期間累計，重新整理歸零（跟背景主題一樣不存檔）。
+   一盤打完（phase 變成 finished）計一次，重新開局再打完再計；
+   中途重新開局的那盤不算。依玩家名字累計勝／負／和，
+   按「重置」歸零。加入時已經結束的那盤不計（沒看到它打完）。 */
+var gameStats = {games:0, players:Object.create(null), order:[]};
+var statsSeenKey = null, statsSeenPhase = null;
+function statsEntry(name){
+  name = String(name || "玩家");
+  if (!gameStats.players[name]){
+    gameStats.players[name] = {name:name, wins:0, losses:0, draws:0};
+    gameStats.order.push(name);
+  }
+  return gameStats.players[name];
+}
+function statsParticipants(st){
+  var gt = gameTypeOf(st);
+  if (GAME_META[gt].card && st.card && st.card.players)
+    return st.card.players.map(function(pl){ return pl.name; });
+  var names = [];
+  ["A","B"].forEach(function(s){
+    if (st.seats[s]) names.push(st.seats[s].name);
+  });
+  return names;
+}
+function recordFinishedGame(st){
+  var gt = gameTypeOf(st), names = statsParticipants(st);
+  if (names.length < 2) return;
+  var winners = [], drawers = [];
+  if (GAME_META[gt].card && st.card){
+    var players = st.card.players;
+    if (gt === "fishing"){
+      if (st.winner === "draw") drawers = names.slice();
+      else winners = [players[st.winner === "B" ? 1 : 0].name];
+    } else if (gt === "sevens" && st.winner === "draw"){
+      /* 牌七同分並列第一：同分的人算和，其餘算負 */
+      var top = Math.min.apply(null, players.map(function(pl){
+        return sevensCoveredScore(pl.covered);
+      }));
+      players.forEach(function(pl){
+        if (sevensCoveredScore(pl.covered) === top) drawers.push(pl.name);
+      });
+    } else {
+      /* 大老二／牌七（含認輸結算）：第 1 名勝，其餘負。
+         冠軍可能是沒有座位的 AI，state.winner 會是 null，
+         所以看 finished 名次，不看 winner。 */
+      players.forEach(function(pl){
+        if (pl.finished === 1) winners.push(pl.name);
+      });
+      if (!winners.length && (st.winner === "A" || st.winner === "B"))
+        winners = [players[st.winner === "B" ? 1 : 0].name];
+    }
+  } else if (st.winner === "draw"){
+    drawers = names.slice();
+  } else if (st.winner === "A" || st.winner === "B"){
+    winners = [st.seats[st.winner].name];
+  }
+  if (!winners.length && !drawers.length) return;
+  gameStats.games++;
+  names.forEach(function(name){
+    var e = statsEntry(name);
+    if (winners.indexOf(name) !== -1) e.wins++;
+    else if (drawers.indexOf(name) !== -1) e.draws++;
+    else e.losses++;
+  });
+}
+function observeGameStats(){
+  if (!state){ statsSeenKey = null; statsSeenPhase = null; return; }
+  var key = [mode, roomCode || "", state.epoch || "",
+    gameTypeOf(state)].join("|");
+  if (key !== statsSeenKey){
+    statsSeenKey = key;
+    statsSeenPhase = state.phase;
+  } else {
+    if (statsSeenPhase !== "finished" && state.phase === "finished")
+      recordFinishedGame(state);
+    statsSeenPhase = state.phase;
+  }
+  /* 目前這局的玩家先列出來，0 勝 0 負也看得到；等待開局時牌桌
+     有「等待對手」佔位名字，先不列。 */
+  if (state.phase !== "waiting")
+    statsParticipants(state).forEach(statsEntry);
+}
+function renderStats(){
+  var el = document.getElementById("statsText");
+  if (!el) return;
+  var parts = ["<b>統計：共 " + gameStats.games + " 盤</b>"];
+  gameStats.order.forEach(function(name){
+    var e = gameStats.players[name];
+    parts.push("<b>" + esc(e.name) + "</b> " + e.wins + " 勝 " +
+      e.losses + " 負" + (e.draws ? " " + e.draws + " 和" : ""));
+  });
+  el.innerHTML = parts.join("・");
+}
+function resetGameStats(){
+  gameStats = {games:0, players:Object.create(null), order:[]};
+  if (state && state.phase !== "waiting")
+    statsParticipants(state).forEach(statsEntry);
+  renderStats();
+}
 function renderAll(){
+  observeGameStats();
+  renderStats();
   renderConn();
   renderDiffPicker();
   renderPlayers();
@@ -8096,6 +8231,7 @@ document.getElementById("soundBtn").addEventListener("click", function(){
   if (soundOn) playMoveSound("move");
 });
 document.getElementById("leaveBtn").addEventListener("click", leaveRoom);
+document.getElementById("statsResetBtn").addEventListener("click", resetGameStats);
 document.getElementById("copyCodeBtn").addEventListener("click", function(){
   var btn = this;
   function done(){ btn.textContent = "已複製"; setTimeout(function(){ btn.textContent = "複製房號"; }, 1600); }

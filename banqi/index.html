@@ -931,6 +931,35 @@
   .card-board .chat-toggle.active{background:#fff;color:#14532d}
   .card-board .chat-toggle.add-zone{background:var(--accent);color:#fff;
     box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  /* 依點數／依花色左右滑動開關：兩者只能選一，按一下滑塊滑到另一邊 */
+  .sort-switch{
+    position:relative;display:inline-flex;align-items:stretch;flex:0 0 auto;
+    width:172px;min-height:38px;padding:3px;border:1px solid transparent;
+    border-radius:99px;background:rgba(255,255,255,.15);color:#fff;
+    font-weight:700;font-size:14.5px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .sort-switch .sort-thumb{
+    position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);
+    border-radius:99px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.28);
+    transition:transform .28s cubic-bezier(.3,.9,.3,1.15);
+  }
+  .sort-switch.suit .sort-thumb{transform:translateX(100%)}
+  .sort-switch .sort-opt{
+    position:relative;z-index:1;flex:1;display:grid;place-items:center;
+    padding:4px 2px;color:rgba(255,255,255,.78);transition:color .2s ease;
+    pointer-events:none;white-space:nowrap;
+  }
+  .sort-switch.rank .sort-opt-rank,.sort-switch.suit .sort-opt-suit{color:#14532d}
+  /* 牌桌每次重繪都是新節點，用 keyframe 讓滑塊從舊位置滑到新位置 */
+  .sort-switch.anim-to-suit .sort-thumb{animation:sortSlideRight .28s cubic-bezier(.3,.9,.3,1.15)}
+  .sort-switch.anim-to-rank .sort-thumb{animation:sortSlideLeft .28s cubic-bezier(.3,.9,.3,1.15)}
+  @keyframes sortSlideRight{from{transform:translateX(0)}to{transform:translateX(100%)}}
+  @keyframes sortSlideLeft{from{transform:translateX(100%)}to{transform:translateX(0)}}
+  @media (prefers-reduced-motion: reduce){
+    .sort-switch .sort-thumb{transition:none}
+    .sort-switch.anim-to-suit .sort-thumb,.sort-switch.anim-to-rank .sort-thumb{animation:none}
+  }
   .card-board .btn{background:rgba(255,255,255,.16);color:#fff}
   .card-board .btn.primary{background:var(--accent);color:#fff}
   .playing-card{
@@ -1385,10 +1414,6 @@
           <button class="btn primary" type="submit">送出</button>
         </form>
       </section>
-      <details class="rules">
-        <summary id="rulesSummary">暗棋規則</summary>
-        <ul id="rulesList"></ul>
-      </details>
     </aside>
    </div>
   </section>
@@ -3889,6 +3914,7 @@ var CARD_SUIT_NAMES = ["黑桃","紅心","方塊","梅花"];
 var CARD_RANK_LABEL = ["","A","2","3","4","5","6","7","8","9","10","J","Q","K"];
 var AI_CARD_NAMES = ["AI 阿花","AI 小黑","AI 老王"];
 var cardSortMode = "rank"; /* rank （依點數） | suit （依花色） */
+var cardSortAnim = null;   /* 剛切換排序時記住滑動方向，繪製一次後清除 */
 var cardSortDir = "ltr";   /* ltr 左至右 | rtl 右至左：方向套用到依點數
                               與依花色兩種排法。右至左時順序不變，改由
                               版面（.card-hand.rtl 的 row-reverse）把
@@ -5159,21 +5185,20 @@ function renderCardBoard(){
     var disp = displayedHand(gt, handIdx, handPlayer.hand);
     var zoneCount = disp.zones.length;
     var handDirClass = cardSortDir === "rtl" ? " rtl" : "";
-    var sortLabel = (cardSortMode === "rank" ? "依點數" : "依花色") +
-      (cardSortDir === "rtl" ? "・右至左" : "・左至右") + "排序";
-    html += "<span>" + esc(handPlayer.name) + " 的手牌（" +
-      handPlayer.hand.length + " 張" +
-      (zoneCount > 1 ? "・分 " + zoneCount + " 區整理"
-        : disp.custom ? "・自由整理" : "・" + sortLabel) +
-      "）</span>" +
-      '<button type="button" class="chat-toggle' +
-      (!disp.custom && cardSortMode === "rank" ? " active" : "") +
-      '" data-card-action="sort-rank" aria-pressed="' +
-      (!disp.custom && cardSortMode === "rank") + '">依點數排</button>' +
-      '<button type="button" class="chat-toggle' +
-      (!disp.custom && cardSortMode === "suit" ? " active" : "") +
-      '" data-card-action="sort-suit" aria-pressed="' +
-      (!disp.custom && cardSortMode === "suit") + '">依花色排</button>' +
+    /* 手牌標題行省略；依點數／依花色是左右滑動開關，
+       兩者只能選一，按一下滑塊滑到另一邊切換。 */
+    var sortAnimClass = cardSortAnim ? " anim-to-" + cardSortAnim : "";
+    cardSortAnim = null;
+    html += '<button type="button" class="sort-switch ' + cardSortMode +
+      sortAnimClass + '" data-card-action="sort-toggle" role="switch" ' +
+      'aria-checked="' + (cardSortMode === "suit") + '" ' +
+      'aria-label="手牌排序：目前依' +
+      (cardSortMode === "rank" ? "點數" : "花色") +
+      '排，按一下切換成依' +
+      (cardSortMode === "rank" ? "花色" : "點數") + '排">' +
+      '<span class="sort-thumb" aria-hidden="true"></span>' +
+      '<span class="sort-opt sort-opt-rank">依點數排</span>' +
+      '<span class="sort-opt sort-opt-suit">依花色排</span></button>' +
       '<button type="button" class="chat-toggle' +
       (cardSortDir === "rtl" ? " active" : "") +
       '" data-card-action="sort-dir" aria-pressed="' +
@@ -5273,27 +5298,6 @@ function renderCardBoard(){
       }
       html += "</div>";
     }
-    var hintText = "";
-    if (state.phase === "playing"){
-      if (myTurn && gt === "fishing")
-        hintText = card.stage === "draw"
-          ? "點桌上亮綠框的牌，用翻到的牌配對收走；不配就按「放到桌上」。"
-          : "點一張手牌，桌上能配的牌會亮綠框，點它就收走兩張；不配就按「打到桌上」。";
-      else if (myTurn && gt === "big2")
-        hintText = card.trick
-          ? "只能同類別比大小：單張跟單張、對子跟對子、順子跟順子、葫蘆跟葫蘆；鐵支／同花順是炸彈，可跨形式直接壓（同花順＞鐵支）。選能壓過桌上的，或按「過」，都過後贏家重新領出才能改形式。"
-          : "你是領出的人，可改形式任意出單張、對子、順子、葫蘆或炸彈（鐵支／同花順）" +
-            (card.firstMove ? "，第一手要包含梅花 3。" : "。");
-      else if (myTurn && gt === "sevens")
-        hintText = legalSevens.length
-          ? "點亮金框的牌直接出牌。"
-          : "沒有牌能接：點一張手牌，再按「蓋這張」，扣該牌點數。";
-      else if (handIdx !== null)
-        hintText = "等 " + card.players[card.turn].name + " 出牌…";
-    } else if (state.phase === "finished"){
-      hintText = "按「重新開局」再來一局。";
-    }
-    if (hintText) html += '<p class="card-hint">' + esc(hintText) + "</p>";
   }
   html += "</div>";
   el.innerHTML = html;
@@ -5304,15 +5308,18 @@ function onCardBoardClick(e){
   if (actionBtn && !actionBtn.disabled){
     var action = actionBtn.getAttribute("data-card-action");
     if (action === "fill-ai"){ doFillAi(); return; }
-    if (action === "sort-rank" || action === "sort-suit" ||
-        action === "sort-dir"){
+    if (action === "sort-toggle" || action === "sort-dir"){
       /* One-tap tidy: drop the free arrangement and any 牌區， then
-         sort by 點數 or 花色 in the chosen direction. 「方向」toggles
-         左至右／右至左 and re-sorts the current 點數／花色 order. */
+         sort by 點數 or 花色 in the chosen direction. The 點數／花色
+         switch slides to the other side on each tap (only one of the
+         two can be chosen). 「方向」toggles 左至右／右至左 and
+         re-sorts the current 點數／花色 order. */
       if (action === "sort-dir")
         cardSortDir = cardSortDir === "rtl" ? "ltr" : "rtl";
-      else
-        cardSortMode = action === "sort-rank" ? "rank" : "suit";
+      else {
+        cardSortMode = cardSortMode === "rank" ? "suit" : "rank";
+        cardSortAnim = cardSortMode;
+      }
       var info = currentDisplayedHandInfo();
       if (info){
         delete cardHandOrders[info.key];
@@ -7688,16 +7695,6 @@ function renderChat(scrollToBottom){
   if (scrollToBottom || nearBottom) box.scrollTop = box.scrollHeight;
   updateUnread();
 }
-function renderRules(){
-  var gt = state ? gameTypeOf(state) : selectedGame;
-  var summary = document.getElementById("rulesSummary");
-  var list = document.getElementById("rulesList");
-  if (!summary || !list) return;
-  summary.textContent = GAME_META[gt].name + "規則";
-  list.innerHTML = GAME_META[gt].rules.map(function(r){
-    return "<li>" + esc(r) + "</li>";
-  }).join("");
-}
 /* One-line status bar shown only in expanded landscape mode. */
 function renderStatusBar(){
   var textEl = document.getElementById("statusBarText");
@@ -7810,7 +7807,6 @@ function updateUnread(){
   renderStatusBar();
 }
 function renderAll(){
-  renderRules();
   renderConn();
   renderDiffPicker();
   renderPlayers();

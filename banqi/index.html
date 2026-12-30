@@ -243,22 +243,10 @@
   .ai-row .segmented button{min-height:40px;padding:5px 18px}
   .lobby .ai-btn{width:100%;min-height:54px;font-size:18px;margin-top:14px}
   .chess-icon{font-size:38px;line-height:1;color:#f4ecd9;text-shadow:0 2px 4px rgba(0,0,0,.5)}
-  .rule-bar .ai-diff{flex:1 1 100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .rule-bar .ai-diff b{font-size:15px}
-  .rule-bar .ai-diff .segmented button{min-height:38px;padding:4px 16px;font-size:15px}
-  /* 大老二：目標／規則說明隱藏，只剩人數標籤＋AI 難度一列；
-     玩家顯示卡片（上方對戰卡＋牌桌玩家磚）縮小空白，讓牌桌
-     往上移、出牌後看得到桌上的牌，少上下拉畫面。 */
-  .rule-bar.rule-bar-compact{padding:6px 8px 6px 12px;margin:2px 0 7px;gap:8px;flex-wrap:nowrap}
-  .rule-bar.rule-bar-compact .color-badge{white-space:nowrap}
-  .rule-bar.rule-bar-compact .ai-diff{flex:0 1 auto;margin-left:auto;gap:7px;flex-wrap:nowrap}
-  .rule-bar.rule-bar-compact .ai-diff b{white-space:nowrap}
-  .rule-bar.rule-bar-compact .ai-diff .segmented button{min-height:34px;padding:3px 11px;font-size:14px;white-space:nowrap}
-  body[data-game="big2"]:not(.expanded) .players{margin-bottom:7px}
-  body[data-game="big2"]:not(.expanded) .player{padding:6px 10px;border-radius:16px}
-  body[data-game="big2"]:not(.expanded) .player .pname{font-size:15px}
-  body[data-game="big2"]:not(.expanded) .player .pmeta{font-size:12px;margin-top:1px}
-  body[data-game="big2"]:not(.expanded) .last-action{margin-bottom:5px}
+  /* 大老二：目標／規則說明、人數標籤、上方兩張對戰卡、藍色提示行
+     與上一步文字行都省略（牌桌內的玩家磚、桌上出的牌、結算與
+     等待開局區已顯示同樣資訊）；AI 難度移到房間頂列的互動選單。
+     牌桌玩家磚縮小空白，讓牌桌往上移、出牌後看得到桌上的牌。 */
   body[data-game="big2"]:not(.expanded) .card-board{padding:10px}
   body[data-game="big2"]:not(.expanded) .card-players{gap:6px;margin-bottom:7px}
   body[data-game="big2"]:not(.expanded) .card-player{padding:5px 9px;border-radius:13px}
@@ -1115,6 +1103,49 @@
   @media (prefers-reduced-motion: reduce){ .theme-toggle .theme-chevron{transition:none} }
   .theme-picker .theme-row{margin:8px 0 0}
   .theme-picker.in-room .theme-row{justify-content:flex-start}
+
+  /* ---- 房間頂列同一行：背景、AI 難度（互動選單）、右邊放大鈕；
+     連線時的房號／複製／連線狀態排在下一行（.room-meta）。
+     背景與 AI 難度都點開跳出浮層選單，不推擠牌桌。 ---- */
+  .room-bar{position:relative;z-index:30;gap:8px;margin-bottom:8px}
+  .theme-picker.in-room{position:relative;align-items:flex-start;margin:0}
+  .theme-picker.in-room .theme-row{position:absolute;top:calc(100% + 8px);left:0;
+    z-index:40;width:max-content;max-width:min(320px,calc(100vw - 32px));
+    justify-content:flex-start;margin:0;padding:8px;background:var(--surface-solid);
+    border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+  .diff-picker{position:relative}
+  .diff-toggle{display:inline-flex;align-items:center;gap:6px;min-height:38px;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600;
+    cursor:pointer;white-space:nowrap}
+  .diff-toggle .diff-current{color:var(--accent);font-weight:700}
+  .diff-toggle .diff-chevron{color:var(--ink-dim);font-size:17px;line-height:1;
+    transition:transform .18s ease}
+  .diff-toggle[aria-expanded="true"] .diff-chevron{transform:rotate(90deg)}
+  @media (prefers-reduced-motion: reduce){ .diff-toggle .diff-chevron{transition:none} }
+  .diff-row{position:absolute;top:calc(100% + 8px);left:0;z-index:40;
+    display:flex;gap:7px;width:max-content;max-width:calc(100vw - 32px);
+    padding:8px;background:var(--surface-solid);border:1px solid var(--line);
+    border-radius:18px;box-shadow:var(--shadow)}
+  .diff-pick{display:inline-flex;align-items:center;min-height:36px;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:99px;padding:5px 15px;font-size:13.5px;font-weight:600;cursor:pointer}
+  .diff-pick.active{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent);color:var(--accent)}
+  body.expanded .theme-picker.in-room .theme-row,
+  body.expanded .diff-row{max-width:calc(var(--panel-w) - 12px)}
+  body.expanded .room-bar{flex-wrap:wrap}
+  .room-bar .expand-btn{margin-left:auto;min-height:38px;white-space:nowrap}
+  .room-meta{flex:1 1 100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .room-meta .conn{margin-left:auto}
+  @media (max-width:380px){
+    .room-bar{gap:6px}
+    .theme-toggle,.diff-toggle{font-size:13.5px;padding:5px 10px;gap:5px}
+    .theme-toggle{padding-left:8px}
+    .room-bar .expand-btn{padding:6px 11px;font-size:13.5px}
+  }
+  /* 大老二省略上方對戰卡／提示行／上一步文字／規則列（見上方說明） */
+  body[data-game="big2"] .players,body[data-game="big2"] .status,
+  body[data-game="big2"] .last-action,body[data-game="big2"] .rule-bar{display:none}
   .lobby-card{padding:14px;border-radius:24px}
   .field label{margin-bottom:4px}
   .game-group{margin-bottom:7px}
@@ -1302,10 +1333,30 @@
     </div>
     <aside class="side-col">
       <div class="room-bar">
-        <span class="room-code" id="roomCodeLabel">房號<b id="roomCodeText">----</b></span>
-        <button class="btn small" id="copyCodeBtn" type="button">複製房號</button>
+        <div class="theme-picker in-room">
+          <button type="button" class="theme-toggle" aria-expanded="false" aria-label="背景：淡色，點開選顏色"><span class="swatch theme-current" style="background:#f2f2f7"></span>背景<span class="theme-chevron" aria-hidden="true">›</span></button>
+          <div class="theme-row hidden" role="group" aria-label="背景主題">
+          <button type="button" class="theme-pick" data-theme-pick="light" aria-pressed="false"><span class="swatch" style="background:#f2f2f7"></span>淡色</button>
+                  <button type="button" class="theme-pick" data-theme-pick="blue" aria-pressed="false"><span class="swatch" style="background:#bcd9f7"></span>淡藍</button>
+                  <button type="button" class="theme-pick" data-theme-pick="green" aria-pressed="false"><span class="swatch" style="background:#b7e3c6"></span>淡綠</button>
+                  <button type="button" class="theme-pick" data-theme-pick="gray" aria-pressed="false"><span class="swatch" style="background:#b9b9c2"></span>灰色</button>
+                  <button type="button" class="theme-pick" data-theme-pick="black" aria-pressed="false"><span class="swatch" style="background:#101014"></span>黑色</button>
+          </div>
+        </div>
+        <div class="diff-picker hidden" id="diffPicker">
+          <button type="button" class="diff-toggle" id="diffToggle" aria-expanded="false" aria-haspopup="true" aria-label="AI 難度：普通，點開選難度">AI難度<span class="diff-current" id="diffCurrent">普通</span><span class="diff-chevron" aria-hidden="true">›</span></button>
+          <div class="diff-row hidden" id="diffRow" role="group" aria-label="切換 AI 難度">
+            <button type="button" class="diff-pick" data-diff-pick="easy" aria-pressed="false">簡單</button>
+            <button type="button" class="diff-pick active" data-diff-pick="normal" aria-pressed="true">普通</button>
+            <button type="button" class="diff-pick" data-diff-pick="hard" aria-pressed="false">困難</button>
+          </div>
+        </div>
         <button class="btn small expand-btn" id="expandBtn" type="button" aria-pressed="false">⤢ 放大橫式</button>
-        <span class="conn" id="connLabel"><span class="dot"></span><span id="connText">連線中…</span></span>
+        <div class="room-meta hidden" id="roomMeta">
+          <span class="room-code" id="roomCodeLabel">房號<b id="roomCodeText">----</b></span>
+          <button class="btn small" id="copyCodeBtn" type="button">複製房號</button>
+          <span class="conn" id="connLabel"><span class="dot"></span><span id="connText">連線中…</span></span>
+        </div>
       </div>
       <div class="players" id="playersBar"></div>
       <p class="status" id="statusText" role="status"></p>
@@ -1318,16 +1369,6 @@
         <button class="btn danger" id="resignBtn" type="button">認輸</button>
         <button class="btn" id="soundBtn" type="button">聲音：開</button>
         <button class="btn" id="leaveBtn" type="button">離開房間</button>
-      </div>
-      <div class="theme-picker in-room">
-        <button type="button" class="theme-toggle" aria-expanded="false" aria-label="背景：淡色，點開選顏色"><span class="swatch theme-current" style="background:#f2f2f7"></span>背景<span class="theme-chevron" aria-hidden="true">›</span></button>
-        <div class="theme-row hidden" role="group" aria-label="背景主題">
-        <button type="button" class="theme-pick" data-theme-pick="light" aria-pressed="false"><span class="swatch" style="background:#f2f2f7"></span>淡色</button>
-                <button type="button" class="theme-pick" data-theme-pick="blue" aria-pressed="false"><span class="swatch" style="background:#bcd9f7"></span>淡藍</button>
-                <button type="button" class="theme-pick" data-theme-pick="green" aria-pressed="false"><span class="swatch" style="background:#b7e3c6"></span>淡綠</button>
-                <button type="button" class="theme-pick" data-theme-pick="gray" aria-pressed="false"><span class="swatch" style="background:#b9b9c2"></span>灰色</button>
-                <button type="button" class="theme-pick" data-theme-pick="black" aria-pressed="false"><span class="swatch" style="background:#101014"></span>黑色</button>
-        </div>
       </div>
     <section class="chat" aria-label="對話視窗">
         <div class="chat-head"><span>對話</span><span class="hint" id="chatHint"></span><button class="chat-toggle" id="chatToggleBtn" type="button" aria-expanded="true">收合</button></div>
@@ -1414,6 +1455,14 @@ function closeThemePickers(except){
     if (t) t.setAttribute("aria-expanded", "false");
   });
 }
+/* AI 難度互動選單（房間頂列、背景右邊）：點開跳出簡單／普通／困難，
+   選了套用並收合，跟背景選色一樣的互動；兩者互斥，點外面都收合。 */
+function closeDiffPicker(){
+  var row = document.getElementById("diffRow");
+  var t = document.getElementById("diffToggle");
+  if (row) row.classList.add("hidden");
+  if (t) t.setAttribute("aria-expanded", "false");
+}
 document.addEventListener("click", function(e){
   if (!e.target.closest) return;
   var toggle = e.target.closest(".theme-toggle");
@@ -1422,6 +1471,7 @@ document.addEventListener("click", function(e){
     var row = picker ? picker.querySelector(".theme-row") : null;
     var open = row && row.classList.contains("hidden");
     closeThemePickers(picker);
+    closeDiffPicker();
     if (row) row.classList.toggle("hidden", !open);
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
     return;
@@ -1430,6 +1480,26 @@ document.addEventListener("click", function(e){
   if (btn){
     applyBgTheme(btn.getAttribute("data-theme-pick"));
     closeThemePickers(null);
+    return;
+  }
+  var diffToggle = e.target.closest(".diff-toggle");
+  if (diffToggle){
+    var diffRow = document.getElementById("diffRow");
+    var diffOpen = diffRow && diffRow.classList.contains("hidden");
+    closeThemePickers(null);
+    if (diffRow) diffRow.classList.toggle("hidden", !diffOpen);
+    diffToggle.setAttribute("aria-expanded", diffOpen ? "true" : "false");
+    return;
+  }
+  var diffBtn = e.target.closest("[data-diff-pick]");
+  if (diffBtn){
+    closeDiffPicker();
+    setAiDifficulty(diffBtn.getAttribute("data-diff-pick"));
+    return;
+  }
+  if (!e.target.closest(".theme-picker") && !e.target.closest(".diff-picker")){
+    closeThemePickers(null);
+    closeDiffPicker();
   }
 });
 applyBgTheme(bgTheme);
@@ -6855,6 +6925,26 @@ function startAI(){
   systemChat("AI（" + aiDiffLabel(aiDifficulty) + "）加入" +
     GAME_META[selectedGame].name + "，祝你好運！");
 }
+/* 房間頂列的 AI 難度選單：顯示條件跟以前規則列裡的一樣
+   （跟 AI 玩、或撲克牌同機／連線房主）；目前難度同步到按鈕文字。 */
+function renderDiffPicker(){
+  var picker = document.getElementById("diffPicker");
+  if (!picker) return;
+  var show = mode === "ai" ||
+    (state && state.card && (mode === "local" ||
+      (mode === "room" && mySeat() === "A")));
+  picker.classList.toggle("hidden", !show);
+  if (!show){ closeDiffPicker(); return; }
+  var current = state && state.card ? cardAiDifficulty() : aiDifficulty;
+  document.getElementById("diffCurrent").textContent = aiDiffLabel(current);
+  document.getElementById("diffToggle").setAttribute("aria-label",
+    "AI 難度：" + aiDiffLabel(current) + "，點開選難度");
+  picker.querySelectorAll("[data-diff-pick]").forEach(function(btn){
+    var active = btn.getAttribute("data-diff-pick") === current;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
 function setAiDifficulty(next){
   if (["easy","normal","hard"].indexOf(next) === -1) return;
   aiDifficulty = next;
@@ -6863,6 +6953,7 @@ function setAiDifficulty(next){
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-pressed", active ? "true" : "false");
   });
+  renderDiffPicker();
   if (state && state.card &&
       (mode === "ai" || mode === "local" ||
        (mode === "room" && mySeat() === "A"))){
@@ -6891,6 +6982,10 @@ function renderConn(){
   var el = document.getElementById("connLabel");
   var text = document.getElementById("connText");
   if (!el) return;
+  /* 房號／複製／連線狀態只在連線對戰顯示；跟 AI／同機時頂列
+     只剩背景、AI 難度、放大同一行，不重複顯示「AI 對戰（普通）」。 */
+  var meta = document.getElementById("roomMeta");
+  if (meta) meta.classList.toggle("hidden", mode !== "room");
   if (mode === "local" || mode === "ai"){
     el.className = "conn online";
     text.textContent = mode === "ai"
@@ -7453,8 +7548,7 @@ function renderRuleBar(){
   var bar = document.getElementById("ruleBar");
   if (!bar) return;
   var gt = state ? gameTypeOf(state) : selectedGame;
-  /* 大老二不顯示目標／規則說明，規則列縮成一列（見 rule-bar-compact） */
-  bar.classList.toggle("rule-bar-compact", gt === "big2");
+  /* AI 難度在房間頂列的互動選單（renderDiffPicker），不在規則列 */
   var isHost = mode === "local" || mySeat() === "A";
   var onlineOk = isOfflineMode() || connStatus === "online";
   function seg(options, current, canToggle, label){
@@ -7465,20 +7559,6 @@ function renderRuleBar(){
           ' aria-pressed="' + (current === o[0]) + '"' +
           (canToggle ? "" : " disabled") + ">" + o[1] + "</button>";
       }).join("") + "</div>";
-  }
-  function aiDiffHtml(){
-    var show = mode === "ai" ||
-      (state && state.card && (mode === "local" ||
-        (mode === "room" && mySeat() === "A")));
-    if (!show) return "";
-    var current = state && state.card ? cardAiDifficulty() : aiDifficulty;
-    return '<div class="ai-diff"><b>AI 難度</b>' +
-      '<div class="segmented" role="group" aria-label="切換 AI 難度">' +
-      [["easy","簡單"],["normal","普通"],["hard","困難"]].map(function(o){
-        return '<button type="button" data-diff="' + o[0] + '"' +
-          (current === o[0] ? ' class="active"' : "") +
-          ' aria-pressed="' + (current === o[0]) + '">' + o[1] + "</button>";
-      }).join("") + "</div></div>";
   }
   if (GAME_META[gt].card){
     var cardHint = gt === "fishing"
@@ -7491,21 +7571,20 @@ function renderRuleBar(){
           : gt === "big2" ? big2PlayerCountChoice : 4) === 3
           ? "三人・AI 補位" : "四人・AI 補位");
     if (gt === "big2"){
-      /* 大老二目標／規則解釋隱藏，只留人數標籤與 AI 難度 */
-      bar.innerHTML = '<span class="color-badge none">' + cardBadge +
-        "</span>" + aiDiffHtml();
+      /* 大老二目標／規則解釋與人數標籤都省略，規則列整個隱藏
+         （CSS body[data-game="big2"] .rule-bar） */
+      bar.innerHTML = "";
       return;
     }
     bar.innerHTML = '<div class="rule-label"><b>' + GAME_META[gt].name +
       "目標</b><small>" + cardHint + "</small></div>" +
-      '<span class="color-badge none">' + cardBadge + "</span>" +
-      aiDiffHtml();
+      '<span class="color-badge none">' + cardBadge + "</span>";
     return;
   }
   if (gt === "checkers"){
     bar.innerHTML = '<div class="rule-label"><b>跳棋目標</b>' +
       "<small>15 顆全部進對面陣地獲勝；跨過緊鄰的一顆棋落到它正後方，跳完可接續跨下一個連跳，或按結束回合</small></div>" +
-      '<span class="color-badge red">紅方先行</span>' + aiDiffHtml();
+      '<span class="color-badge red">紅方先行</span>';
     return;
   }
   if (gt === "chess" || gt === "xiangqi"){
@@ -7519,7 +7598,7 @@ function renderRuleBar(){
         : "絕殺或困斃對方獲勝；將帥不能照面") +
       (inCheck ? "（目前被將軍！）" : "") + "</small></div>" +
       '<span class="color-badge ' + (gt === "chess" ? "white" : "red") + '">' +
-      (gt === "chess" ? "白方先行" : "紅方先行") + "</span>" + aiDiffHtml();
+      (gt === "chess" ? "白方先行" : "紅方先行") + "</span>";
     return;
   }
   if (gt === "gomoku"){
@@ -7530,7 +7609,7 @@ function renderRuleBar(){
       (mode === "room" && state && !isHost ? "（房主可切換）" :
        state && state.phase === "playing" && state.moveCount > 0 ? "（開局前可改）" : "");
     bar.innerHTML = '<div class="rule-label"><b>先手</b><small>' + hint + "</small></div>" +
-      seg([["black","黑先"],["white","白先"]], first, canFirst, "切換黑先或白先") + aiDiffHtml();
+      seg([["black","黑先"],["white","白先"]], first, canFirst, "切換黑先或白先");
     return;
   }
   var modeNow = captureModeOf(state);
@@ -7540,7 +7619,7 @@ function renderRuleBar(){
     : "單吃：吃一子換對方，不能吃蓋棋") +
     (mode === "room" && state && !isHost ? "（房主可切換）" : "");
   bar.innerHTML = '<div class="rule-label"><b>吃子規則</b><small>' + hint2 + "</small></div>" +
-    seg([["single","單吃"],["chain","連吃"]], modeNow, canToggle, "切換單吃或連吃") + aiDiffHtml();
+    seg([["single","單吃"],["chain","連吃"]], modeNow, canToggle, "切換單吃或連吃");
 }
 function renderChainBar(){
   var bar = document.getElementById("chainBar");
@@ -7733,6 +7812,7 @@ function updateUnread(){
 function renderAll(){
   renderRules();
   renderConn();
+  renderDiffPicker();
   renderPlayers();
   renderStatus();
   renderTrays();
@@ -8000,8 +8080,6 @@ window.addEventListener("pointerup", onCardHandPointerUp);
 window.addEventListener("pointercancel", onCardHandPointerCancel);
 window.addEventListener("blur", function(){ endCardDrag(false); });
 document.getElementById("ruleBar").addEventListener("click", function(e){
-  var diffBtn = e.target.closest("[data-diff]");
-  if (diffBtn){ setAiDifficulty(diffBtn.getAttribute("data-diff")); return; }
   var btn = e.target.closest("[data-rule]");
   if (!btn || btn.disabled) return;
   var value = btn.getAttribute("data-rule");

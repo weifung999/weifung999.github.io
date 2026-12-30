@@ -39,16 +39,6 @@
 
   /* ---------- lobby ---------- */
   .lobby{padding-top:6vh;text-align:center}
-  .lobby-discs{display:flex;justify-content:center;gap:14px;margin-bottom:10px}
-  .big-disc{
-    width:84px;height:84px;border-radius:50%;display:grid;place-items:center;
-    background:radial-gradient(circle at 35% 30%, #fff6df, var(--piece) 55%, #e6d3a8);
-    border:3px solid var(--piece-edge);
-    box-shadow:0 6px 14px rgba(0,0,0,.35), inset 0 0 0 3px var(--piece), inset 0 0 0 5px currentColor;
-    font-family:"Noto Serif TC",serif;font-weight:900;font-size:42px;line-height:1;
-  }
-  .big-disc.red{color:var(--red)} .big-disc.black{color:var(--black)}
-  .big-disc.down{background:radial-gradient(circle at 35% 30%, #a8743c, #7d5226 70%);border-color:#5f3d1a;color:rgba(247,236,210,.85);font-size:30px;box-shadow:0 6px 14px rgba(0,0,0,.35), inset 0 0 0 3px #8a5f30, inset 0 0 0 5px rgba(247,236,210,.5)}
   .lobby h1{font-family:"Noto Serif TC",serif;font-size:34px;margin:6px 0 4px;letter-spacing:.14em}
   .lobby .sub{color:var(--ink-dim);margin:0 0 22px;font-size:15px}
   .lobby-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:left;box-shadow:0 10px 24px rgba(0,0,0,.25)}
@@ -798,9 +788,6 @@
 
   /* lobby */
   .lobby{padding-top:4vh}
-  .big-disc{width:78px;height:78px;font-size:39px;
-    box-shadow:0 10px 24px rgba(0,0,0,.14), inset 0 0 0 3px var(--piece), inset 0 0 0 5px currentColor}
-  .big-disc.down{box-shadow:0 10px 24px rgba(0,0,0,.16), inset 0 0 0 3px #8a5f30, inset 0 0 0 5px rgba(247,236,210,.5)}
   .lobby h1{
     font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang TC","Noto Sans TC",sans-serif;
     font-size:36px;font-weight:800;letter-spacing:-.02em;margin:10px 0 4px;
@@ -1036,12 +1023,6 @@
   .sq.light{background:#f0d9b5}.sq.dark{background:#b58863}
   .sq.last-from{background:#f2ddae}.sq.last-to{background:#f6c453}
 
-  /* ---- 上方三個棋子（帥／暗／將）維持原來的樣子，不做成蘋果
-     視窗的紅黃綠圓點：回復原本的尺寸、襯線字與陰影 ---- */
-  .lobby-discs{gap:14px;margin-bottom:10px}
-  .big-disc{width:84px;height:84px;font-size:42px;
-    box-shadow:0 6px 14px rgba(0,0,0,.35), inset 0 0 0 3px var(--piece), inset 0 0 0 5px currentColor}
-  .big-disc.down{box-shadow:0 6px 14px rgba(0,0,0,.35), inset 0 0 0 3px #8a5f30, inset 0 0 0 5px rgba(247,236,210,.5)}
 
   /* ---- 背景主題：淡色／淡藍／淡綠／灰色／黑色（html[data-theme]） ---- */
   html[data-theme="light"]{color-scheme:light;
@@ -1108,10 +1089,19 @@
   .theme-pick.active{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent);color:var(--accent)}
   .theme-row.in-room{justify-content:flex-start;margin:12px 0 0}
 
-  /* ---- 精簡版面：標題／說明拿掉，背景收成一顆按鈕點開選色，
-     遊戲按鈕只留圖示＋名稱 ---- */
-  .lobby{padding-top:10px}
-  .lobby-discs{margin-bottom:12px}
+  /* ---- 精簡版面：標題／說明／上方三棋拿掉，背景收成一顆按鈕
+     放在「選擇遊戲」右邊、點開選色，遊戲按鈕只留圖示＋名稱；
+     圖示與各區塊高度壓縮，讓手機一頁看完整個大廳 ---- */
+  main:has(#lobby:not(.hidden)){padding-top:10px;padding-bottom:14px}
+  .lobby{padding-top:0}
+  .lobby-head{display:flex;align-items:center;justify-content:space-between;
+    gap:10px;margin-bottom:6px}
+  .lobby-head label{margin:0}
+  .lobby-head .theme-picker{position:relative;align-items:flex-end;margin:0}
+  .lobby-head .theme-picker .theme-row{position:absolute;top:calc(100% + 8px);right:0;
+    z-index:20;width:max-content;max-width:min(320px,calc(100vw - 64px));
+    justify-content:flex-end;margin:0;padding:8px;background:var(--surface-solid);
+    border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
   .theme-picker{display:flex;flex-direction:column;align-items:center;margin:0 0 12px}
   .theme-picker.in-room{align-items:flex-start;margin:10px 0 0}
   .theme-toggle{display:inline-flex;align-items:center;gap:7px;min-height:38px;
@@ -1125,22 +1115,27 @@
   @media (prefers-reduced-motion: reduce){ .theme-toggle .theme-chevron{transition:none} }
   .theme-picker .theme-row{margin:8px 0 0}
   .theme-picker.in-room .theme-row{justify-content:flex-start}
-  .lobby-card{padding:16px;border-radius:24px}
-  .field label{margin-bottom:5px}
-  .game-group{margin-bottom:10px}
-  .game-group-title{font-size:15px;margin:0 0 6px}
+  .lobby-card{padding:14px;border-radius:24px}
+  .field label{margin-bottom:4px}
+  .game-group{margin-bottom:7px}
+  .game-group-title{font-size:14.5px;margin:0 0 5px}
   .game-picker{gap:7px}
-  .game-option{min-height:0;padding:9px 4px 8px;gap:5px;border-radius:16px}
-  .game-icon{height:34px}
-  .game-icon .mini-disc{width:30px;height:30px;font-size:16px}
-  .game-icon .playing-card-icon{width:26px;height:34px;font-size:13px}
-  .chess-icon{font-size:32px}
+  .game-option{min-height:0;padding:6px 4px;gap:3px;border-radius:16px}
+  .game-icon{height:26px}
+  .game-icon .mini-disc{width:25px;height:25px;font-size:14px}
+  .game-icon .dot-icon{width:20px;height:20px}
+  .game-icon .playing-card-icon{width:22px;height:28px;font-size:12px}
+  .chess-icon{font-size:26px}
   .first-row{margin:8px 0 2px}
-  .quick-name-row{margin-bottom:8px}
-  .mode-option{min-height:44px;padding:8px 4px}
-  .lobby .btn.primary{min-height:50px;margin-top:12px}
-  .or{margin:14px 0 2px}
-  .join-row{margin-top:10px}
+  .quick-name-row{margin-bottom:7px}
+  .lobby .quick-name-row select{min-height:44px}
+  .lobby .field input{min-height:44px}
+  .lobby .join-row .btn{min-height:44px}
+  .mode-option{min-height:42px;padding:7px 4px}
+  .lobby .btn.primary{min-height:48px;margin-top:10px}
+  .or{margin:10px 0 0}
+  .join-row{margin-top:8px}
+  .lobby .error:empty{display:none}
 
 </style>
 </head>
@@ -1148,24 +1143,21 @@
 <main>
   <!-- Lobby -->
   <section id="lobby" class="lobby">
-    <div class="lobby-discs" aria-hidden="true">
-      <span class="big-disc red">帥</span>
-      <span class="big-disc down">暗</span>
-      <span class="big-disc black">將</span>
-    </div>
-    <div class="theme-picker">
-      <button type="button" class="theme-toggle" aria-expanded="false" aria-label="背景：淡色，點開選顏色"><span class="swatch theme-current" style="background:#f2f2f7"></span>背景<span class="theme-chevron" aria-hidden="true">›</span></button>
-      <div class="theme-row hidden" role="group" aria-label="背景主題">
-      <button type="button" class="theme-pick" data-theme-pick="light" aria-pressed="false"><span class="swatch" style="background:#f2f2f7"></span>淡色</button>
-              <button type="button" class="theme-pick" data-theme-pick="blue" aria-pressed="false"><span class="swatch" style="background:#bcd9f7"></span>淡藍</button>
-              <button type="button" class="theme-pick" data-theme-pick="green" aria-pressed="false"><span class="swatch" style="background:#b7e3c6"></span>淡綠</button>
-              <button type="button" class="theme-pick" data-theme-pick="gray" aria-pressed="false"><span class="swatch" style="background:#b9b9c2"></span>灰色</button>
-              <button type="button" class="theme-pick" data-theme-pick="black" aria-pressed="false"><span class="swatch" style="background:#101014"></span>黑色</button>
-      </div>
-    </div>
     <div class="lobby-card">
       <div class="field">
-        <label>選擇遊戲</label>
+        <div class="lobby-head">
+          <label>選擇遊戲</label>
+          <div class="theme-picker">
+            <button type="button" class="theme-toggle" aria-expanded="false" aria-label="背景：淡色，點開選顏色"><span class="swatch theme-current" style="background:#f2f2f7"></span>背景<span class="theme-chevron" aria-hidden="true">›</span></button>
+            <div class="theme-row hidden" role="group" aria-label="背景主題">
+            <button type="button" class="theme-pick" data-theme-pick="light" aria-pressed="false"><span class="swatch" style="background:#f2f2f7"></span>淡色</button>
+                    <button type="button" class="theme-pick" data-theme-pick="blue" aria-pressed="false"><span class="swatch" style="background:#bcd9f7"></span>淡藍</button>
+                    <button type="button" class="theme-pick" data-theme-pick="green" aria-pressed="false"><span class="swatch" style="background:#b7e3c6"></span>淡綠</button>
+                    <button type="button" class="theme-pick" data-theme-pick="gray" aria-pressed="false"><span class="swatch" style="background:#b9b9c2"></span>灰色</button>
+                    <button type="button" class="theme-pick" data-theme-pick="black" aria-pressed="false"><span class="swatch" style="background:#101014"></span>黑色</button>
+            </div>
+          </div>
+        </div>
         <div id="gamePicker" role="group" aria-label="選擇遊戲">
          <div class="game-group">
           <div class="game-group-title">棋類</div>
@@ -1225,7 +1217,7 @@
           <button type="button" data-first="white" aria-pressed="false">白先</button>
         </div>
       </div>
-      <div class="field" style="margin-top:12px">
+      <div class="field" style="margin-top:9px">
         <label for="nameInput">暱稱</label>
         <div class="quick-name-row">
           <select id="quickNameCity" aria-label="快速暱稱：選城市">
@@ -1244,7 +1236,7 @@
         </div>
         <input id="nameInput" type="text" maxlength="12" placeholder="例如：台北柯南" autocomplete="nickname">
       </div>
-      <div class="field" style="margin-top:12px">
+      <div class="field" style="margin-top:9px">
         <label>對戰方式</label>
         <div class="mode-picker" id="modePicker" role="group" aria-label="選擇對戰方式">
           <button type="button" class="mode-option" data-mode="ai" aria-pressed="false">跟 AI 玩</button>

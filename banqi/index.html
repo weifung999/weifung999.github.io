@@ -256,6 +256,25 @@
   .rule-bar .ai-diff{flex:1 1 100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .rule-bar .ai-diff b{font-size:15px}
   .rule-bar .ai-diff .segmented button{min-height:38px;padding:4px 16px;font-size:15px}
+  /* 大老二：目標／規則說明隱藏，只剩人數標籤＋AI 難度一列；
+     玩家顯示卡片（上方對戰卡＋牌桌玩家磚）縮小空白，讓牌桌
+     往上移、出牌後看得到桌上的牌，少上下拉畫面。 */
+  .rule-bar.rule-bar-compact{padding:6px 8px 6px 12px;margin:2px 0 7px;gap:8px;flex-wrap:nowrap}
+  .rule-bar.rule-bar-compact .color-badge{white-space:nowrap}
+  .rule-bar.rule-bar-compact .ai-diff{flex:0 1 auto;margin-left:auto;gap:7px;flex-wrap:nowrap}
+  .rule-bar.rule-bar-compact .ai-diff b{white-space:nowrap}
+  .rule-bar.rule-bar-compact .ai-diff .segmented button{min-height:34px;padding:3px 11px;font-size:14px;white-space:nowrap}
+  body[data-game="big2"]:not(.expanded) .players{margin-bottom:7px}
+  body[data-game="big2"]:not(.expanded) .player{padding:6px 10px;border-radius:16px}
+  body[data-game="big2"]:not(.expanded) .player .pname{font-size:15px}
+  body[data-game="big2"]:not(.expanded) .player .pmeta{font-size:12px;margin-top:1px}
+  body[data-game="big2"]:not(.expanded) .last-action{margin-bottom:5px}
+  body[data-game="big2"]:not(.expanded) .card-board{padding:10px}
+  body[data-game="big2"]:not(.expanded) .card-players{gap:6px;margin-bottom:7px}
+  body[data-game="big2"]:not(.expanded) .card-player{padding:5px 9px;border-radius:13px}
+  body[data-game="big2"]:not(.expanded) .card-player .cp-name{font-size:14.5px;line-height:1.3}
+  body[data-game="big2"]:not(.expanded) .card-player .cp-meta{font-size:12px;line-height:1.35}
+  body[data-game="big2"]:not(.expanded) .card-table-zone{padding:7px 9px;margin-bottom:7px;min-height:0}
   .game-option{
     border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--ink);
     border-radius:14px;padding:10px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:96px;
@@ -4495,6 +4514,26 @@ function applyCardAction(draft, idx, action){
   if (gt === "sevens") return applySevensAction(draft, idx, action);
   return {changed:false};
 }
+/* 出完牌把畫面帶回牌桌上方：桌上的牌和對手接著出的牌都看得到，
+   不用自己再往上拉。桌區本來就完整在畫面內（例如桌機）就不動。 */
+function scrollCardTableIntoView(){
+  var board = document.getElementById("cardBoard");
+  if (!board) return;
+  var reduced = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var behavior = reduced ? "auto" : "smooth";
+  if (document.body.classList.contains("expanded")){
+    /* 放大模式牌桌自己捲動（可能還旋轉過），直接回牌桌頂端 */
+    board.scrollTo({top:0, behavior:behavior});
+    return;
+  }
+  var zone = board.querySelector(".card-table-zone") || board;
+  var r = zone.getBoundingClientRect();
+  var vh = window.innerHeight || document.documentElement.clientHeight;
+  if (r.top >= 0 && r.bottom <= vh) return; /* 已看得到桌上的牌 */
+  var y = window.pageYOffset + board.getBoundingClientRect().top - 6;
+  window.scrollTo({top:Math.max(0, y), behavior:behavior});
+}
 function doCardAction(action, actorIdx){
   if (!state || !state.card) return;
   var actor = actorIdx !== undefined ? actorIdx : myCardPlayerIndex();
@@ -4506,7 +4545,7 @@ function doCardAction(action, actorIdx){
     setNotice("目前離線或還在同步，先不能操作");
     return;
   }
-  mutate(function(draft){
+  var ok = mutate(function(draft){
     if (draft.phase !== "playing")
       return {changed:false, notice: draft.phase === "waiting"
         ? "等對手加入（或房主補 AI）後開局" : "這一局結束了，按「重新開局」再來一局"};
@@ -4517,6 +4556,9 @@ function doCardAction(action, actorIdx){
     draft.restartOffer = null;
     return applyCardAction(draft, actor, action);
   });
+  /* 自己出完牌（或按過）才捲回上方看牌；AI 出牌不捲，
+     出牌失敗（例如壓不過）也留在手牌處讓玩家改選。 */
+  if (ok && actorIdx === undefined) scrollCardTableIntoView();
 }
 function doFillAi(){
   if (mode !== "room" || mySeat() !== "A" || !state || state.phase !== "waiting")
@@ -7357,6 +7399,8 @@ function renderRuleBar(){
   var bar = document.getElementById("ruleBar");
   if (!bar) return;
   var gt = state ? gameTypeOf(state) : selectedGame;
+  /* 大老二不顯示目標／規則說明，規則列縮成一列（見 rule-bar-compact） */
+  bar.classList.toggle("rule-bar-compact", gt === "big2");
   var isHost = mode === "local" || mySeat() === "A";
   var onlineOk = isOfflineMode() || connStatus === "online";
   function seg(options, current, canToggle, label){
@@ -7392,6 +7436,12 @@ function renderRuleBar(){
       : ((state && state.card ? state.card.players.length
           : gt === "big2" ? big2PlayerCountChoice : 4) === 3
           ? "三人・AI 補位" : "四人・AI 補位");
+    if (gt === "big2"){
+      /* 大老二目標／規則解釋隱藏，只留人數標籤與 AI 難度 */
+      bar.innerHTML = '<span class="color-badge none">' + cardBadge +
+        "</span>" + aiDiffHtml();
+      return;
+    }
     bar.innerHTML = '<div class="rule-label"><b>' + GAME_META[gt].name +
       "目標</b><small>" + cardHint + "</small></div>" +
       '<span class="color-badge none">' + cardBadge + "</span>" +

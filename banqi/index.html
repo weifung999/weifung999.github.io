@@ -1218,6 +1218,14 @@
         </div>
       </div>
       <div class="field" style="margin-top:9px">
+        <label>對戰方式</label>
+        <div class="mode-picker" id="modePicker" role="group" aria-label="選擇對戰方式">
+          <button type="button" class="mode-option active" data-mode="ai" aria-pressed="true">跟 AI 玩</button>
+          <button type="button" class="mode-option" data-mode="online" aria-pressed="false">連線對戰</button>
+          <button type="button" class="mode-option" data-mode="local" aria-pressed="false">同機玩</button>
+        </div>
+      </div>
+      <div class="field" style="margin-top:9px">
         <label for="nameInput">暱稱</label>
         <div class="quick-name-row">
           <select id="quickNameCity" aria-label="快速暱稱：選城市">
@@ -1236,15 +1244,7 @@
         </div>
         <input id="nameInput" type="text" maxlength="12" placeholder="例如：台北柯南" autocomplete="nickname">
       </div>
-      <div class="field" style="margin-top:9px">
-        <label>對戰方式</label>
-        <div class="mode-picker" id="modePicker" role="group" aria-label="選擇對戰方式">
-          <button type="button" class="mode-option" data-mode="ai" aria-pressed="false">跟 AI 玩</button>
-          <button type="button" class="mode-option active" data-mode="online" aria-pressed="true">連線對戰</button>
-          <button type="button" class="mode-option" data-mode="local" aria-pressed="false">同機玩</button>
-        </div>
-      </div>
-      <div id="aiSection" class="hidden">
+      <div id="aiSection">
         <div class="ai-row">
           <span>AI 難度</span>
           <div class="segmented" id="aiDiffSeg" role="group" aria-label="AI 難度">
@@ -1255,7 +1255,7 @@
         </div>
         <button class="btn primary ai-btn" id="aiBtn" type="button">開始跟 AI 下暗棋</button>
       </div>
-      <div id="onlineSection">
+      <div id="onlineSection" class="hidden">
         <button class="btn primary" id="createBtn" type="button">建立房間，邀朋友來下</button>
         <div class="or">朋友已經開好房間？</div>
         <div class="join-row">
@@ -2007,7 +2007,7 @@ var joinAttempts = 0;            /* join retries while looking for the host */
 var everConnack = false;         /* broker reached at least once this entry */
 var roomStatusText = "";         /* status line while state is not loaded yet */
 var initialDeadlineTimer = null;
-var lobbyMode = "online";        /* lobby choice: ai | online | local */
+var lobbyMode = "ai";            /* lobby choice: ai | online | local (default: vs AI) */
 var aiDifficulty = "normal";     /* easy | normal | hard */
 var aiThinking = false;
 var aiActing = false;            /* true while the AI executes its move */
@@ -8178,6 +8178,10 @@ document.addEventListener("keydown", function(e){
     var params = new URLSearchParams(location.search);
     var code = normalizeRoomCode(params.get("room"));
     if (/^\d{4}$/.test(code)){
+      /* Invite link: switch from the AI default to online so the
+         prefilled room code and join button are visible. */
+      lobbyMode = "online";
+      updateLobbyGame();
       document.getElementById("roomCodeInput").value = code;
       document.getElementById("lobbyError").textContent = "朋友邀你加入房號 " + code + "，填好暱稱後按「加入房間」";
     }

@@ -397,8 +397,61 @@
   .card-player .cp-name{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .card-player .cp-meta{font-size:12.5px;color:var(--ink-dim);margin-top:1px;line-height:1.5}
   .card-table-zone{
+    position:relative;
     background:rgba(0,0,0,.18);border:1px dashed rgba(244,236,217,.3);
     border-radius:12px;padding:9px 10px;margin-bottom:9px;min-height:104px;
+  }
+  /* 大老二拖牌到上方出牌區：手指在區內時亮框，金框＝放開就出牌，
+     紅框＝不符合（放開牌跳回原位）；右上角小標籤同步顯示。 */
+  .card-table-zone.drop-play-ok{
+    border-color:var(--gold);background:rgba(227,179,76,.16);
+    box-shadow:0 0 0 2px var(--gold), inset 0 0 18px rgba(227,179,76,.25);
+  }
+  .card-table-zone.drop-play-bad{
+    border-color:#ff8a7a;background:rgba(180,40,20,.2);
+    box-shadow:0 0 0 2px rgba(255,100,80,.9), inset 0 0 18px rgba(217,83,74,.3);
+  }
+  .card-table-zone[data-drop-hint]::after{
+    content:attr(data-drop-hint);position:absolute;top:6px;right:8px;
+    padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:900;
+    pointer-events:none;
+  }
+  .card-table-zone.drop-play-ok[data-drop-hint]::after{
+    background:var(--gold);color:#3a2a08;
+  }
+  .card-table-zone.drop-play-bad[data-drop-hint]::after{
+    background:var(--danger);color:#fff;
+  }
+  /* 不符合時拉過去的牌跳回原來的位置 */
+  .playing-card.returning{
+    transition:left .24s ease,top .24s ease,transform .24s ease;
+  }
+  /* 「不符合」跳出提示：浮在牌桌上方，不擋手指操作 */
+  .drop-toast{
+    position:fixed;left:50%;top:32%;z-index:60;pointer-events:none;
+    transform:translate(-50%,-50%);
+    max-width:min(88vw,420px);text-align:center;
+    background:rgba(62,17,11,.95);color:#fff;
+    border:1.5px solid var(--danger);border-radius:16px;
+    padding:12px 20px;box-shadow:0 16px 34px rgba(0,0,0,.55);
+    animation:dropToastIn .18s ease;
+  }
+  .drop-toast b{display:block;font-size:23px;font-weight:900;letter-spacing:.06em}
+  .drop-toast span{
+    display:block;margin-top:3px;font-size:13.5px;line-height:1.55;color:#ffd9d2;
+  }
+  @keyframes dropToastIn{
+    from{opacity:0;transform:translate(-50%,-46%) scale(.92)}
+    to{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  }
+  body.expanded.rotated .drop-toast{
+    max-width:min(88vh,420px);
+    transform:translate(-50%,-50%) rotate(90deg);
+    animation:none;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .playing-card.returning{transition:none}
+    .drop-toast{animation:none}
   }
   .card-zone-label{font-size:13px;font-weight:700;color:var(--ink-dim);margin-bottom:7px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .card-zone-label .gold{color:var(--gold)}
@@ -2503,7 +2556,7 @@ var GAME_META = {
       "順子最小 1-2-3-4-5、最大 2-3-4-5-6，大小依序 23456＞10-J-Q-K-A＞…＞3-4-5-6-7＞12345；沒有 J-Q-K-A-2、Q-K-A-2-3、K-A-2-3-4 這種排法。同點順比關鍵牌花色：23456 比 2 的花色、12345 比 5 的花色、10-J-Q-K-A 比 A 的花色，其餘比最大張花色。葫蘆比三張同點的點數，鐵支比四條點數，同花順的順子範圍與比法同順子。",
       "輪流出能壓過上一手的牌（同類別比大小，或出炸彈），或按「過」跳過。其他人都過（沒人壓得過）之後，那一手贏的人重新領出，這時可以改其他形式任意出；領出的人不能過，必須出牌。",
       "手牌出完的人依序得到名次，剩下最後一人就是最後一名；結算會列出所有人名次。",
-      "點手牌選牌（可多選），按「出牌」打出；按「提示」會幫你選一手建議的牌。",
+      "點手牌選牌（可多選），按「出牌」打出；按「提示」會幫你選一手建議的牌。也可以把牌（選好的整組、或長按選好的一疊）用手指直接拖到上方出牌區放開：符合這回合規定就直接出牌，鐵支／同花順炸彈可以跨形式直接壓制；不符合時不會出牌，會跳出「不符合」提示，拉過去的牌跳回原來的位置。",
       "手牌預設就是手動排列：初始照依點數排、方向預設右至左排成格子（右上往左上排，排滿換到下一排也從右邊往左排，最後是右下到左下），依點數排照 A、2、3、4、5、6、7、8、9、10、J、Q、K 的順序。按住牌直接拖（不必長按，選好的多張整組一起拖）可移到任意位置、任意堆疊，例如把一組順子、一組鐵支先疊到一邊，零散牌放另一邊；還沒輪到你也能整理，只影響你自己的畫面、不會同步給別人，出牌後剩下的牌保持你排的位置，新的一局重置。把牌疊成一疊後，長按那一疊的任一張就會整疊選起來（再長按一次整疊取消；也可以長按另一疊或點別的牌加進來湊一手），選好直接按「出牌」。按「重新排列」把牌整理回整齊格子（照目前依點數／依花色與方向），之後仍可繼續手動拖；切換「依點數排／依花色排」或「方向：左至右／右至左」時也會先整理回格子。"
     ]},
   sevens: { name:"牌七", card:true, players:4,
@@ -4288,6 +4341,7 @@ var cardHandFreePos = {};  /* key -> {id:{x,y,z}} 手動排列的位置（x/y �
                               LOCAL ONLY，永不同步 */
 var cardDrag = null;       /* in-progress hand-card drag, see drag section */
 var suppressCardClickUntil = 0; /* swallow the click after a drag/scroll */
+var dropToastTimer = null; /* 「不符合」跳出提示的消失計時 */
 function cardSuit(id){ return Math.floor(id / 13); }
 function cardRank(id){ return id % 13 + 1; }
 function cardIsRed(id){ var s = cardSuit(id); return s === 1 || s === 2; }
@@ -4623,6 +4677,43 @@ function big2Beats(a, b){
     if (d) return d > 0;
   }
   return false;
+}
+/* 這手牌現在能不能出（假設牌都在手牌裡）：可以回傳 null，
+   不行回傳原因。按「出牌」與拖到上方出牌區放開共用同一套判斷，
+   所以炸彈（鐵支／同花順）跨形式直接壓制在兩種出法都成立。 */
+function big2PlayProblem(card, cards){
+  var combo = evaluateBig2(cards);
+  if (!combo){
+    var allSameSuit = cards.length === 5 && cards.every(function(id){
+      return cardSuit(id) === cardSuit(cards[0]);
+    });
+    return cards.length === 3 || cards.length === 4
+      ? "三張、四張不是牌型：大老二只有單張、對子、順子、葫蘆、鐵支、同花順（沒有同花）"
+      : allSameSuit
+        ? "同花不是牌型：5 張同花色要成順子才是同花順，否則不能出"
+        : "這不是合法牌型（單張/對子/順子/葫蘆/鐵支/同花順，沒有同花）";
+  }
+  if (card.firstMove && cards.indexOf(41) === -1)
+    return "第一手必須包含梅花 3";
+  if (card.trick){
+    var trickCombo = evaluateBig2(card.trick.cards);
+    if (!big2Beats(combo, trickCombo)){
+      if (trickCombo && big2IsBomb(trickCombo) && !big2IsBomb(combo))
+        return "桌上是炸彈（" + trickCombo.label +
+          "），只能用更大的炸彈壓（同花順＞鐵支），或按「過」";
+      if (trickCombo && big2IsBomb(combo))
+        return "這手炸彈" + combo.label + "壓不過桌上的" +
+          trickCombo.label + "（同花順＞鐵支，鐵支比四條點數、同花順比最大張），或按「過」";
+      if (trickCombo && combo.type !== trickCombo.type)
+        return "只能同類別比大小：桌上是" + trickCombo.label +
+          "，要用更大的" + trickCombo.label +
+          "壓；想跨形式壓只能出炸彈（鐵支／同花順），或按「過」，都過後贏家領出才能改形式";
+      return "這手" + combo.label + "壓不過桌上的" +
+        (trickCombo ? trickCombo.label : "牌") +
+        "，換大一點的同類別牌、出炸彈（鐵支／同花順），或按「過」";
+    }
+  }
+  return null;
 }
 
 /* ----- 牌七 helpers ----- */
@@ -4991,39 +5082,8 @@ function applyBig2Action(draft, idx, action){
     if (pl.hand.indexOf(cards[i]) === -1)
       return {changed:false, notice:"選的牌不在你的手牌裡"};
   var combo = evaluateBig2(cards);
-  if (!combo){
-    var allSameSuit = cards.length === 5 && cards.every(function(id){
-      return cardSuit(id) === cardSuit(cards[0]);
-    });
-    return {changed:false, notice: cards.length === 3 || cards.length === 4
-      ? "三張、四張不是牌型：大老二只有單張、對子、順子、葫蘆、鐵支、同花順（沒有同花）"
-      : allSameSuit
-        ? "同花不是牌型：5 張同花色要成順子才是同花順，否則不能出"
-        : "這不是合法牌型（單張/對子/順子/葫蘆/鐵支/同花順，沒有同花）"};
-  }
-  if (card.firstMove && cards.indexOf(41) === -1)
-    return {changed:false, notice:"第一手必須包含梅花 3"};
-  if (card.trick){
-    var trickCombo = evaluateBig2(card.trick.cards);
-    if (!big2Beats(combo, trickCombo)){
-      var notice;
-      if (trickCombo && big2IsBomb(trickCombo) && !big2IsBomb(combo))
-        notice = "桌上是炸彈（" + trickCombo.label +
-          "），只能用更大的炸彈壓（同花順＞鐵支），或按「過」";
-      else if (trickCombo && big2IsBomb(combo))
-        notice = "這手炸彈" + combo.label + "壓不過桌上的" +
-          trickCombo.label + "（同花順＞鐵支，鐵支比四條點數、同花順比最大張），或按「過」";
-      else if (trickCombo && combo.type !== trickCombo.type)
-        notice = "只能同類別比大小：桌上是" + trickCombo.label +
-          "，要用更大的" + trickCombo.label +
-          "壓；想跨形式壓只能出炸彈（鐵支／同花順），或按「過」，都過後贏家領出才能改形式";
-      else
-        notice = "這手" + combo.label + "壓不過桌上的" +
-          (trickCombo ? trickCombo.label : "牌") +
-          "，換大一點的同類別牌、出炸彈（鐵支／同花順），或按「過」";
-      return {changed:false, notice:notice};
-    }
-  }
+  var problem = big2PlayProblem(card, cards);
+  if (problem) return {changed:false, notice:problem};
   cards.forEach(function(id){ removeCardFrom(pl.hand, id); });
   if (card.trick) card.discard = card.discard.concat(card.trick.cards);
   card.trick = {player:idx, cards:cards, passed:[]};
@@ -6696,7 +6756,9 @@ function renderCardBoard(){
     });
     html += "</div></div>";
   } else if (gt === "big2"){
-    html += '<div class="card-table-zone"><div class="card-zone-label">';
+    /* data-big2-table：上方出牌區，拖牌到這裡放開就出牌 */
+    html += '<div class="card-table-zone" data-big2-table="1">' +
+      '<div class="card-zone-label">';
     if (card.trick){
       var tc = evaluateBig2(card.trick.cards);
       html += "<span>" + esc(card.players[card.trick.player].name) +
@@ -6798,7 +6860,7 @@ function renderCardBoard(){
       '），之後仍可手動拖曳堆疊">重新排列</button>' +
       '<span class="hand-drag-hint">' +
       (gt === "big2"
-        ? "按住牌直接拖、任意堆疊；疊成一疊後長按任一張整疊選取（只影響你的畫面）"
+        ? "拖曳堆疊・長按整疊選取・拖到上方出牌區放開出牌"
         : "按住牌直接拖到任意位置，可任意堆疊（只影響你的畫面）") +
       "</span></div>";
     var legalSevens = gt === "sevens" && myTurn
@@ -7563,6 +7625,115 @@ function onFreePileLongPress(){
   if (navigator.vibrate) navigator.vibrate(15);
   setNotice(freePileNotice(res));
 }
+/* ----- 大老二：拖到上方出牌區放開出牌 -----
+   手指把牌（單張、選好的整組、或長按選好的一疊）拖到上方
+   出牌區放開：符合這回合規定就直接出牌——判斷走
+   big2PlayProblem，跟按「出牌」同一套，所以鐵支／同花順
+   炸彈可以跨形式直接壓制（桌上單張／對子也能用炸彈壓）；
+   不符合就不出牌，跳出「不符合」提示，拉過去的牌跳回
+   原來的位置。拖曳中手指進到出牌區時先亮框預告
+   （金框放開出牌、紅框不符合），放開前可以拖回手牌區
+   改成一般整理。 */
+function big2TableZoneEl(){
+  var board = document.getElementById("cardBoard");
+  return board ? board.querySelector("[data-big2-table]") : null;
+}
+function big2PointerOverTableZone(x, y){
+  var zone = big2TableZoneEl();
+  if (!zone) return false;
+  var r = zone.getBoundingClientRect();
+  var pad = 14; /* 手指粗、牌會遮住邊框，範圍稍微放寬 */
+  return x >= r.left - pad && x <= r.right + pad &&
+    y >= r.top - pad && y <= r.bottom + pad;
+}
+/* 拖過去的這組牌現在能不能出：可以回傳 null，不行回傳原因
+   （含還沒輪到你、還沒開局、離線等回合層級的不符合）。 */
+function big2DropPlayProblem(cards){
+  if (!state || !state.card || gameTypeOf(state) !== "big2")
+    return "現在不是大老二牌局";
+  if (state.phase !== "playing")
+    return state.phase === "waiting"
+      ? "還沒開局，等對手加入後再出牌" : "這一局結束了";
+  if (mode === "room" && connStatus !== "online")
+    return "目前離線或還在同步，先不能出牌";
+  var myIdx = myCardPlayerIndex();
+  if (myIdx === null || myIdx === undefined)
+    return "你正在觀戰這一局";
+  if (state.card.turn !== myIdx)
+    return "還沒輪到你，等 " +
+      cardPlayerName(state, state.card.turn) + " 出牌";
+  var hand = state.card.players[myIdx].hand;
+  for (var i = 0; i < cards.length; i++)
+    if (hand.indexOf(cards[i]) === -1)
+      return "拉過去的牌不在你的手牌裡";
+  return big2PlayProblem(state.card, cards);
+}
+function clearBig2DropHighlight(){
+  var zone = big2TableZoneEl();
+  if (!zone) return;
+  zone.classList.remove("drop-play-ok", "drop-play-bad");
+  zone.removeAttribute("data-drop-hint");
+}
+function updateBig2DropHighlight(x, y){
+  var d = cardDrag, zone = big2TableZoneEl();
+  if (!zone) return;
+  var over = !!(d && d.active && d.manual && d.gt === "big2" &&
+    big2PointerOverTableZone(x, y));
+  if (d) d.overTable = over;
+  if (!over){ clearBig2DropHighlight(); return; }
+  var problem = big2DropPlayProblem(d.group);
+  zone.classList.toggle("drop-play-ok", !problem);
+  zone.classList.toggle("drop-play-bad", !!problem);
+  zone.setAttribute("data-drop-hint", problem ? "不符合" : "放開出牌");
+}
+/* 跳出提示文字：「不符合」＋原因，約 1.8 秒後自己消失 */
+function showDropToast(reason){
+  var old = document.querySelector(".drop-toast");
+  if (old) old.remove();
+  if (dropToastTimer){ clearTimeout(dropToastTimer); dropToastTimer = null; }
+  var toast = document.createElement("div");
+  toast.className = "drop-toast";
+  toast.setAttribute("role", "alert");
+  var title = document.createElement("b");
+  title.textContent = "不符合";
+  toast.appendChild(title);
+  if (reason){
+    var detail = document.createElement("span");
+    detail.textContent = reason;
+    toast.appendChild(detail);
+  }
+  document.body.appendChild(toast);
+  if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+  dropToastTimer = setTimeout(function(){
+    dropToastTimer = null;
+    toast.remove();
+  }, 1800);
+}
+/* 不符合：拉過去的牌跳回拖曳開始前的位置，動畫完再重繪對齊
+   （儲存的手動位置從頭到尾沒改過，所以重繪後就是原位）。 */
+function returnDraggedCards(d, done){
+  var els = (d.groupEls || []).filter(function(el){
+    return el.isConnected;
+  });
+  if (!els.length){ done(); return; }
+  els.forEach(function(el){
+    el.classList.remove("dragging");
+    el.classList.add("returning");
+  });
+  void document.body.offsetWidth; /* 先讓 transition 生效再移動 */
+  els.forEach(function(el){
+    var p = d.startPos[Number(el.getAttribute("data-card-hand"))];
+    if (p){
+      el.style.left = p.x + "px";
+      el.style.top = p.y + "px";
+    }
+    el.style.transform = el.classList.contains("selected")
+      ? "translateY(-11px)" : "";
+  });
+  var reduced = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(done, reduced ? 0 : 250);
+}
 /* Where a card sits: {zone, pos} with pos counted among the
    non-moving cards of that zone (moveCardsToZone coords). */
 function zonePosOf(zones, group, id){
@@ -7706,9 +7877,16 @@ function updateManualDragVisual(x, y){
   });
   /* Clamp the whole group's bounding box inside the hand area, so
      no card can be dragged out of reach. A group spread wider than
-     the area itself just stays put on that axis. */
+     the area itself just stays put on that axis. 大老二例外：
+     往上可以拖出牌區上緣、一路拖到上方出牌區放開出牌，
+     所以上界放寬到出牌區頂端（其他方向照樣夾住）。 */
   var loX = FREE_SIDE - minX, hiX = W - FREE_SIDE - cardW - maxX;
   var loY = FREE_TOP - minY, hiY = H - FREE_BOTTOM - cardH - maxY;
+  if (d.gt === "big2"){
+    var zone = big2TableZoneEl();
+    if (zone)
+      loY = Math.min(loY, localOffsetIn(zone, container).y - 6 - minY);
+  }
   var dx = loX > hiX ? 0 : Math.max(loX, Math.min(lx, hiX));
   var dy = loY > hiY ? 0 : Math.max(loY, Math.min(ly, hiY));
   d.groupEls.forEach(function(el){
@@ -7719,6 +7897,7 @@ function updateManualDragVisual(x, y){
     var lift = el.classList.contains("selected") ? -11 : 0;
     el.style.transform = "translateY(" + lift + "px) scale(1.05)";
   });
+  if (d.gt === "big2") updateBig2DropHighlight(x, y);
 }
 function updateCardDragVisual(x, y){
   var d = cardDrag;
@@ -7751,11 +7930,35 @@ function updateCardDragVisual(x, y){
   else if (restEls.length)
     restEls[restEls.length - 1].classList.add("drop-after");
 }
-function endCardDrag(commit){
+function endCardDrag(commit, x, y){
   var d = cardDrag;
   if (!d) return;
   if (d.timer){ clearTimeout(d.timer); d.timer = null; }
   var wasActive = d.active;
+  /* 大老二：手指在上方出牌區放開＝出牌。符合這回合規定
+     （含鐵支／同花順炸彈跨形式壓制）就直接打出；不符合
+     就跳出「不符合」提示，拉過去的牌跳回原來的位置，
+     手動位置與選牌都不動。 */
+  var overTable = wasActive && commit && d.manual && d.gt === "big2" &&
+    (x !== undefined ? big2PointerOverTableZone(x, y) : d.overTable);
+  if (overTable){
+    var problem = big2DropPlayProblem(d.group);
+    var group = d.group.slice();
+    clearBig2DropHighlight();
+    suppressCardClickUntil = Date.now() + 400;
+    cardDrag = null;
+    if (!problem){
+      doCardAction({type:"big2-play", cards:group});
+    } else {
+      setNotice("不符合：" + problem);
+      showDropToast(problem);
+      returnDraggedCards(d, function(){
+        if (!cardDrag) renderBoard();
+      });
+    }
+    return;
+  }
+  clearBig2DropHighlight();
   if (wasActive && commit && d.manual){
     /* 手動排列：store where each dragged card was let go (as
        fractions of the travel range); it stacks on top. */
@@ -7810,6 +8013,7 @@ function onCardHandPointerDown(e){
   cardDrag = {
     pointerId:e.pointerId, pointerType:e.pointerType || "mouse",
     id:id, group:dragGroupFor(info, id), el:el, key:info.key,
+    gt:info.gt, overTable:false,
     ids:info.ids.slice(), zones:copyZones(info.zones),
     dropZone:home.zone, dropPos:home.pos,
     /* 手動排列：press-and-move drags at once, no long-press timer */
@@ -7868,7 +8072,7 @@ function onCardHandPointerMove(e){
 }
 function onCardHandPointerUp(e){
   if (!cardDrag || e.pointerId !== cardDrag.pointerId) return;
-  endCardDrag(true);
+  endCardDrag(true, e.clientX, e.clientY);
 }
 function onCardHandPointerCancel(e){
   if (!cardDrag || e.pointerId !== cardDrag.pointerId) return;

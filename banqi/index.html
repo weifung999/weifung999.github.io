@@ -262,13 +262,13 @@
   .ai-row>span{font-weight:700;font-size:15px}
   .ai-row .segmented button{min-height:40px;padding:5px 11px}
   .lobby .ai-btn{width:100%;min-height:54px;font-size:18px;margin-top:14px}
-  .chess-icon{font-size:38px;line-height:1;color:#f4ecd9;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+  .chess-icon{font-size:34px;line-height:1;color:#f4ecd9;text-shadow:0 2px 4px rgba(0,0,0,.5)}
   /* 大老二：目標／規則說明、人數標籤、上方兩張對戰卡、藍色提示行
      與上一步文字行都省略（牌桌內的玩家磚、桌上出的牌、結算與
      等待開局區已顯示同樣資訊）；AI 難度移到房間頂列的互動選單。
      牌桌玩家磚縮小空白，讓牌桌往上移、出牌後看得到桌上的牌。 */
   body[data-game="big2"]:not(.expanded) .card-board{padding:10px}
-  body[data-game="big2"]:not(.expanded) .card-players{gap:6px;margin-bottom:7px}
+  body[data-game="big2"]:not(.expanded) .card-players{gap:11px 6px;margin-bottom:7px}
   body[data-game="big2"]:not(.expanded) .card-player{padding:5px 9px;border-radius:13px}
   body[data-game="big2"]:not(.expanded) .card-player .cp-name{font-size:18px;line-height:1.25}
   body[data-game="big2"]:not(.expanded) .card-player .cp-meta{font-size:12px;line-height:1.35}
@@ -281,7 +281,10 @@
   .game-option small{color:var(--ink-dim);font-size:12px;line-height:1.35}
   .game-option.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);background:rgba(227,179,76,.14)}
   .game-icon{height:40px;display:flex;align-items:center;justify-content:center;gap:4px}
+  /* 圖示大小統一：棋子／圓點／牌／麻將同高（精簡層再縮成 28px） */
   .game-icon .mini-disc{width:34px;height:34px;font-size:18px}
+  .game-icon .dot-icon{width:34px;height:34px}
+  .game-icon .playing-card-icon{width:24px;height:34px;font-size:13px}
   .dot-icon{width:22px;height:22px;border-radius:50%;display:inline-block;box-shadow:0 2px 5px rgba(0,0,0,.4), inset -3px -4px 6px rgba(0,0,0,.3), inset 3px 4px 6px rgba(255,255,255,.35)}
   .dot-icon.red{background:radial-gradient(circle at 35% 30%,#ff8a7a,#c0271b 65%)}
   .dot-icon.green{background:radial-gradient(circle at 35% 30%,#7ee2a8,#1e7d46 65%)}
@@ -388,11 +391,13 @@
     box-shadow:inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 2px rgba(244,236,217,.14);
   }
   body.expanded .card-board{height:100%;overflow-y:auto;scrollbar-width:thin}
-  .card-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:7px;margin-bottom:9px}
+  .card-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:11px 7px;margin-top:3px;margin-bottom:9px}
   /* 玩家磚：名字在左、放大顯示；牌的張數（「12張牌」）移到右側，
-     出牌中／名次放在張數下方。名字太長先縮小（fitCardPlayerNames），
+     出牌中／名次做成小標籤壓在磚的上邊框上（.cp-state 絕對定位），
+     不佔磚內空間、不擠壓張數。名字太長先縮小（fitCardPlayerNames），
      縮到最小還放不進就分二行（.wrap，最多二行）。 */
   .card-player{
+    position:relative;
     background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;
     padding:7px 10px;min-width:0;
     display:flex;align-items:center;gap:8px;
@@ -408,7 +413,14 @@
   .card-player .cp-side{flex:0 0 auto;text-align:right}
   .card-player .cp-count{font-size:13px;color:var(--ink-dim);line-height:1.2;white-space:nowrap}
   .card-player .cp-count b{font-size:20px;font-weight:800;color:#fff;margin-right:1px}
-  .card-player .cp-state{font-size:12px;font-weight:700;color:#ffb340;line-height:1.35;white-space:nowrap}
+  /* 出牌中／名次：壓在玩家磚上邊框右側的金色小標籤 */
+  .card-player .cp-state{
+    position:absolute;top:0;right:10px;transform:translateY(-50%);
+    background:var(--gold);color:#3a2a08;
+    padding:0 9px;border-radius:99px;
+    font-size:11.5px;font-weight:800;line-height:1.55;white-space:nowrap;
+    box-shadow:0 2px 6px rgba(0,0,0,.35);pointer-events:none;
+  }
   .card-table-zone{
     position:relative;
     background:rgba(0,0,0,.18);border:1px dashed rgba(244,236,217,.3);
@@ -618,7 +630,7 @@
   body.expanded .card-board{padding:6px 8px}
   body.expanded .card-players{
     grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-    gap:5px;margin-bottom:5px;
+    gap:10px 5px;margin-top:4px;margin-bottom:5px;
   }
   body.expanded .card-player{padding:4px 8px;border-radius:9px}
   body.expanded .card-player .cp-name{font-size:16px}
@@ -1338,11 +1350,13 @@
   .game-group-title{font-size:14.5px;margin:0 0 5px}
   .game-picker{gap:7px}
   .game-option{min-height:0;padding:6px 4px;gap:3px;border-radius:16px}
-  .game-icon{height:26px}
-  .game-icon .mini-disc{width:25px;height:25px;font-size:14px}
-  .game-icon .dot-icon{width:20px;height:20px}
-  .game-icon .playing-card-icon{width:22px;height:28px;font-size:12px}
-  .chess-icon{font-size:26px}
+  /* 棋類／牌類圖示大小統一：全部同高 28px（圓棋 28×28、
+     撲克牌與麻將牌照牌形比例收窄、西洋棋字體 28px） */
+  .game-icon{height:28px}
+  .game-icon .mini-disc{width:28px;height:28px;font-size:15px}
+  .game-icon .dot-icon{width:28px;height:28px}
+  .game-icon .playing-card-icon{width:20px;height:28px;font-size:11.5px}
+  .chess-icon{font-size:28px}
   .first-row{margin:8px 0 2px}
   .quick-name-row{margin-bottom:7px}
   .lobby .quick-name-row select{min-height:44px}
@@ -1390,7 +1404,7 @@
   }
   .mj-tile-icon.zhong{color:#d70015}
   .mj-tile-icon.fa{color:#1e7d46}
-  .game-icon .mj-tile-icon{width:23px;height:31px;font-size:16px}
+  .game-icon .mj-tile-icon{width:20px;height:28px;font-size:15px}
   .w-icon .mj-tile-icon{width:19px;height:26px;font-size:14px;border-radius:4px}
   html[data-hatch-size="large"] .w-icon .mj-tile-icon{width:25px;height:34px;font-size:18px}
   body[data-game="mahjong"]:not(.expanded) .card-board{padding:10px}
@@ -1487,7 +1501,7 @@
   #widget{
     --w-ink:#1c1c1e; --w-dim:#636366; --ink:var(--w-ink);
     height:100%;box-sizing:border-box;padding:16px 24px 12px;
-    flex-direction:row;align-items:center;gap:14px;
+    flex-direction:row;align-items:center;gap:8px;
     color:var(--w-ink);
     font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
   }
@@ -1499,15 +1513,15 @@
   .w-discs .mini-disc{width:42px;height:42px;font-size:22px;font-weight:900;
     font-family:"Noto Serif TC",serif;border-width:2px}
   .w-discs .mini-disc + .mini-disc{margin-left:-10px}
-  .w-title{font-size:20px;line-height:26px;font-weight:700;white-space:nowrap}
-  .w-sub{font-size:13px;line-height:18px;color:var(--w-dim);white-space:nowrap}
-  .w-games{flex:1 1 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:8px 2px}
-  .w-game{display:flex;flex-direction:column;align-items:center;gap:3px;
+  .w-title{font-size:19px;line-height:25px;font-weight:700;white-space:nowrap}
+  .w-sub{font-size:12px;line-height:17px;color:var(--w-dim);white-space:nowrap}
+  .w-games{flex:1 1 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 2px}
+  .w-game{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;
     font-size:12px;line-height:16px;font-weight:600;text-align:center;white-space:nowrap}
-  .w-icon{height:28px;display:flex;align-items:center;justify-content:center;gap:3px}
-  .w-icon .mini-disc{width:22px;height:22px;font-size:12px;font-weight:700}
-  .w-icon .dot-icon{width:18px;height:18px}
-  .w-icon .playing-card-icon{width:18px;height:25px;font-size:11px}
+  .w-icon{height:28px;display:flex;align-items:center;justify-content:center;gap:2px}
+  .w-icon .mini-disc{width:18px;height:18px;font-size:12px;font-weight:700}
+  .w-icon .dot-icon{width:17px;height:17px}
+  .w-icon .playing-card-icon{width:19px;height:25px;font-size:11px;letter-spacing:-.08em}
   .w-icon .chess-icon{font-size:25px}
   .w-foot{display:none;font-size:13px;line-height:18px;color:var(--w-dim)}
 
@@ -1544,7 +1558,7 @@
   html[data-hatch-size="large"] .w-game{flex-direction:row;justify-content:flex-start;
     gap:12px;font-size:16px;line-height:22px;text-align:left}
   html[data-hatch-size="large"] .w-icon{width:58px;height:34px;flex:0 0 auto}
-  html[data-hatch-size="large"] .w-icon .mini-disc{width:29px;height:29px;font-size:16px}
+  html[data-hatch-size="large"] .w-icon .mini-disc{width:28px;height:28px;font-size:16px}
   html[data-hatch-size="large"] .w-icon .dot-icon{width:22px;height:22px}
   html[data-hatch-size="large"] .w-icon .playing-card-icon{width:24px;height:33px;font-size:13px}
   html[data-hatch-size="large"] .w-icon .chess-icon{font-size:31px}
@@ -2619,7 +2633,7 @@ var GAME_META = {
       "順子最小 1-2-3-4-5、最大 2-3-4-5-6，大小依序 23456＞10-J-Q-K-A＞…＞3-4-5-6-7＞12345；沒有 J-Q-K-A-2、Q-K-A-2-3、K-A-2-3-4 這種排法。同點順比關鍵牌花色：23456 比 2 的花色、12345 比 5 的花色、10-J-Q-K-A 比 A 的花色，其餘比最大張花色。葫蘆比三張同點的點數，鐵支比四條點數，同花順的順子範圍與比法同順子。",
       "輪流出能壓過上一手的牌（同類別比大小，或出炸彈），或按「過」跳過。其他人都過（沒人壓得過）之後，那一手贏的人重新領出，這時可以改其他形式任意出；領出的人不能過，必須出牌。",
       "手牌出完的人依序得到名次，剩下最後一人就是最後一名；結算會列出所有人名次。",
-      "點手牌選牌（可多選），按送出列中間的「出牌」打出（送出列在公共牌區下方、自己手牌上方，左邊是「過」、右邊是「提示」，過和提示一樣大小；依點數／依花色、方向、重新排列在最下面一排）；按「提示」會幫你選一手建議的牌。也可以用手指把牌拖到上方出牌區集牌：一張張拖、整組拖、或長按選好的一疊拖都可以。跟牌時該回合要出幾張已經確定（跟桌上同張數），集滿而且符合就自動送出，鐵支／同花順整組拖上去可以跨形式直接壓制；還沒集滿的牌先放在上方（點它可以拿回，集牌中點手牌也可以加入），集滿但不符合時不會出牌，會跳出「不符合」提示，拉過去的牌跳回原來的位置。領出是該回合第一次出牌，還不知道打算出幾張，所以拖上去的牌只先集在上方，湊好後要自己按「出牌」送出。",
+      "點手牌選牌（可多選），按送出列中間的「出牌」打出（送出列在公共牌區下方、自己手牌上方，左邊是「過」、右邊是「提示」，過和提示一樣大小；依點數／依花色、方向、重新排列在最下面一排）；按「提示」會幫你選一手建議的牌。也可以用手指把牌拖到上方出牌區集牌：一張張拖、整組拖、或長按選好的一疊拖都可以。跟牌時該回合要出幾張已經確定（跟桌上同張數），集滿而且符合就自動送出，鐵支／同花順整組拖上去可以跨形式直接壓制；還沒集滿的牌先放在上方（點它可以拿回，集牌中點手牌也可以加入），集滿但不符合時不會出牌，會跳出「不符合」提示，拉過去的牌跳回原來的位置。領出是該回合第一次出牌，還不知道打算出幾張，所以拖上去的牌先集在上方，湊好後按「出牌」送出；集滿五張就不用再按，不會有五張以上的出牌，符合直接送出、不符合跳「不符合」並跳回。",
       "手牌預設就是手動排列：初始照依點數排、方向預設右至左排成格子（右上往左上排，排滿換到下一排也從右邊往左排，最後是右下到左下），依點數排照 A、2、3、4、5、6、7、8、9、10、J、Q、K 的順序。按住牌直接拖（不必長按，選好的多張整組一起拖）可移到任意位置、任意堆疊，例如把一組順子、一組鐵支先疊到一邊，零散牌放另一邊；還沒輪到你也能整理，只影響你自己的畫面、不會同步給別人，出牌後剩下的牌保持你排的位置，新的一局重置。把牌疊成一疊後，長按那一疊的任一張就會整疊選起來（再長按一次整疊取消；也可以長按另一疊或點別的牌加進來湊一手），選好直接按「出牌」。按「重新排列」把牌整理回整齊格子（照目前依點數／依花色與方向），之後仍可繼續手動拖；切換「依點數排／依花色排」或「方向：左至右／右至左」時也會先整理回格子。"
     ]},
   sevens: { name:"牌七", card:true, players:4,
@@ -6743,8 +6757,9 @@ function cardStatusText(){
   return "輪到 " + cur.name + " 出牌…";
 }
 /* 玩家磚：名字左邊放大、牌的張數（「12張牌」）在右側，
-   出牌中／名次在張數下方，其餘狀態（得分、蓋牌、門風總分）
-   精簡成一行放在名字下方。AI 名字本身已有「AI」開頭，不再加・AI。 */
+   出牌中／名次壓在磚的上邊框上（.cp-state），不擠壓張數；
+   其餘狀態（得分、蓋牌、門風總分）精簡成一行放在名字下方。
+   AI 名字本身已有「AI」開頭，不再加・AI。 */
 function cardPlayerChipHtml(nameHtml, meta, handCount, stateText, isTurn){
   return '<div class="card-player' + (isTurn ? " turn" : "") + '">' +
     '<div class="cp-main"><div class="cp-name">' + nameHtml + "</div>" +
@@ -6885,7 +6900,7 @@ function renderCardBoard(){
             card.trick.cards.length +
             " 張・集滿符合自動送出（點牌拿回，點手牌也可加入）"
           : "你拖上來的牌 " + staged.length +
-            " 張・領出湊好後按中間「出牌」送出（點牌拿回，點手牌也可加入）") +
+            "／5 張・領出湊好按中間「出牌」送出，集滿 5 張自動送（點牌拿回，點手牌也可加入）") +
         '</div><div class="card-row">';
       staged.forEach(function(id){
         html += playingCardHtml(id, {
@@ -6988,7 +7003,7 @@ function renderCardBoard(){
     /* 中間那排說明移到最下面：先存起來，排序列之後才接上 */
     var handHintHtml = '<div class="hand-hint-row hand-drag-hint hand-hint-bottom">' +
       (gt === "big2"
-        ? "拖曳堆疊・長按整疊選取・拖到上方集牌：跟牌集滿自動送，領出按「出牌」"
+        ? "拖曳堆疊・長按整疊選取・拖到上方集牌：跟牌集滿自動送，領出按「出牌」（集滿 5 張自動送）"
         : "按住牌直接拖到任意位置，可任意堆疊（只影響你的畫面）") +
       "</div>";
     var legalSevens = gt === "sevens" && myTurn
@@ -7830,8 +7845,9 @@ function onFreePileLongPress(){
      （壓不過、不是牌型）就不出牌，跳出「不符合」提示，
      拉過去的牌跳回原來的位置，先前集著的牌留著可調整。
    - 領出（該回合第一次出牌）：還不知道打算出幾張，拖
-     上去的牌只先集在上方，不自動送，湊好後自己按中間
-     「出牌」送出。
+     上去的牌先集在上方，湊好後自己按中間「出牌」送出；
+     集滿 5 張就不用再按（不會有五張以上的出牌），符合
+     直接送出，不符合跳「不符合」、拉過去的牌跳回。
    拖曳中手指進到出牌區時先亮框預告（金框集牌／集滿
    送牌、紅框不符合），放開前可以拖回手牌區改成一般
    整理。點上方集著的牌（或手牌原位的影子）可以拿回。 */
@@ -7901,12 +7917,19 @@ function big2DropPlan(cards){
   var total = staged.concat(fresh);
   var trick = state.card.trick;
   if (!trick){
-    /* 領出：還不知道打算出幾張，只集牌不自動送，
-       湊好後按中間「出牌」送出。 */
+    /* 領出：還不知道打算出幾張，先集牌、湊好按中間
+       「出牌」送出；但集滿 5 張就不用再按——不會有
+       五張以上的出牌，符合直接送出，不符合跳提示、
+       拉過去的牌跳回（先前集的留著可換）。 */
     if (total.length > 5)
       return {kind:"bad", problem:"領出一次最多出 5 張" +
         "（單張／對子／順子／葫蘆／炸彈），上方已集 " +
         staged.length + " 張，先點集著的牌拿回幾張"};
+    if (total.length === 5){
+      var leadProblem = big2PlayProblem(state.card, total);
+      if (!leadProblem) return {kind:"play", cards:total};
+      return {kind:"bad", problem:leadProblem};
+    }
     return {kind:"stage", cards:total, notice:
       "已拖上來 " + total.length + " 張，領出湊好後按中間「出牌」送出" +
       (state.card.firstMove && total.indexOf(41) === -1
@@ -8213,9 +8236,9 @@ function endCardDrag(commit, x, y){
   if (d.timer){ clearTimeout(d.timer); d.timer = null; }
   var wasActive = d.active;
   /* 大老二：手指在上方出牌區放開＝集牌。跟牌集滿符合
-     （含鐵支／同花順炸彈跨形式壓制）就直接送出；還沒
-     集滿、或領出（還不知道出幾張）就先集在上方，領出
-     湊好按中間「出牌」送；不符合就跳出「不符合」提示，
+     （含鐵支／同花順炸彈跨形式壓制）、或領出集滿 5 張
+     符合就直接送出；還沒集滿就先集在上方，領出湊好按
+     中間「出牌」送；不符合就跳出「不符合」提示，
      拉過去的牌跳回原來的位置，先前集的牌與手動位置
      都不動。 */
   var overTable = wasActive && commit && d.manual && d.gt === "big2" &&

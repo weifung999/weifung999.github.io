@@ -270,7 +270,7 @@
   body[data-game="big2"]:not(.expanded) .card-board{padding:10px}
   body[data-game="big2"]:not(.expanded) .card-players{gap:6px;margin-bottom:7px}
   body[data-game="big2"]:not(.expanded) .card-player{padding:5px 9px;border-radius:13px}
-  body[data-game="big2"]:not(.expanded) .card-player .cp-name{font-size:14.5px;line-height:1.3}
+  body[data-game="big2"]:not(.expanded) .card-player .cp-name{font-size:18px;line-height:1.25}
   body[data-game="big2"]:not(.expanded) .card-player .cp-meta{font-size:12px;line-height:1.35}
   body[data-game="big2"]:not(.expanded) .card-table-zone{padding:7px 9px;margin-bottom:7px;min-height:0}
   .game-option{
@@ -389,13 +389,26 @@
   }
   body.expanded .card-board{height:100%;overflow-y:auto;scrollbar-width:thin}
   .card-players{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:7px;margin-bottom:9px}
+  /* 玩家磚：名字在左、放大顯示；牌的張數（「12張牌」）移到右側，
+     出牌中／名次放在張數下方。名字太長先縮小（fitCardPlayerNames），
+     縮到最小還放不進就分二行（.wrap，最多二行）。 */
   .card-player{
     background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:12px;
     padding:7px 10px;min-width:0;
+    display:flex;align-items:center;gap:8px;
   }
   .card-player.turn{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
-  .card-player .cp-name{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .card-player .cp-meta{font-size:12.5px;color:var(--ink-dim);margin-top:1px;line-height:1.5}
+  .card-player .cp-main{flex:1 1 auto;min-width:0}
+  .card-player .cp-name{font-weight:800;font-size:18px;line-height:1.25;white-space:nowrap;overflow:hidden}
+  .card-player .cp-name.wrap{
+    white-space:normal;word-break:break-all;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  }
+  .card-player .cp-meta{font-size:12.5px;color:var(--ink-dim);margin-top:1px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card-player .cp-side{flex:0 0 auto;text-align:right}
+  .card-player .cp-count{font-size:13px;color:var(--ink-dim);line-height:1.2;white-space:nowrap}
+  .card-player .cp-count b{font-size:20px;font-weight:800;color:#fff;margin-right:1px}
+  .card-player .cp-state{font-size:12px;font-weight:700;color:#ffb340;line-height:1.35;white-space:nowrap}
   .card-table-zone{
     position:relative;
     background:rgba(0,0,0,.18);border:1px dashed rgba(244,236,217,.3);
@@ -608,8 +621,9 @@
     gap:5px;margin-bottom:5px;
   }
   body.expanded .card-player{padding:4px 8px;border-radius:9px}
-  body.expanded .card-player .cp-name{font-size:13.5px}
+  body.expanded .card-player .cp-name{font-size:16px}
   body.expanded .card-player .cp-meta{font-size:11.5px;line-height:1.35}
+  body.expanded .card-player .cp-count b{font-size:17px}
   body.expanded .card-table-zone{padding:6px 8px;margin-bottom:5px;min-height:0}
   body.expanded .card-zone-label{font-size:12px;margin-bottom:4px}
   body.expanded .playing-card{width:50px}
@@ -627,8 +641,11 @@
   body.expanded .pile-chip{min-width:29px;padding:2px 4px;font-size:13px}
   body.expanded .card-empty{padding:6px 2px}
   body.expanded .card-player{padding:3px 7px}
-  body.expanded .card-player .cp-name{font-size:12.5px;line-height:1.25}
+  body.expanded .card-player .cp-name{font-size:15px;line-height:1.25}
   body.expanded .card-player .cp-meta{font-size:10.5px;line-height:1.3}
+  body.expanded .card-player .cp-count{font-size:11.5px}
+  body.expanded .card-player .cp-count b{font-size:16px}
+  body.expanded .card-player .cp-state{font-size:11px}
   body.expanded .card-table-zone{padding:4px 7px}
   body.expanded .card-zone-label{margin-bottom:2px}
   body.expanded .sevens-piles{gap:2px}
@@ -6725,6 +6742,33 @@ function cardStatusText(){
   if (cur.ai) return cur.name + " 思考中…";
   return "輪到 " + cur.name + " 出牌…";
 }
+/* 玩家磚：名字左邊放大、牌的張數（「12張牌」）在右側，
+   出牌中／名次在張數下方，其餘狀態（得分、蓋牌、門風總分）
+   精簡成一行放在名字下方。AI 名字本身已有「AI」開頭，不再加・AI。 */
+function cardPlayerChipHtml(nameHtml, meta, handCount, stateText, isTurn){
+  return '<div class="card-player' + (isTurn ? " turn" : "") + '">' +
+    '<div class="cp-main"><div class="cp-name">' + nameHtml + "</div>" +
+    (meta ? '<div class="cp-meta">' + meta + "</div>" : "") + "</div>" +
+    '<div class="cp-side"><div class="cp-count"><b>' + handCount +
+    "</b>張牌</div>" +
+    (stateText ? '<div class="cp-state">' + stateText + "</div>" : "") +
+    "</div></div>";
+}
+/* 名字放不進磚寬時先縮小字體，縮到最小（約原字體 72%）還放不進
+   就分二行。每次重繪後呼叫；磚不在畫面上（寬度 0）時跳過。 */
+function fitCardPlayerNames(){
+  var names = document.querySelectorAll(".card-player .cp-name");
+  names.forEach(function(el){
+    var avail = el.clientWidth;
+    if (!avail || el.scrollWidth <= avail + 1) return;
+    var base = parseFloat(getComputedStyle(el).fontSize) || 18;
+    var min = Math.max(12, base * 0.72);
+    var size = Math.max(min,
+      Math.floor(base * avail / el.scrollWidth * 2) / 2);
+    el.style.fontSize = size + "px";
+    if (el.scrollWidth > avail + 1) el.classList.add("wrap");
+  });
+}
 function renderCardBoard(){
   var el = document.getElementById("cardBoard");
   if (!el) return;
@@ -6747,24 +6791,19 @@ function renderCardBoard(){
   /* player chips */
   html += '<div class="card-players">';
   card.players.forEach(function(pl, i){
-    var meta;
+    var meta = "", stateText = "";
     if (gt === "fishing")
-      meta = "得分 " + fishingCapturedScore(pl.captured) + " 分・手牌 " +
-        pl.hand.length + " 張";
-    else if (gt === "big2")
-      meta = pl.finished ? "第 " + pl.finished + " 名"
-        : "手牌 " + pl.hand.length + " 張";
-    else
-      meta = "手牌 " + pl.hand.length + " 張・蓋牌 " + pl.covered.length +
-        " 張（扣 " + sevensCoveredScore(pl.covered) + " 分）";
-    html += '<div class="card-player' +
-      (state.phase === "playing" && card.turn === i ? " turn" : "") + '">' +
-      '<div class="cp-name">' + esc(pl.name) +
-      (i === myIdx && mode !== "local" ? "（你）" : "") +
-      (pl.ai ? "・AI" : "") + "</div>" +
-      '<div class="cp-meta">' + meta +
-      (state.phase === "playing" && card.turn === i ? "・出牌中" : "") +
-      "</div></div>";
+      meta = "得分" + fishingCapturedScore(pl.captured) + "分";
+    else if (gt === "big2" && pl.finished)
+      stateText = "第" + pl.finished + "名";
+    else if (gt === "sevens")
+      meta = "蓋牌" + pl.covered.length + "張・扣" +
+        sevensCoveredScore(pl.covered) + "分";
+    var isTurn = state.phase === "playing" && card.turn === i;
+    if (isTurn && !stateText) stateText = "出牌中";
+    html += cardPlayerChipHtml(
+      esc(pl.name) + (i === myIdx && mode !== "local" ? "（你）" : ""),
+      meta, pl.hand.length, stateText, isTurn);
   });
   html += "</div>";
   if (state.phase === "finished" && state.winReason)
@@ -7072,6 +7111,7 @@ function renderCardBoard(){
   }
   html += "</div>";
   el.innerHTML = html;
+  fitCardPlayerNames(); /* 名字太長縮小／分二行 */
   layoutFreeHand(); /* 手動排列：把牌放到儲存的位置（自動時無事） */
 }
 /* ----- mahjong rendering ----- */
@@ -7168,20 +7208,18 @@ function renderMahjongBoard(el){
   /* player chips */
   html += '<div class="card-players">';
   card.players.forEach(function(pl, i){
-    var meta = MJ_WINDS[mjSeatWind(card, i)] + "門・總分 " +
-      card.scores[i] + "・手牌 " + pl.hand.length + " 張" +
-      (pl.flowers.length ? "・花 " + pl.flowers.length : "");
-    html += '<div class="card-player' +
-      (state.phase === "playing" && card.stage === "discard" &&
-       card.turn === i ? " turn" : "") + '">' +
-      '<div class="cp-name">' + esc(pl.name) +
-      (i === myIdx && mode !== "local" ? "（你）" : "") +
-      (pl.ai ? "・AI" : "") +
+    var meta = MJ_WINDS[mjSeatWind(card, i)] + "門・總分" +
+      card.scores[i] +
+      (pl.flowers.length ? "・花" + pl.flowers.length : "");
+    var isTurn = state.phase === "playing" &&
+      card.stage === "discard" && card.turn === i;
+    html += cardPlayerChipHtml(
+      esc(pl.name) + (i === myIdx && mode !== "local" ? "（你）" : "") +
       (i === card.dealer
         ? ' <span class="mj-badge">莊' +
           (card.dealerStreak ? " 連" + card.dealerStreak : "") +
-          "</span>" : "") +
-      '</div><div class="cp-meta">' + meta + "</div></div>";
+          "</span>" : ""),
+      meta, pl.hand.length, isTurn ? "出牌中" : "", isTurn);
   });
   html += "</div>";
   if (state.phase === "finished" && card.result){
@@ -7368,6 +7406,7 @@ function renderMahjongBoard(el){
   }
   html += "</div>";
   el.innerHTML = html;
+  fitCardPlayerNames(); /* 名字太長縮小／分二行 */
 }
 function onMahjongClick(e){
   var btn = e.target.closest("[data-mj-action]");
@@ -9990,17 +10029,17 @@ function playerCard(seat){
       html += '<span class="color-badge none">' + GAME_META[gt].name + "</span>";
       if (cpl){
         if (gt === "fishing")
-          html += "<span>得分 " + fishingCapturedScore(cpl.captured) +
-            " 分・手牌 " + cpl.hand.length + " 張</span>";
+          html += "<span>得分" + fishingCapturedScore(cpl.captured) +
+            "分・" + cpl.hand.length + "張牌</span>";
         else if (gt === "big2")
-          html += "<span>" + (cpl.finished ? "第 " + cpl.finished + " 名"
-            : "手牌 " + cpl.hand.length + " 張") + "</span>";
+          html += "<span>" + (cpl.finished ? "第" + cpl.finished + "名"
+            : cpl.hand.length + "張牌") + "</span>";
         else if (gt === "mahjong")
-          html += "<span>總分 " + state.card.scores[seat === "A" ? 0 : 1] +
-            "・手牌 " + cpl.hand.length + " 張</span>";
+          html += "<span>總分" + state.card.scores[seat === "A" ? 0 : 1] +
+            "・" + cpl.hand.length + "張牌</span>";
         else
-          html += "<span>手牌 " + cpl.hand.length + " 張・蓋牌扣 " +
-            sevensCoveredScore(cpl.covered) + " 分</span>";
+          html += "<span>" + cpl.hand.length + "張牌・蓋牌扣" +
+            sevensCoveredScore(cpl.covered) + "分</span>";
       }
       var aiCount = state.card.players.filter(function(pl){ return pl.ai; }).length;
       if (aiCount) html += "<span>另有 " + aiCount + " 位 AI</span>";
@@ -11305,6 +11344,12 @@ window.addEventListener("resize", function(){
   stageRaf = requestAnimationFrame(function(){
     stageRaf = null;
     updateStage();
+    /* 寬度變了名字可能要重新縮小／分行；先清掉上次的調整再量 */
+    document.querySelectorAll(".card-player .cp-name").forEach(function(el){
+      el.style.fontSize = "";
+      el.classList.remove("wrap");
+    });
+    fitCardPlayerNames();
   });
 });
 window.addEventListener("orientationchange", function(){

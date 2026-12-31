@@ -450,7 +450,7 @@
   .card-hand.rtl{flex-direction:row-reverse}
   /* 手動排列：整區是自由畫布，牌用絕對定位任意放、任意堆疊
      （left/top/z-index 由 layoutFreeHand 依儲存的位置比例換算，
-     最後拖的牌 z-index 最大、疊在最上層）。高度跟自動排列
+     最後拖的牌 z-index 最大、疊在最上層）。高度跟格子排列
      同樣的排數，虛線框標出可拖範圍，版面不跳動。 */
   .card-board .card-hand.hand-free{
     position:relative;padding-top:0;min-height:96px;
@@ -990,30 +990,16 @@
   @keyframes sortSlideLeft{from{transform:translateX(100%)}to{transform:translateX(0)}}
   @media (prefers-reduced-motion: reduce){
     .sort-switch .sort-thumb{transition:none}
-    .sort-switch.anim-to-suit .sort-thumb,.sort-switch.anim-to-rank .sort-thumb,
-    .sort-switch.anim-to-manual .sort-thumb,.sort-switch.anim-to-auto .sort-thumb{animation:none}
+    .sort-switch.anim-to-suit .sort-thumb,.sort-switch.anim-to-rank .sort-thumb{animation:none}
   }
-  /* 自動排列／手動排列切換：跟依點數／依花色同一種滑動開關，
-     放在「方向」按鈕右邊。窄螢幕只顯示「自動／手動」並縮小
-     三顆按鈕，讓它們擠進同一列。 */
-  .arrange-switch{width:150px}
-  .arrange-switch.manual .sort-thumb{transform:translateX(100%)}
-  .arrange-switch.auto .sort-opt-auto,
-  .arrange-switch.manual .sort-opt-manual{color:#14532d}
-  .arrange-switch .sort-opt .arr-short{display:none}
-  .sort-switch.anim-to-manual .sort-thumb{animation:sortSlideRight .28s cubic-bezier(.3,.9,.3,1.15)}
-  .sort-switch.anim-to-auto .sort-thumb{animation:sortSlideLeft .28s cubic-bezier(.3,.9,.3,1.15)}
+  /* 「方向」與「重新排列」按鈕窄螢幕縮小，讓三顆按鈕擠進同一列 */
   @media (max-width:560px){
     .card-zone-label{gap:6px}
     .sort-switch{width:132px;font-size:13.5px}
-    .arrange-switch{width:92px}
-    .arrange-switch .sort-opt .arr-full{display:none}
-    .arrange-switch .sort-opt .arr-short{display:inline}
     .card-board .sort-dir-btn{padding:4px 7px;font-size:12.5px}
   }
   @media (max-width:400px){
     .sort-switch{width:124px;font-size:13px}
-    .arrange-switch{width:86px}
     .card-board .sort-dir-btn{padding:4px 6px;font-size:11.5px}
   }
   .card-board .btn{background:rgba(255,255,255,.16);color:#fff}
@@ -2502,7 +2488,7 @@ var GAME_META = {
       "計分：紅心/方塊 A 各 20 分，紅 2~9 依點數，紅 10/J/Q/K 各 10 分；黑桃/梅花 A 各 10 分，黑 10/J/Q/K 各 10 分，其餘黑牌 0 分。",
       "牌堆與手牌都用完就結算，桌上剩下的牌不計分，總分高的人獲勝，同分平手。",
       "連線時朋友加入就開局，房主也可以補 AI 開局；同機雙人輪流看自己的手牌出牌。",
-      "手牌排列分「自動排列／手動排列」兩種（「方向」按鈕右邊的開關）：自動排列照依點數／依花色與方向排，拖曳整理要手機長按後拖、桌機直接拖；手動排列時按住牌直接拖（不必長按），可把牌移到手牌區內任意位置、任意堆疊，最後拖的牌在最上層，點牌一樣選牌。只影響你自己的畫面，新的一局重置。"
+      "手牌預設就是手動排列：初始照依點數排、方向預設右至左排成格子，按住牌直接拖（不必長按）可移到手牌區內任意位置、任意堆疊，最後拖的牌在最上層，點牌一樣選牌；按「重新排列」把牌整理回整齊格子，之後仍可繼續手動拖。只影響你自己的畫面，新的一局重置。"
     ]},
   big2: { name:"大老二", card:true, players:4,
     desc:"三人或四人撲克牌（開房／開始前可選人數，不足由 AI 補）：4 人每人 13 張；3 人分 18／17／17 張，多出的 1 張隨機分配給其中一人。梅花 3 先出，牌型只有單張、對子、順子、葫蘆、鐵支、同花順（沒有同花）；鐵支與同花順是炸彈，可跨形式直接壓制，同花順＞鐵支，其他牌型只能同類別比大小，2 最大、黑桃最大花色。先出完第一名，依出完順序排名。",
@@ -2518,7 +2504,7 @@ var GAME_META = {
       "輪流出能壓過上一手的牌（同類別比大小，或出炸彈），或按「過」跳過。其他人都過（沒人壓得過）之後，那一手贏的人重新領出，這時可以改其他形式任意出；領出的人不能過，必須出牌。",
       "手牌出完的人依序得到名次，剩下最後一人就是最後一名；結算會列出所有人名次。",
       "點手牌選牌（可多選），按「出牌」打出；按「提示」會幫你選一手建議的牌。",
-      "手牌可自由堆疊整理：拖曳手牌任意排序（手機長按後拖、桌機直接拖；選好的多張可整組一起拖），例如把一組順子、一組鐵支先挑到一邊，零散牌依大小放另一邊。還沒輪到你也能整理，只影響你自己的畫面、不會同步給別人；出牌後剩下的牌保持你排的順序，新的一局重置。也可以按「增加牌區」把手牌分成好幾區（按一下加一區），把想出的牌組拖進各區分類；新增的牌區可以關閉，關閉後該區的牌會跳到上一區。按「依點數排／依花色排」可一鍵整理回自動排序（牌區一併清除），依點數排照 A、2、3、4、5、6、7、8、9、10、J、Q、K 的順序；「方向：左至右／右至左」切換排的方向，依點數或依花色都可以由右排到左；右至左時從右上往左上排，排滿換到下一排也從右邊往左排，最後是右下到左下。「方向」按鈕右邊還有「自動排列／手動排列」開關：切到手動排列後，手牌區變成一整區自由畫布（牌區先收起、切回自動排列恢復），按住牌直接拖（不必長按，選好的多張整組一起拖），可移到任意位置、任意堆疊，最後拖的牌在最上層，點牌一樣選牌；手動排列時按「依點數排／依花色排／方向」會先整理回整齊格子，再自己拖。"
+      "手牌預設就是手動排列：初始照依點數排、方向預設右至左排成格子（右上往左上排，排滿換到下一排也從右邊往左排，最後是右下到左下），依點數排照 A、2、3、4、5、6、7、8、9、10、J、Q、K 的順序。按住牌直接拖（不必長按，選好的多張整組一起拖）可移到任意位置、任意堆疊，例如把一組順子、一組鐵支先疊到一邊，零散牌放另一邊；還沒輪到你也能整理，只影響你自己的畫面、不會同步給別人，出牌後剩下的牌保持你排的位置，新的一局重置。把牌疊成一疊後，長按那一疊的任一張就會整疊選起來（再長按一次整疊取消；也可以長按另一疊或點別的牌加進來湊一手），選好直接按「出牌」。按「重新排列」把牌整理回整齊格子（照目前依點數／依花色與方向），之後仍可繼續手動拖；切換「依點數排／依花色排」或「方向：左至右／右至左」時也會先整理回格子。"
     ]},
   sevens: { name:"牌七", card:true, players:4,
     desc:"四人接龍（排七，不足的人數由 AI 補）：每人 13 張，黑桃 7 先出，依花色從 7 往上（8→K）往下（6→A）接龍；不能出要蓋一張扣分，蓋牌點數少的人獲勝。",
@@ -2529,7 +2515,7 @@ var GAME_META = {
       "蓋掉的牌不會再出現，那個花色的接龍就卡在那裡，後面的牌也接不上去，選蓋哪張很重要。",
       "手牌先出完的人跳過回合，等其他人也出完或蓋完；全部結束後結算，蓋牌總點數最少的人獲勝，依點數排名。",
       "手牌中亮金框的是現在能出的牌，點它就直接出；不能出時點一張手牌再按「蓋這張」。",
-      "手牌排列分「自動排列／手動排列」兩種（「方向」按鈕右邊的開關）：自動排列照依點數／依花色與方向排，拖曳整理要手機長按後拖、桌機直接拖；手動排列時按住牌直接拖（不必長按），可把牌移到手牌區內任意位置、任意堆疊，最後拖的牌在最上層，點牌一樣選牌。只影響你自己的畫面，新的一局重置。"
+      "手牌預設就是手動排列：初始照依點數排、方向預設右至左排成格子，按住牌直接拖（不必長按）可移到手牌區內任意位置、任意堆疊，最後拖的牌在最上層，點牌一樣選牌；按「重新排列」把牌整理回整齊格子，之後仍可繼續手動拖。只影響你自己的畫面，新的一局重置。"
     ]},
   mahjong: { name:"麻將", card:true, players:4,
     desc:"台灣麻將 16 張：四人每人 16 張、莊家先摸，含花牌補花，可吃、碰、槓（明槓／暗槓／加槓，搶槓可胡），胡牌 5 組面子＋1 對將。底 100、台 50，莊家連莊加台，牌牆留 16 張流局，總分跨局累計。跟 AI 玩是你加 3 位 AI；連線是你和朋友加 2 位 AI 補位。",
@@ -4277,8 +4263,9 @@ var CARD_RANK_LABEL = ["","A","2","3","4","5","6","7","8","9","10","J","Q","K"];
 var AI_CARD_NAMES = ["AI 阿花","AI 小黑","AI 老王"];
 var cardSortMode = "rank"; /* rank （依點數） | suit （依花色） */
 var cardSortAnim = null;   /* 剛切換排序時記住滑動方向，繪製一次後清除 */
-var cardSortDir = "ltr";   /* ltr 左至右 | rtl 右至左：方向套用到依點數
-                              與依花色兩種排法。右至左時順序不變，改由
+var cardSortDir = "rtl";   /* 預設右至左。ltr 左至右 | rtl 右至左：
+                              方向套用到依點數與依花色兩種排法。
+                              右至左時順序不變，改由
                               版面（.card-hand.rtl 的 row-reverse）把
                               第一張放右上、每排由右往左排，排滿換到
                               下一排也從右邊開始（右下→左下） */
@@ -4290,12 +4277,12 @@ var cardHandZones = {};    /* key -> [[ids],[ids],...] 大老二牌區，LOCAL O
                               each zone is a group the player classified
                               for a planned play; flattening the zones is
                               the display order in cardHandOrders */
-var cardArrangeMode = "auto"; /* auto 自動排列 | manual 手動排列：手動時
-                              手牌區是自由畫布，按住牌直接拖（不必長按）
-                              到任意位置、任意堆疊；自動時照點數／花色
-                              與方向排（大老二牌區分類也在自動模式，
-                              切去手動先收起、切回來恢復） */
-var cardArrangeAnim = null; /* 剛切換排列方式時記住滑動方向，繪製一次後清除 */
+var cardArrangeMode = "manual"; /* 預設就是手動排列：手牌區是自由
+                              畫布，初始位置照依點數／依花色與方向
+                              （預設右至左）排成格子，按住牌直接拖
+                              （不必長按）到任意位置、任意堆疊；
+                              按「重新排列」整理回整齊格子，之後
+                              仍可繼續手動拖。沒有自動排列模式了。 */
 var cardHandFreePos = {};  /* key -> {id:{x,y,z}} 手動排列的位置（x/y 是
                               在手牌區內可移動範圍的比例，z 是堆疊順序），
                               LOCAL ONLY，永不同步 */
@@ -4473,33 +4460,6 @@ function offsetToRoot(el){
 function localOffsetIn(el, ancestor){
   var a = offsetToRoot(el), b = offsetToRoot(ancestor);
   return {x:a.x - b.x, y:a.y - b.y};
-}
-/* Switching 自動→手動：記下目前每張牌的位置（還沒有手動位置的
-   才記），切過去牌還在原地，再由玩家自己拖。已經排過的手動
-   位置保留，切回自動再切回來還是原來的堆疊。 */
-function captureFreePositions(info){
-  var board = document.getElementById("cardBoard");
-  if (!board) return;
-  var container = board.querySelector(".hand-zones") ||
-    board.querySelector(".card-hand");
-  if (!container) return;
-  var W = container.clientWidth, H = container.clientHeight;
-  if (!W || !H) return;
-  var pos = freePosMap(info.key);
-  var maxZ = freeMaxZ(pos);
-  Array.prototype.slice.call(
-    container.querySelectorAll("[data-hand-drag]")).forEach(function(el){
-    var id = Number(el.getAttribute("data-card-hand"));
-    if (pos[id] || info.hand.indexOf(id) === -1) return;
-    var o = localOffsetIn(el, container);
-    pos[id] = {
-      x:clamp01((o.x - FREE_SIDE) /
-        Math.max(1, W - 2 * FREE_SIDE - el.offsetWidth)),
-      y:clamp01((o.y - FREE_TOP) /
-        Math.max(1, H - FREE_TOP - FREE_BOTTOM - el.offsetHeight)),
-      z:++maxZ
-    };
-  });
 }
 /* Position the free-canvas cards from their stored fractions.
    Cards with no stored position yet (a new deal while 手動排列 is
@@ -6809,9 +6769,6 @@ function renderCardBoard(){
        兩者只能選一，按一下滑塊滑到另一邊切換。 */
     var sortAnimClass = cardSortAnim ? " anim-to-" + cardSortAnim : "";
     cardSortAnim = null;
-    var arrangeAnimClass = cardArrangeAnim
-      ? " anim-to-" + cardArrangeAnim : "";
-    cardArrangeAnim = null;
     var manualArrange = cardArrangeMode === "manual";
     html += '<button type="button" class="sort-switch ' + cardSortMode +
       sortAnimClass + '" data-card-action="sort-toggle" role="switch" ' +
@@ -6829,28 +6786,20 @@ function renderCardBoard(){
       (cardSortDir === "rtl") +
       '" aria-label="切換排序方向：左至右或右至左（套用到依點數與依花色）">方向：' +
       (cardSortDir === "rtl" ? "右至左" : "左至右") + '</button>' +
-      /* 「方向」右邊：自動排列／手動排列切換。手動時整區變自由
-         畫布，按住牌直接拖、任意堆疊；窄螢幕標籤縮成自動／手動。 */
-      '<button type="button" class="sort-switch arrange-switch ' +
-      cardArrangeMode + arrangeAnimClass +
-      '" data-card-action="arrange-toggle" role="switch" ' +
-      'aria-checked="' + manualArrange + '" ' +
-      'aria-label="手牌排列方式：目前' +
-      (manualArrange ? "手動排列，按住牌直接拖、任意堆疊" : "自動排列") +
-      '，按一下切換成' + (manualArrange ? "自動排列" : "手動排列") + '">' +
-      '<span class="sort-thumb" aria-hidden="true"></span>' +
-      '<span class="sort-opt sort-opt-auto">' +
-      '<span class="arr-full">自動排列</span>' +
-      '<span class="arr-short">自動</span></span>' +
-      '<span class="sort-opt sort-opt-manual">' +
-      '<span class="arr-full">手動排列</span>' +
-      '<span class="arr-short">手動</span></span></button>' +
+      /* 「方向」右邊：「重新排列」。手牌預設就是手動排列
+         （自由畫布、按住直接拖、任意堆疊），按下去把牌整理
+         回整齊格子（照目前依點數／依花色與方向，預設右至左），
+         之後仍可繼續手動拖。 */
+      '<button type="button" class="chat-toggle sort-dir-btn" ' +
+      'data-card-action="rearrange" ' +
+      'aria-label="重新排列：把手牌整理回整齊格子（目前依' +
+      (cardSortMode === "rank" ? "點數" : "花色") + '、' +
+      (cardSortDir === "rtl" ? "右至左" : "左至右") +
+      '），之後仍可手動拖曳堆疊">重新排列</button>' +
       '<span class="hand-drag-hint">' +
-      (manualArrange
-        ? "按住牌直接拖到任意位置，可任意堆疊（只影響你的畫面）"
-        : gt === "big2"
-          ? "拖曳分類（手機長按後拖，只影響你的畫面）"
-          : "拖曳自由整理（手機長按後拖，只影響你的畫面）") +
+      (gt === "big2"
+        ? "按住牌直接拖、任意堆疊；疊成一疊後長按任一張整疊選取（只影響你的畫面）"
+        : "按住牌直接拖到任意位置，可任意堆疊（只影響你的畫面）") +
       "</span></div>";
     var legalSevens = gt === "sevens" && myTurn
       ? sevensLegalMoves(card, handPlayer.hand) : [];
@@ -6870,9 +6819,10 @@ function renderCardBoard(){
       });
     }
     if (manualArrange){
-      /* 手動排列：one free canvas for the whole hand (牌區 trays are
-         an 自動排列 feature, restored when switching back). Cards
-         are absolutely positioned by layoutFreeHand after render. */
+      /* 手動排列（預設且唯一模式）：one free canvas for the whole
+         hand. Cards are absolutely positioned by layoutFreeHand
+         after render; 「重新排列」clears the positions so they
+         re-seed into the neat grid. */
       html += '<div class="card-hand hand-free" data-hand-free="1">';
       if (!handPlayer.hand.length)
         html += '<span class="card-empty">手牌出完了</span>';
@@ -7311,21 +7261,23 @@ function onCardBoardClick(e){
   if (actionBtn && !actionBtn.disabled){
     var action = actionBtn.getAttribute("data-card-action");
     if (action === "fill-ai"){ doFillAi(); return; }
-    if (action === "arrange-toggle"){
-      /* 自動排列／手動排列：切去手動先記下目前位置，牌還在原地；
-         切回自動恢復原本的排序與牌區，手動堆疊也留著，下次切
-         回手動還是原樣。只影響自己的畫面，永不同步。 */
-      if (cardArrangeMode === "manual"){
-        cardArrangeMode = "auto";
-        cardArrangeAnim = "auto";
-      } else {
-        var ainfo = currentDisplayedHandInfo();
-        if (ainfo) captureFreePositions(ainfo);
-        cardArrangeMode = "manual";
-        cardArrangeAnim = "manual";
-        setNotice("手動排列：按住牌直接拖到任意位置，可任意堆疊；" +
-          "點牌一樣選牌");
+    if (action === "rearrange"){
+      /* 重新排列：清掉手動位置（與舊的自訂順序），牌照目前
+         依點數／依花色與方向（預設右至左）整理回整齊格子；
+         選好的牌不動，之後仍可繼續手動拖、堆疊。只影響
+         自己的畫面，永不同步。 */
+      var rinfo = currentDisplayedHandInfo();
+      if (rinfo){
+        delete cardHandOrders[rinfo.key];
+        delete cardHandZones[rinfo.key];
+        delete cardHandFreePos[rinfo.key];
       }
+      setNotice("已重新排列：牌整理回整齊格子（依" +
+        (cardSortMode === "rank" ? "點數" : "花色") + "、" +
+        (cardSortDir === "rtl" ? "右至左" : "左至右") +
+        "），可繼續按住拖曳堆疊" +
+        (rinfo && rinfo.gt === "big2"
+          ? "，疊成一疊後長按任一張整疊選取" : ""));
       renderBoard();
       return;
     }
@@ -7491,11 +7443,14 @@ function onCardBoardClick(e){
    dragged between 牌區 trays (including into an empty zone).
    Alt+←/→ does the same from the keyboard, crossing zone
    boundaries at the ends.
-   手動排列：no long-press — press and move a few px and the card
+   手動排列：press and move a few px and the card
    (or the whole multi-selected group, keeping relative offsets)
    drags freely anywhere inside the hand area and can stack on top
    of other cards; the last card moved ends up on top. A tap still
-   selects/plays. Alt+arrow keys nudge instead. */
+   selects/plays. Holding still instead （長按， big2 only) selects
+   the whole stack （一疊） the pressed card belongs to — see
+   freePileIds/toggleFreePileSelection. Alt+arrow keys nudge,
+   Shift+Enter is the keyboard pile-select. */
 function handCardEls(){
   return Array.prototype.slice.call(
     document.querySelectorAll(".card-hand [data-hand-drag]"));
@@ -7511,6 +7466,102 @@ function clearDropMarks(){
   handZoneEls().forEach(function(el){
     el.classList.remove("zone-drop");
   });
+}
+/* 手動排列的「一疊」：跟被按的牌重疊夠多（橫、直都重疊牌面
+   約三成以上）的牌算同一疊，再沿著重疊關係連出去（扇形攤開
+   互相壓著的一串也算一疊）；只是邊角擦到、或整齊格子裡相鄰
+   的牌不算。回傳那一疊的 id（照畫面順序）。 */
+function freePileIds(container, startId){
+  if (!container) return [startId];
+  var rects = {};
+  Array.prototype.slice.call(
+    container.querySelectorAll("[data-hand-drag]")).forEach(function(el){
+    rects[Number(el.getAttribute("data-card-hand"))] = {
+      x:el.offsetLeft, y:el.offsetTop,
+      w:el.offsetWidth, h:el.offsetHeight
+    };
+  });
+  if (!rects[startId]) return [startId];
+  function stacked(a, b){
+    var overlapW = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+    var overlapH = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+    return overlapW >= Math.min(a.w, b.w) * 0.28 &&
+      overlapH >= Math.min(a.h, b.h) * 0.28;
+  }
+  var pile = {}, queue = [startId];
+  pile[startId] = true;
+  while (queue.length){
+    var cur = queue.pop();
+    Object.keys(rects).forEach(function(id){
+      id = Number(id);
+      if (!pile[id] && stacked(rects[cur], rects[id])){
+        pile[id] = true;
+        queue.push(id);
+      }
+    });
+  }
+  return Object.keys(rects).map(Number).filter(function(id){
+    return pile[id];
+  });
+}
+/* 長按一疊：整疊一起選（加進目前的選牌，可再點別的牌或長按
+   另一疊湊一手）；那一疊已經全選時再長按一次，整疊取消。
+   只有一張（沒疊）不處理，照一般點牌選／取消。 */
+function toggleFreePileSelection(info, container, id){
+  var pile = freePileIds(container, id).filter(function(x){
+    return info.hand.indexOf(x) !== -1;
+  });
+  if (pile.length < 2) return null;
+  var allSelected = pile.every(function(x){
+    return cardSelected.indexOf(x) !== -1;
+  });
+  if (allSelected){
+    cardSelected = cardSelected.filter(function(x){
+      return pile.indexOf(x) === -1;
+    });
+  } else {
+    pile.forEach(function(x){
+      if (cardSelected.indexOf(x) === -1) cardSelected.push(x);
+    });
+  }
+  return {pile:pile, selected:!allSelected};
+}
+function freePileNotice(res){
+  return res.selected
+    ? "已選這一疊 " + res.pile.length + " 張" +
+      (cardSelected.length > res.pile.length
+        ? "（共選 " + cardSelected.length + " 張）" : "") +
+      "，再長按一次取消整疊"
+    : "已取消這一疊 " + res.pile.length + " 張" +
+      (cardSelected.length
+        ? "（還選著 " + cardSelected.length + " 張）" : "");
+}
+/* 長按觸發當下手指還按著，不能 renderBoard（會把按住的牌換掉、
+   拖曳就斷了），先直接更新牌的選取樣式與「出牌」按鈕，
+   放開時 endCardDrag 再 renderBoard 對齊。之後若按住移動，
+   整疊照常一起拖（activateCardDrag 會用新的選牌算群組）。 */
+function onFreePileLongPress(){
+  var d = cardDrag;
+  if (!d || !d.manual || d.active || d.scrolling || d.pileToggled) return;
+  var info = currentDisplayedHandInfo();
+  if (!info || info.key !== d.key || info.gt !== "big2") return;
+  var res = toggleFreePileSelection(info, d.container, d.id);
+  if (!res) return;
+  d.pileToggled = true;
+  handCardEls().forEach(function(el){
+    el.classList.toggle("selected",
+      cardSelected.indexOf(
+        Number(el.getAttribute("data-card-hand"))) !== -1);
+  });
+  var playBtn = document.querySelector(
+    '[data-card-action="big2-play"]');
+  if (playBtn){
+    playBtn.disabled = !cardSelected.length;
+    playBtn.textContent = "出牌" +
+      (cardSelected.length ? "（" + cardSelected.length + " 張）" : "");
+  }
+  if (navigator.vibrate) navigator.vibrate(15);
+  setNotice(freePileNotice(res));
 }
 /* Where a card sits: {zone, pos} with pos counted among the
    non-moving cards of that zone (moveCardsToZone coords). */
@@ -7737,10 +7788,13 @@ function endCardDrag(commit){
         storeHandZones(d.key, next);
     }
   }
-  if (wasActive || d.scrolling)
+  if (wasActive || d.scrolling || d.pileToggled)
+    /* 長按整疊選取後放開：不要再讓 click 把最上面那張切換掉 */
     suppressCardClickUntil = Date.now() + 400;
+  var pileToggled = d.pileToggled;
   cardDrag = null;
-  if (wasActive) renderBoard(); /* also catches up deferred renders */
+  if (wasActive || pileToggled)
+    renderBoard(); /* also catches up deferred renders */
 }
 function onCardHandPointerDown(e){
   if (cardDrag) return;
@@ -7763,9 +7817,13 @@ function onCardHandPointerDown(e){
     container:freeEl, groupEls:null, startPos:null,
     startX:e.clientX, startY:e.clientY,
     lastX:e.clientX, lastY:e.clientY,
-    active:false, scrolling:false, timer:null
+    active:false, scrolling:false, timer:null, pileToggled:false
   };
-  if (!cardDrag.manual && cardDrag.pointerType === "touch")
+  if (cardDrag.manual && info.gt === "big2")
+    /* 手動排列大老二：按住不動長按（約 0.45 秒）整疊選取；
+       按住移動則照常立刻拖，不等長按 */
+    cardDrag.timer = setTimeout(onFreePileLongPress, 450);
+  else if (!cardDrag.manual && cardDrag.pointerType === "touch")
     cardDrag.timer = setTimeout(activateCardDrag, 240);
 }
 function onCardHandPointerMove(e){
@@ -7782,7 +7840,9 @@ function onCardHandPointerMove(e){
     scrollFromHandDrag(dx, dy);
   } else if (!d.active){
     if (d.manual && dist > 6){
-      /* 手動排列：按住移動就拖，不必長按（點一下仍是選牌） */
+      /* 手動排列：按住移動就拖，不必長按（點一下仍是選牌；
+         已經移動就不算長按整疊選取） */
+      if (d.timer){ clearTimeout(d.timer); d.timer = null; }
       activateCardDrag();
       if (cardDrag && cardDrag.active){
         e.preventDefault();
@@ -7815,6 +7875,26 @@ function onCardHandPointerCancel(e){
   endCardDrag(false);
 }
 function onCardHandKeyDown(e){
+  /* 手動排列大老二：Shift+Enter 是長按整疊選取的鍵盤版 */
+  if (e.shiftKey && e.key === "Enter" &&
+      cardArrangeMode === "manual"){
+    var pileEl = e.target.closest("[data-hand-drag]");
+    var pileInfo = pileEl && currentDisplayedHandInfo();
+    if (pileInfo && pileInfo.gt === "big2"){
+      var pileId = Number(pileEl.getAttribute("data-card-hand"));
+      var res = toggleFreePileSelection(pileInfo,
+        pileEl.closest(".hand-free"), pileId);
+      if (res){
+        e.preventDefault();
+        setNotice(freePileNotice(res));
+        renderBoard();
+        var againPile = document.querySelector(
+          '.card-hand [data-card-hand="' + pileId + '"]');
+        if (againPile) againPile.focus();
+        return;
+      }
+    }
+  }
   var arrows = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
   if (!e.altKey || arrows.indexOf(e.key) === -1) return;
   var el = e.target.closest("[data-hand-drag]");

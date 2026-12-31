@@ -538,6 +538,8 @@
   .chat-toggle.active{background:var(--gold);border-color:var(--gold);color:#3a2a08}
   .hand-drag-hint{font-weight:400;font-size:12.5px;color:var(--ink-dim)}
   .hand-hint-row{margin:0 2px 7px;line-height:1.5}
+  /* 中間那排拖曳說明也移到最下面（排序列之下），間距改在上方 */
+  .hand-hint-row.hand-hint-bottom{margin:8px 2px 0}
   .card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
   .card-actions .btn{flex:1 1 auto;min-height:48px}
   /* 大老二操作列：過在左、出牌在中間、提示在右；過與提示
@@ -6898,7 +6900,8 @@ function renderCardBoard(){
     var handDirClass = cardSortDir === "rtl" ? " rtl" : "";
     /* 原本中間那排按鈕（依點數／依花色左右滑動開關、方向、
        重新排列）移到最下面，手牌與操作列之後才接上；
-       大老二的清除選牌也放這一排。手牌上方只留拖曳提示行。 */
+       大老二的清除選牌也放這一排；中間那排拖曳說明同樣移到
+       最下面、接在排序列之後，手牌上方不再放說明。 */
     var sortAnimClass = cardSortAnim ? " anim-to-" + cardSortAnim : "";
     cardSortAnim = null;
     var manualArrange = cardArrangeMode === "manual";
@@ -6937,7 +6940,8 @@ function renderCardBoard(){
           '>清除</button>'
         : "") +
       "</div>";
-    html += '<div class="hand-hint-row hand-drag-hint">' +
+    /* 中間那排說明移到最下面：先存起來，排序列之後才接上 */
+    var handHintHtml = '<div class="hand-hint-row hand-drag-hint hand-hint-bottom">' +
       (gt === "big2"
         ? "拖曳堆疊・長按整疊選取・拖到上方集牌：跟牌集滿自動送，領出按「出牌」"
         : "按住牌直接拖到任意位置，可任意堆疊（只影響你的畫面）") +
@@ -7048,8 +7052,10 @@ function renderCardBoard(){
         (zoneCount >= 8 ? " disabled" : "") +
         '>＋ 增加牌區</button></div>';
     }
-    /* 原本中間那排（排序／方向／重新排列）移到最下面 */
+    /* 原本中間那排（排序／方向／重新排列）移到最下面，
+       中間那排拖曳說明接在它後面、是牌桌的最後一排 */
     html += sortRowHtml;
+    html += handHintHtml;
   }
   html += "</div>";
   el.innerHTML = html;

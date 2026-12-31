@@ -542,11 +542,15 @@
   .hand-hint-row.hand-hint-bottom{margin:8px 2px 0}
   .card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
   .card-actions .btn{flex:1 1 auto;min-height:48px}
-  /* 大老二操作列：過在左、出牌在中間、提示在右；過與提示
-     一樣大小（各佔 1fr），中間出牌稍寬好按。 */
+  /* 大老二送出列：過在左、出牌在中間、提示在右；過與提示
+     一樣大小（各佔 1fr），中間出牌稍寬好按。位置在公共牌區
+     下方、自己手牌上方，所以間距改在下方（跟手牌區隔開），
+     上方靠公共牌區自己的 margin-bottom。 */
   .card-actions.big2-actions{
     display:grid;grid-template-columns:1fr 1.4fr 1fr;flex-wrap:nowrap;
+    margin-top:0;margin-bottom:9px;
   }
+  body.expanded .card-actions.big2-actions{margin-top:0;margin-bottom:6px}
   .card-actions.big2-actions .btn{
     min-height:52px;padding-left:6px;padding-right:6px;white-space:nowrap;
   }
@@ -2598,7 +2602,7 @@ var GAME_META = {
       "順子最小 1-2-3-4-5、最大 2-3-4-5-6，大小依序 23456＞10-J-Q-K-A＞…＞3-4-5-6-7＞12345；沒有 J-Q-K-A-2、Q-K-A-2-3、K-A-2-3-4 這種排法。同點順比關鍵牌花色：23456 比 2 的花色、12345 比 5 的花色、10-J-Q-K-A 比 A 的花色，其餘比最大張花色。葫蘆比三張同點的點數，鐵支比四條點數，同花順的順子範圍與比法同順子。",
       "輪流出能壓過上一手的牌（同類別比大小，或出炸彈），或按「過」跳過。其他人都過（沒人壓得過）之後，那一手贏的人重新領出，這時可以改其他形式任意出；領出的人不能過，必須出牌。",
       "手牌出完的人依序得到名次，剩下最後一人就是最後一名；結算會列出所有人名次。",
-      "點手牌選牌（可多選），按中間的「出牌」打出（左邊是「過」、右邊是「提示」，過和提示一樣大小；依點數／依花色、方向、重新排列在最下面一排）；按「提示」會幫你選一手建議的牌。也可以用手指把牌拖到上方出牌區集牌：一張張拖、整組拖、或長按選好的一疊拖都可以。跟牌時該回合要出幾張已經確定（跟桌上同張數），集滿而且符合就自動送出，鐵支／同花順整組拖上去可以跨形式直接壓制；還沒集滿的牌先放在上方（點它可以拿回，集牌中點手牌也可以加入），集滿但不符合時不會出牌，會跳出「不符合」提示，拉過去的牌跳回原來的位置。領出是該回合第一次出牌，還不知道打算出幾張，所以拖上去的牌只先集在上方，湊好後要自己按「出牌」送出。",
+      "點手牌選牌（可多選），按送出列中間的「出牌」打出（送出列在公共牌區下方、自己手牌上方，左邊是「過」、右邊是「提示」，過和提示一樣大小；依點數／依花色、方向、重新排列在最下面一排）；按「提示」會幫你選一手建議的牌。也可以用手指把牌拖到上方出牌區集牌：一張張拖、整組拖、或長按選好的一疊拖都可以。跟牌時該回合要出幾張已經確定（跟桌上同張數），集滿而且符合就自動送出，鐵支／同花順整組拖上去可以跨形式直接壓制；還沒集滿的牌先放在上方（點它可以拿回，集牌中點手牌也可以加入），集滿但不符合時不會出牌，會跳出「不符合」提示，拉過去的牌跳回原來的位置。領出是該回合第一次出牌，還不知道打算出幾張，所以拖上去的牌只先集在上方，湊好後要自己按「出牌」送出。",
       "手牌預設就是手動排列：初始照依點數排、方向預設右至左排成格子（右上往左上排，排滿換到下一排也從右邊往左排，最後是右下到左下），依點數排照 A、2、3、4、5、6、7、8、9、10、J、Q、K 的順序。按住牌直接拖（不必長按，選好的多張整組一起拖）可移到任意位置、任意堆疊，例如把一組順子、一組鐵支先疊到一邊，零散牌放另一邊；還沒輪到你也能整理，只影響你自己的畫面、不會同步給別人，出牌後剩下的牌保持你排的位置，新的一局重置。把牌疊成一疊後，長按那一疊的任一張就會整疊選起來（再長按一次整疊取消；也可以長按另一疊或點別的牌加進來湊一手），選好直接按「出牌」。按「重新排列」把牌整理回整齊格子（照目前依點數／依花色與方向），之後仍可繼續手動拖；切換「依點數排／依花色排」或「方向：左至右／右至左」時也會先整理回格子。"
     ]},
   sevens: { name:"牌七", card:true, players:4,
@@ -6899,9 +6903,11 @@ function renderCardBoard(){
     var zoneCount = disp.zones.length;
     var handDirClass = cardSortDir === "rtl" ? " rtl" : "";
     /* 原本中間那排按鈕（依點數／依花色左右滑動開關、方向、
-       重新排列）移到最下面，手牌與操作列之後才接上；
+       重新排列）移到最下面，手牌之後才接上；
        大老二的清除選牌也放這一排；中間那排拖曳說明同樣移到
-       最下面、接在排序列之後，手牌上方不再放說明。 */
+       最下面、接在排序列之後，手牌上方不再放說明。
+       大老二送出列（過／出牌／提示）則放在公共牌區下方、
+       自己手牌上方（見下方 actionsHtml 的接法）。 */
     var sortAnimClass = cardSortAnim ? " anim-to-" + cardSortAnim : "";
     cardSortAnim = null;
     var manualArrange = cardArrangeMode === "manual";
@@ -6948,6 +6954,43 @@ function renderCardBoard(){
       "</div>";
     var legalSevens = gt === "sevens" && myTurn
       ? sevensLegalMoves(card, handPlayer.hand) : [];
+    /* 送出列先組好再決定接在哪：大老二接在手牌上方（公共牌區
+       下方、自己牌區上方），撿紅點／牌七維持接在手牌下方。
+       大老二過在左、出牌在中、提示在右，過與提示一樣大小
+       （.big2-actions 的 1fr／1.4fr／1fr）。 */
+    var actionsHtml = "";
+    if (state.phase === "playing" && myTurn){
+      actionsHtml += '<div class="card-actions' +
+        (gt === "big2" ? " big2-actions" : "") + '">';
+      if (gt === "fishing" && card.stage === "hand"){
+        actionsHtml += '<button type="button" class="btn primary" ' +
+          'data-card-action="fish-discard"' +
+          (fishingSel.hand === null ? " disabled" : "") +
+          ">打到桌上（不配對）</button>" +
+          '<button type="button" class="btn" data-card-action="hint">提示</button>';
+      } else if (gt === "fishing" && card.stage === "draw"){
+        actionsHtml += '<button type="button" class="btn primary" ' +
+          'data-card-action="fish-draw-place">放到桌上</button>';
+      } else if (gt === "big2"){
+        /* 出牌送的是拖上去集著的牌（沒有集牌才送點選的牌） */
+        var playCount = staged.length || cardSelected.length;
+        actionsHtml += '<button type="button" class="btn" ' +
+          'data-card-action="big2-pass"' +
+          (card.trick ? "" : " disabled") + ">過</button>" +
+          '<button type="button" class="btn primary" ' +
+          'data-card-action="big2-play"' +
+          (playCount ? "" : " disabled") + ">出牌" +
+          (playCount ? "（" + playCount + " 張）" : "") +
+          "</button>" +
+          '<button type="button" class="btn" data-card-action="hint">提示</button>';
+      } else if (gt === "sevens" && !legalSevens.length){
+        actionsHtml += '<button type="button" class="btn primary" ' +
+          'data-card-action="sevens-cover"' +
+          (cardSelected.length ? "" : " disabled") + ">蓋這張（扣分）</button>" +
+          '<button type="button" class="btn" data-card-action="hint">提示</button>';
+      }
+      actionsHtml += "</div>";
+    }
     function handCardHtml(id){
       var isStaged = gt === "big2" && staged.indexOf(id) !== -1;
       var selected = gt === "fishing"
@@ -6966,6 +7009,8 @@ function renderCardBoard(){
           legalSevens.indexOf(id) === -1
       });
     }
+    /* 大老二送出列：公共牌區下方、自己手牌上方 */
+    if (gt === "big2") html += actionsHtml;
     if (manualArrange){
       /* 手動排列（預設且唯一模式）：one free canvas for the whole
          hand. Cards are absolutely positioned by layoutFreeHand
@@ -7011,40 +7056,8 @@ function renderCardBoard(){
       disp.ids.forEach(function(id){ html += handCardHtml(id); });
       html += "</div>";
     }
-    /* action buttons：大老二過在左、出牌在中、提示在右，
-       過與提示一樣大小（.big2-actions 的 1fr／1.4fr／1fr） */
-    if (state.phase === "playing" && myTurn){
-      html += '<div class="card-actions' +
-        (gt === "big2" ? " big2-actions" : "") + '">';
-      if (gt === "fishing" && card.stage === "hand"){
-        html += '<button type="button" class="btn primary" ' +
-          'data-card-action="fish-discard"' +
-          (fishingSel.hand === null ? " disabled" : "") +
-          ">打到桌上（不配對）</button>" +
-          '<button type="button" class="btn" data-card-action="hint">提示</button>';
-      } else if (gt === "fishing" && card.stage === "draw"){
-        html += '<button type="button" class="btn primary" ' +
-          'data-card-action="fish-draw-place">放到桌上</button>';
-      } else if (gt === "big2"){
-        /* 出牌送的是拖上去集著的牌（沒有集牌才送點選的牌） */
-        var playCount = staged.length || cardSelected.length;
-        html += '<button type="button" class="btn" ' +
-          'data-card-action="big2-pass"' +
-          (card.trick ? "" : " disabled") + ">過</button>" +
-          '<button type="button" class="btn primary" ' +
-          'data-card-action="big2-play"' +
-          (playCount ? "" : " disabled") + ">出牌" +
-          (playCount ? "（" + playCount + " 張）" : "") +
-          "</button>" +
-          '<button type="button" class="btn" data-card-action="hint">提示</button>';
-      } else if (gt === "sevens" && !legalSevens.length){
-        html += '<button type="button" class="btn primary" ' +
-          'data-card-action="sevens-cover"' +
-          (cardSelected.length ? "" : " disabled") + ">蓋這張（扣分）</button>" +
-          '<button type="button" class="btn" data-card-action="hint">提示</button>';
-      }
-      html += "</div>";
-    }
+    /* 撿紅點／牌七的送出列維持在手牌下方；大老二已接在手牌上方 */
+    if (gt !== "big2") html += actionsHtml;
     if (gt === "big2" && !manualArrange){
       html += '<div class="add-zone-row">' +
         '<button type="button" class="chat-toggle add-zone" ' +

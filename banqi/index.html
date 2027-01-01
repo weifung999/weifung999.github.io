@@ -1344,6 +1344,41 @@
   body[data-game="big2"] .last-action,body[data-game="big2"] .rule-bar,
   body[data-game="mahjong"] .players,body[data-game="mahjong"] .status,
   body[data-game="mahjong"] .last-action,body[data-game="mahjong"] .rule-bar{display:none}
+  /* 跳棋：棋盤上方整塊省略——回合提示（.status）、說明文字
+     （.last-action）、「跳棋目標」卡（.rule-bar）；上下兩列
+     「進陣地」圓點進度列在 renderTrays 直接隱藏。頂部玩家
+     資訊磚保留（磚內仍有進陣地 x/15 與輪到他）。 */
+  body[data-game="checkers"] .status,
+  body[data-game="checkers"] .last-action,
+  body[data-game="checkers"] .rule-bar{display:none}
+  /* 例外：等對手加入／已分勝負時，狀態行回來顯示那一句結果 */
+  body[data-game="checkers"][data-phase="waiting"] .status,
+  body[data-game="checkers"][data-phase="finished"] .status{display:block}
+  /* 頂列「離開遊戲」：緊接 AI 難度右邊，每個遊戲都有，
+     按下回主選單（連線時離開房間）；底部「離開房間」保留。 */
+  .room-bar .leave-game-btn{min-height:38px;white-space:nowrap;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    font-size:14px;font-weight:600;padding:5px 14px}
+  @media (max-width:380px){
+    .room-bar .leave-game-btn{font-size:13.5px;padding:5px 10px}
+  }
+  /* 手機寬度：背景＋AI難度＋離開遊戲＋放大橫式四顆擠同一行 */
+  @media (max-width:520px){
+    .room-bar{gap:5px}
+    .room-bar .theme-toggle{font-size:13px;padding:5px 8px 5px 7px;gap:4px}
+    .room-bar .diff-toggle{font-size:13px;padding:5px 8px;gap:4px}
+    .room-bar .leave-game-btn{font-size:13px;padding:5px 9px}
+    .room-bar .expand-btn{font-size:13px;padding:6px 9px}
+  }
+  /* 跳棋棋盤正上方的「換對方下」：結束自己回合換對方下，
+     連跳中途也可按；輪到對方／AI 時停用（不隱藏，版面不跳）。 */
+  .checkers-pass-row{order:6;display:flex;justify-content:center;margin:2px 0 8px}
+  .checkers-pass-row.hidden{display:none!important}
+  .checkers-pass-btn{min-height:42px;padding:7px 26px;font-size:16px;white-space:nowrap}
+  body.expanded .checkers-pass-row{
+    position:absolute;top:6px;left:50%;transform:translateX(-50%);
+    z-index:6;margin:0;
+  }
   .lobby-card{padding:14px;border-radius:24px}
   .field label{margin-bottom:4px}
   .game-group{margin-bottom:7px}
@@ -1740,6 +1775,7 @@
    <div class="room-layout">
     <div class="board-col">
       <div class="tray" id="trayTop"></div>
+      <div class="checkers-pass-row hidden" id="checkersPassRow"><button class="btn primary checkers-pass-btn" id="checkersPassBtn" type="button">換對方下</button></div>
       <div class="board-wrap game-board-wrap" id="anqiWrap"><div class="board" id="board" role="grid" aria-label="暗棋棋盤"></div></div>
       <div class="board-wrap game-board-wrap hidden" id="gomokuWrap"><div class="gomoku-board"><div class="gomoku-grid" id="gomokuBoard" role="grid" aria-label="五子棋棋盤"></div></div></div>
       <div class="board-wrap game-board-wrap hidden" id="checkersWrap"><div class="checkers-board" id="checkersBoard" role="grid" aria-label="跳棋棋盤"></div></div>
@@ -1775,6 +1811,7 @@
             <button type="button" class="diff-pick" data-diff-pick="expert" aria-pressed="false">大師</button>
           </div>
         </div>
+        <button class="btn small leave-game-btn" id="leaveGameBtn" type="button">離開遊戲</button>
         <button class="btn small expand-btn" id="expandBtn" type="button" aria-pressed="false">⤢ 放大橫式</button>
         <div class="room-meta hidden" id="roomMeta">
           <span class="room-code" id="roomCodeLabel">房號<b id="roomCodeText">----</b></span>
@@ -2571,7 +2608,7 @@ var GAME_META = {
       "六角星盤共 121 個洞，紅方在下方陣地、綠方在上方陣地，每邊三角形營區 15 個洞、各 15 顆棋，房主執紅先行。",
       "輪流移動自己的一顆棋：走到相鄰的空洞（六個方向都可以）。",
       "也可以跳：沿六個方向之一，跨過緊鄰在旁邊的一顆棋（不分顏色），落到它正後方緊鄰的空洞。只能跨緊鄰的棋：前方隔著空洞才有棋、或棋的正後方不是空洞，都不能跳過去（沒有隔空遠跳）。",
-      "跳完一步後若旁邊又有棋可跨，就接續跨下一個，同一回合連續連跳：畫面只會亮起下一步合法的落點，點下去就繼續跳；不想再跳就按「結束回合」停下。連跳中只能動正在跳的那顆棋，也不能改走相鄰空位，也不能跳回這回合已經停過的洞。",
+      "跳完一步後若旁邊又有棋可跨，就接續跨下一個，同一回合連續連跳：畫面只會亮起下一步合法的落點，點下去就繼續跳；不想再跳就按棋盤上方的「換對方下」停下（還沒走時也可以直接按它，跳過這一回合換對方下）。連跳中只能動正在跳的那顆棋，也不能改走相鄰空位，也不能跳回這回合已經停過的洞。",
       "前方沒有棋可跳、或被連續兩顆棋擋住去路時，那個方向就跳不過去；不能落在有棋的洞，也不能吃掉被跳過的棋。",
       "誰先把自己的 15 顆棋全部送進對面陣地（對方的起始三角形）就獲勝。",
       "悔棋：按「悔棋」回到自己上一手之前（對方已回應就連同對方那手一起退，對方還沒走就只退自己那手）。連線時要對方同意（對方畫面會跳同意／拒絕）；同機雙人與跟 AI 玩直接退。次數不限，可以連續按悔棋，一步一步往回退，直到開局為止（連線時每一次都要對方同意）。求和與重新開局也要對方同意；認輸立刻判負。"
@@ -3477,6 +3514,35 @@ function doEndCheckersChain(){
     draft.drawOffer = null; draft.restartOffer = null;
     draft.turn = otherSeat(seat);
     return {changed:true, sound:"move", notice:""};
+  });
+}
+/* 「換對方下」above the checkers board: end my turn and pass to the
+   opponent. Mid-連跳 it stops the chain (same as 「結束回合」);
+   before moving it simply skips this turn. Goes through mutate, so
+   online it syncs to the opponent, local two-player just swaps, and
+   against the AI the turn passing to B schedules the AI move. */
+function doCheckersPass(){
+  if (!state || gameTypeOf(state) !== "checkers") return;
+  if (!canActNow()){
+    setNotice(state.phase === "finished"
+      ? "這一局結束了，按「重新開局」再來一局"
+      : state.phase === "waiting" ? "等對手加入後就能開始"
+      : mode === "ai" && state.turn === "B" ? "AI 思考中…"
+      : "還沒輪到你，等對方走完");
+    return;
+  }
+  if (checkersChainOf(state)){ doEndCheckersChain(); return; }
+  var seat = actorSeatForAction();
+  mutate(function(draft){
+    if (draft.phase !== "playing" || draft.turn !== seat)
+      return {changed:false, notice:"還沒輪到你"};
+    draft.checkersChain = null;
+    draft.moveCount++; /* passing counts as a move, so 悔棋 can undo it */
+    draft.lastAction = draft.seats[seat].name + " 換對方下，換 " +
+      draft.seats[otherSeat(seat)].name + " 下";
+    draft.drawOffer = null; draft.restartOffer = null;
+    draft.turn = otherSeat(seat);
+    return {changed:true, sound:"move", sys:draft.lastAction};
   });
 }
 /* The 「結束回合」 buttons serve anqi 連吃 and checkers 連跳 alike. */
@@ -10185,18 +10251,7 @@ function renderStatus(){
 function trayHtml(seat){
   if (!state || !state.seats[seat]) return "";
   var gt = gameTypeOf(state);
-  if (gt === "checkers"){
-    var s = state.seats[seat];
-    var prog = s.color ? checkersProgress(state.board, s.color) : 0;
-    var dots = "";
-    for (var i = 0; i < 15; i++)
-      dots += '<span style="width:17px;height:17px;border-radius:50%;display:inline-block;opacity:' +
-        (i < prog ? "1" : ".25") + ";background:" +
-        (s.color === "green" ? "#1e7d46" : "#c0271b") +
-        ';box-shadow:inset -2px -3px 4px rgba(0,0,0,.3)"></span>';
-    return '<span class="tray-label">' + esc(s.name) + " 進陣地 " + prog +
-      '/15</span><span class="tray-pieces">' + dots + "</span>";
-  }
+  if (gt === "checkers") return ""; /* 進陣地圓點列已刪，磚內仍有 x/15 */
   if (gt === "gomoku") return "";
   if (gt === "chess" || gt === "xiangqi"){
     var capVals = gt === "chess" ? CHESS_VAL : XQ_VAL;
@@ -10246,6 +10301,7 @@ function renderTrays(){
   var top = document.getElementById("trayTop");
   var bottom = document.getElementById("trayBottom");
   var hideTrays = !state || gameTypeOf(state) === "gomoku" ||
+    gameTypeOf(state) === "checkers" ||
     !!GAME_META[gameTypeOf(state)].card;
   top.classList.toggle("hidden", hideTrays);
   bottom.classList.toggle("hidden", hideTrays);
@@ -10260,6 +10316,7 @@ function renderTrays(){
 function renderBoard(){
   var gt = state ? gameTypeOf(state) : selectedGame;
   document.body.setAttribute("data-game", gt);
+  document.body.setAttribute("data-phase", state ? state.phase : "");
   document.getElementById("anqiWrap").classList.toggle("hidden", gt !== "anqi");
   document.getElementById("gomokuWrap").classList.toggle("hidden", gt !== "gomoku");
   document.getElementById("checkersWrap").classList.toggle("hidden", gt !== "checkers");
@@ -10612,9 +10669,9 @@ function renderRuleBar(){
     return;
   }
   if (gt === "checkers"){
-    bar.innerHTML = '<div class="rule-label"><b>跳棋目標</b>' +
-      "<small>15 顆全部進對面陣地獲勝；跨過緊鄰的一顆棋落到它正後方，跳完可接續跨下一個連跳，或按結束回合</small></div>" +
-      '<span class="color-badge red">紅方先行</span>';
+    /* 「跳棋目標」卡已刪，規則列整個隱藏
+       （CSS body[data-game="checkers"] .rule-bar） */
+    bar.innerHTML = "";
     return;
   }
   if (gt === "chess" || gt === "xiangqi"){
@@ -10700,6 +10757,17 @@ function renderControls(){
   document.getElementById("soundBtn").textContent = "聲音：" + (soundOn ? "開" : "關");
   renderRuleBar();
   renderChainBar();
+  renderCheckersPass();
+}
+/* 「換對方下」只在跳棋出現（棋盤正上方）；輪到自己才可按，
+   輪到對方／AI、等待加入、已結束或觀戰時停用。 */
+function renderCheckersPass(){
+  var row = document.getElementById("checkersPassRow");
+  var btn = document.getElementById("checkersPassBtn");
+  if (!row || !btn) return;
+  var show = !!state && gameTypeOf(state) === "checkers";
+  row.classList.toggle("hidden", !show);
+  btn.disabled = !(show && canActNow());
 }
 function renderChat(scrollToBottom){
   var box = document.getElementById("chatMsgs");
@@ -11229,6 +11297,8 @@ document.getElementById("soundBtn").addEventListener("click", function(){
   if (soundOn) playMoveSound("move");
 });
 document.getElementById("leaveBtn").addEventListener("click", leaveRoom);
+document.getElementById("leaveGameBtn").addEventListener("click", leaveRoom);
+document.getElementById("checkersPassBtn").addEventListener("click", doCheckersPass);
 document.getElementById("statsResetBtn").addEventListener("click", resetGameStats);
 document.getElementById("copyCodeBtn").addEventListener("click", function(){
   var btn = this;

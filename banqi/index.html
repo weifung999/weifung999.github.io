@@ -349,6 +349,62 @@
   .gcell.last .stone::after{content:"";position:absolute;inset:36%;border-radius:50%;background:var(--gold);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
   .gcell.win .stone{box-shadow:0 0 0 3px var(--danger),0 2px 6px rgba(60,35,5,.55)}
 
+  /* ---------- weiqi (go) 9/13/19 路，路數由 --go-* 變數切換 ---------- */
+  .go-board{
+    position:relative;width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;
+    background:linear-gradient(145deg,#e9c088,#d3a05f);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .go-board::before{
+    content:"";position:absolute;inset:var(--go-inset,5.5556%);pointer-events:none;
+    background-image:
+      linear-gradient(to right, rgba(110,70,30,.9) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(110,70,30,.9) 1px, transparent 1px);
+    background-size:calc((100% - 1px)/var(--go-lines,8)) calc((100% - 1px)/var(--go-lines,8));
+  }
+  .go-board::after{
+    content:"";position:absolute;inset:var(--go-inset,5.5556%);pointer-events:none;
+    background-image:
+      radial-gradient(circle at var(--go-s1,25%) var(--go-s1,25%), #7d5226 0 3.5px, transparent 4.5px),
+      radial-gradient(circle at 50% var(--go-s1,25%), #7d5226 0 3.5px, transparent 4.5px),
+      radial-gradient(circle at var(--go-s3,75%) var(--go-s1,25%), #7d5226 0 3.5px, transparent 4.5px),
+      radial-gradient(circle at var(--go-s1,25%) 50%, #7d5226 0 3.5px, transparent 4.5px),
+      radial-gradient(circle at 50% 50%, #7d5226 0 3.5px, transparent 4.5px),
+      radial-gradient(circle at var(--go-s3,75%) 50%, #7d5226 0 3.5px, transparent 4.5px),
+      radial-gradient(circle at var(--go-s1,25%) var(--go-s3,75%), #7d5226 0 3.5px, transparent 4.5px),
+      radial-gradient(circle at 50% var(--go-s3,75%), #7d5226 0 3.5px, transparent 4.5px),
+      radial-gradient(circle at var(--go-s3,75%) var(--go-s3,75%), #7d5226 0 3.5px, transparent 4.5px);
+  }
+  .go-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--go-n,9),1fr);grid-template-rows:repeat(var(--go-n,9),1fr);z-index:1}
+  .go-cell{display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;position:relative}
+  .go-cell .stone{width:94%;height:94%}
+  .go-cell.last .stone::after{content:"";position:absolute;inset:37%;border-radius:50%;background:var(--gold);box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+  .go-cell.ko::after{content:"";position:absolute;inset:24%;border:2px solid var(--danger);border-radius:3px;pointer-events:none}
+  @media (hover:hover){
+    .go-grid.can-act .go-cell:empty:hover::after{
+      content:"";width:88%;height:88%;border-radius:50%;opacity:.45;pointer-events:none;
+    }
+    .go-grid.can-act.turn-black .go-cell:empty:hover::after{background:radial-gradient(circle at 35% 30%,#6b6259,#26221d 60%,#0d0b09)}
+    .go-grid.can-act.turn-white .go-cell:empty:hover::after{background:radial-gradient(circle at 35% 30%,#ffffff,#f4ecd9 60%,#cfc3a5)}
+  }
+  /* lobby / widget go icon: mini board with a black and a white stone */
+  .go-icon{
+    width:28px;height:28px;border-radius:5px;position:relative;flex:0 0 auto;
+    background:linear-gradient(145deg,#e9c088,#d3a05f);
+    box-shadow:0 2px 5px rgba(60,35,5,.4), inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  .go-icon::before{
+    content:"";position:absolute;inset:4px;pointer-events:none;
+    background-image:
+      linear-gradient(to right, rgba(110,70,30,.85) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(110,70,30,.85) 1px, transparent 1px);
+    background-size:calc((100% - 1px)/2) calc((100% - 1px)/2);
+  }
+  .go-icon i{position:absolute;width:11px;height:11px;border-radius:50%;box-shadow:0 1px 3px rgba(60,35,5,.55)}
+  .go-icon .gb{left:2.5px;top:2.5px;background:radial-gradient(circle at 35% 30%,#6b6259,#26221d 65%)}
+  .go-icon .gw{right:2.5px;bottom:2.5px;background:radial-gradient(circle at 35% 30%,#ffffff,#e8dcbc 70%)}
+  html[data-hatch-size="large"] .w-icon .go-icon{width:32px;height:32px}
+
   /* ---------- chinese checkers ---------- */
   .checkers-board{
     position:relative;width:100%;aspect-ratio:22.4/25.6;border-radius:8px;overflow:hidden;
@@ -729,16 +785,19 @@
   body.expanded .last-action,body.expanded .chain-bar,
   body.expanded details.rules,body.expanded .foot-note{display:none}
   body.expanded .board-wrap{padding:6px}
-  body[data-game="anqi"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 62px)*2));width:min(100cqw,calc((100cqh - 20px)*2))}
-  body[data-game="gomoku"].expanded .game-board-wrap{width:min(100%,calc(var(--stage-h) - 62px));width:min(100cqw,calc(100cqh - 20px))}
-  body[data-game="checkers"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 62px)*0.875));width:min(100cqw,calc((100cqh - 20px)*0.875))}
-  body[data-game="chess"].expanded .game-board-wrap{width:min(100%,calc(var(--stage-h) - 62px));width:min(100cqw,calc(100cqh - 20px))}
-  body[data-game="xiangqi"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 62px)*0.9));width:min(100cqw,calc((100cqh - 20px)*0.9))}
+  /* 棋盤上方有一列橫排快捷按鈕（再一盤／離開／悔棋），棋盤在
+     按鈕列下方剩下的空間置中，高度扣掉按鈕列約 62px。 */
+  body[data-game="anqi"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 124px)*2));width:min(100cqw,calc((100cqh - 66px)*2))}
+  body[data-game="gomoku"].expanded .game-board-wrap,
+  body[data-game="go"].expanded .game-board-wrap{width:min(100%,calc(var(--stage-h) - 124px));width:min(100cqw,calc(100cqh - 66px))}
+  body[data-game="checkers"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 124px)*0.875));width:min(100cqw,calc((100cqh - 66px)*0.875))}
+  body[data-game="chess"].expanded .game-board-wrap{width:min(100%,calc(var(--stage-h) - 124px));width:min(100cqw,calc(100cqh - 66px))}
+  body[data-game="xiangqi"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 124px)*0.9));width:min(100cqw,calc((100cqh - 66px)*0.9))}
   body[data-game="fishing"].expanded .game-board-wrap,
   body[data-game="big2"].expanded .game-board-wrap,
   body[data-game="mahjong"].expanded .game-board-wrap,
   body[data-game="sevens"].expanded .game-board-wrap{
-    width:min(100cqw,1020px);height:calc(100cqh - 10px);padding:5px;
+    width:min(100cqw,1020px);height:calc(100cqh - 62px);padding:5px;
   }
 
   /* ---------- anqi chain-capture reveal (2s display sequence) ----------
@@ -1557,18 +1616,18 @@
   }
   body.expanded[data-game="anqi"] .rule-bar{margin:0;padding:0}
 
-  /* ---- 放大橫式快捷按鈕：棋盤左邊空白處直排三顆
-     「再一盤／離開／悔棋」，不擋棋盤與棋子（棋盤在剩下的
-     空間置中，寬度不夠時自動縮一點）。一般模式不顯示，
-     維持原本的按鈕列；牌類沒有悔棋，那顆在 renderControls
-     隱藏。 ---- */
+  /* ---- 放大橫式快捷按鈕：棋盤上方空白處橫排三顆
+     「再一盤／離開／悔棋」置中，利用上方空間，不擋棋盤與
+     棋子（棋盤在按鈕列下方剩下的空間置中，高度不夠時自動
+     縮一點）。一般模式不顯示，維持原本的按鈕列；牌類沒有
+     悔棋，那顆在 renderControls 隱藏。 ---- */
   .expanded-actions{display:none}
   body.expanded .expanded-actions{
-    display:flex;flex-direction:column;justify-content:center;gap:10px;
-    flex:0 0 auto;padding:0 2px 0 6px;z-index:6;
+    display:flex;flex-direction:row;justify-content:center;align-items:center;
+    gap:10px;flex:0 0 auto;width:100%;padding:2px 6px 0;z-index:6;
   }
   .expanded-actions .ea-btn{
-    min-width:76px;min-height:54px;padding:8px 10px;border-radius:16px;
+    min-width:96px;min-height:46px;padding:8px 14px;border-radius:16px;
     border:1px solid var(--line);background:var(--surface);color:var(--accent);
     font-size:16.5px;font-weight:700;cursor:pointer;white-space:nowrap;
     box-shadow:var(--shadow-sm);-webkit-tap-highlight-color:transparent;
@@ -1582,13 +1641,13 @@
   .expanded-actions .ea-btn:active{transform:scale(.96)}
   .expanded-actions .ea-btn:disabled{opacity:.45;cursor:default}
   .expanded-actions .ea-btn:disabled:active{transform:none}
-  body.expanded .board-col{gap:6px}
+  body.expanded .board-col{flex-direction:column;gap:6px}
   body.expanded .board-col .game-board-wrap{flex:0 1 auto;min-width:0}
-  /* 提示／橫幅置中在棋盤區（扣掉左邊按鈕欄），不壓到按鈕 */
-  body.expanded .notice{left:calc(50% + 43px);max-width:calc(94% - 86px)}
-  body.expanded #bannerSlot{left:calc(50% + 43px);width:min(calc(94% - 86px),520px)}
+  /* 提示／橫幅置中在棋盤區底部，不壓到上方按鈕列 */
+  body.expanded .notice{left:50%;max-width:94%}
+  body.expanded #bannerSlot{left:50%;width:min(94%,520px)}
 
-  /* ---- 桌面小工具（widget）：帥／將棋子＋八種遊戲一覽，
+  /* ---- 桌面小工具（widget）：帥／將棋子＋十種遊戲一覽，
      點一下開啟暗棋對戰。底色透明、用宿主的淺／深色表面，
      不跟大廳的背景主題走。 ---- */
   #widget{display:none}
@@ -1643,7 +1702,7 @@
   html[data-hatch-size="watch_round"] .w-title{font-size:20px;line-height:26px}
   html[data-hatch-size="watch_round"] .w-sub{font-size:12px;line-height:16px}
 
-  /* 大尺寸：標題在上，八種遊戲兩欄排開，底部對戰方式 */
+  /* 大尺寸：標題在上，十種遊戲兩欄排開，底部對戰方式 */
   html[data-hatch-size="large"] #widget{flex-direction:column;align-items:stretch;
     justify-content:center;gap:12px;padding:18px 24px 14px}
   html[data-hatch-size="large"] .w-head{flex-direction:row;align-items:center;gap:14px}
@@ -1679,6 +1738,7 @@
     <div class="w-game"><span class="w-icon"><span class="dot-icon black"></span><span class="dot-icon white"></span></span>五子棋</div>
     <div class="w-game"><span class="w-icon"><span class="chess-icon">♞</span></span>西洋棋</div>
     <div class="w-game"><span class="w-icon"><span class="mini-disc red">車</span><span class="mini-disc black">馬</span></span>象棋</div>
+    <div class="w-game"><span class="w-icon"><span class="go-icon"><i class="gb"></i><i class="gw"></i></span></span>圍棋</div>
     <div class="w-game"><span class="w-icon"><span class="playing-card-icon">2♠</span><span class="playing-card-icon red">A♥</span></span>大老二</div>
     <div class="w-game"><span class="w-icon"><span class="playing-card-icon red">A♥</span><span class="playing-card-icon">9♠</span></span>撿紅點</div>
     <div class="w-game"><span class="w-icon"><span class="playing-card-icon">7♠</span><span class="playing-card-icon red">7♥</span></span>牌七</div>
@@ -1728,6 +1788,10 @@
             <span class="game-icon"><span class="mini-disc red">車</span><span class="mini-disc black">馬</span></span>
             <b>象棋</b>
           </button>
+          <button type="button" class="game-option" data-game="go" aria-pressed="false">
+            <span class="game-icon"><span class="go-icon"><i class="gb"></i><i class="gw"></i></span></span>
+            <b>圍棋</b>
+          </button>
           </div>
          </div>
          <div class="game-group">
@@ -1758,6 +1822,14 @@
         <div class="segmented" id="big2PlayersSeg" role="group" aria-label="大老二玩家人數">
           <button type="button" data-players="3" aria-pressed="false">3 人</button>
           <button type="button" data-players="4" class="active" aria-pressed="true">4 人</button>
+        </div>
+      </div>
+      <div class="first-row hidden" id="goSizeRow">
+        <span>棋盤</span>
+        <div class="segmented" id="goSizeSeg" role="group" aria-label="圍棋棋盤大小">
+          <button type="button" data-gosize="9" class="active" aria-pressed="true">9 路</button>
+          <button type="button" data-gosize="13" aria-pressed="false">13 路</button>
+          <button type="button" data-gosize="19" aria-pressed="false">19 路</button>
         </div>
       </div>
       <div class="first-row hidden" id="gomokuFirstRow">
@@ -1844,6 +1916,7 @@
       <div class="tray" id="trayTop"></div>
       <div class="board-wrap game-board-wrap" id="anqiWrap"><div class="board" id="board" role="grid" aria-label="暗棋棋盤"></div></div>
       <div class="board-wrap game-board-wrap hidden" id="gomokuWrap"><div class="gomoku-board"><div class="gomoku-grid" id="gomokuBoard" role="grid" aria-label="五子棋棋盤"></div></div></div>
+      <div class="board-wrap game-board-wrap hidden" id="goWrap"><div class="go-board"><div class="go-grid" id="goBoard" role="grid" aria-label="圍棋棋盤"></div></div></div>
       <div class="board-wrap game-board-wrap hidden" id="checkersWrap"><div class="checkers-board" id="checkersBoard" role="grid" aria-label="跳棋棋盤"></div><button class="checkers-pass-btn hidden" id="checkersPassBtn" type="button">換對方下</button></div>
       <div class="board-wrap game-board-wrap hidden" id="chessWrap"><div class="chess-board" id="chessBoard" role="grid" aria-label="西洋棋棋盤"></div></div>
       <div class="board-wrap game-board-wrap hidden" id="xiangqiWrap"><div class="xiangqi-board" id="xiangqiBoard" role="grid" aria-label="象棋棋盤"></div></div>
@@ -2204,6 +2277,10 @@ function freshGame(seatA, epoch, gameType, opts){
     chain:null,           /* anqi: {seat, idx, count} while a 連吃 is in progress */
     checkersChain:null,   /* checkers: {seat, idx, jumps, path} while 連跳 is in progress */
     gomokuFirst: opts.gomokuFirst === "white" ? "white" : "black",
+    goSize: [9,13,19].indexOf(opts.goSize) !== -1 ? opts.goSize : 9,
+    goCaptured:{A:0, B:0}, /* go: stones each seat has captured */
+    goPasses:0,            /* go: consecutive passes (2 = score) */
+    goKo:null,             /* go: point banned by simple ko, or null */
     big2Players: opts.big2Players === 3 ? 3 : 4, /* 大老二 3|4 人 */
     winLine:null,         /* gomoku: winning five indices */
     castling:"KQkq", enPassant:null, halfmoveClock:0, /* chess */
@@ -2224,7 +2301,14 @@ function initGameBoard(g, first){
   g.undoOffer = null; g.undoStack = []; g.undoCooldownSeat = null;
   g.chain = null; g.checkersChain = null; g.winLine = null;
   g.lastMove = null; g.moveCount = 0;
-  if (gt === "gomoku"){
+  if (gt === "go"){
+    g.board = [];
+    for (var gi = 0; gi < g.goSize * g.goSize; gi++) g.board.push(null);
+    if (g.seats.A) g.seats.A.color = "black";
+    if (g.seats.B) g.seats.B.color = "white";
+    g.goCaptured = {A:0, B:0}; g.goPasses = 0; g.goKo = null;
+    g.starter = "A"; /* 黑先 */
+  } else if (gt === "gomoku"){
     g.board = [];
     for (var i = 0; i < GOMOKU_SIZE * GOMOKU_SIZE; i++) g.board.push(null);
     if (g.seats.A) g.seats.A.color = "black";
@@ -2265,6 +2349,9 @@ function initGameBoard(g, first){
 }
 function gameStartText(g){
   var gt = gameTypeOf(g);
+  if (gt === "go")
+    return "新的一局圍棋 " + g.goSize + " 路，由 " + seatLabel(g.turn, g) +
+      " 執黑先下，中國規則數子、黑貼 3 又 3/4 子，雙方連續停一手後數子";
   if (gt === "gomoku")
     return "新的一局，" + (g.gomokuFirst === "white" ? "白棋先" : "黑棋先") +
       "，由 " + seatLabel(g.turn, g) + " 先下";
@@ -2304,13 +2391,15 @@ function isValidState(s){
   if (!s || s.v !== 1 || typeof s.rev !== "number" || !Array.isArray(s.board) || !s.seats)
     return false;
   var gt = s.gameType === undefined ? "anqi" : s.gameType; /* old rooms: anqi */
-  var expected = gt === "gomoku" ? GOMOKU_SIZE * GOMOKU_SIZE :
+  var expected = gt === "go"
+    ? ([9,13,19].indexOf(s.goSize) !== -1 ? s.goSize * s.goSize : -1) :
+    gt === "gomoku" ? GOMOKU_SIZE * GOMOKU_SIZE :
     gt === "checkers" ? CHECKERS_CELLS.length :
     gt === "chess" ? 64 : gt === "xiangqi" ? 90 : gt === "anqi" ? CELLS :
     (gt === "fishing" || gt === "big2" || gt === "sevens" ||
      gt === "mahjong") ? 0 : -1;
   if (s.board.length !== expected) return false;
-  var colors = gt === "gomoku" ? ["black","white"] :
+  var colors = (gt === "gomoku" || gt === "go") ? ["black","white"] :
     gt === "checkers" ? ["red","green"] :
     gt === "chess" ? ["w","b"] : ["r","b"];
   var i, v;
@@ -2374,6 +2463,20 @@ function isValidState(s){
   }
   if (s.gomokuFirst !== undefined && ["black","white"].indexOf(s.gomokuFirst) === -1)
     return false;
+  if (s.goCaptured !== undefined && s.goCaptured !== null){
+    if (typeof s.goCaptured !== "object") return false;
+    for (i = 0; i < seatKeys.length; i++){
+      var gc = s.goCaptured[seatKeys[i]];
+      if (gc !== undefined && (typeof gc !== "number" || gc % 1 !== 0 ||
+          gc < 0 || gc > 361)) return false;
+    }
+  }
+  if (s.goPasses !== undefined && s.goPasses !== null &&
+      (typeof s.goPasses !== "number" || s.goPasses % 1 !== 0 ||
+       s.goPasses < 0 || s.goPasses > 2)) return false;
+  if (s.goKo !== undefined && s.goKo !== null &&
+      (typeof s.goKo !== "number" || s.goKo % 1 !== 0 ||
+       s.goKo < 0 || s.goKo >= expected)) return false;
   if (s.big2Players !== undefined && s.big2Players !== null &&
       [3,4].indexOf(s.big2Players) === -1) return false;
   if (s.winLine !== null && s.winLine !== undefined){
@@ -2446,10 +2549,15 @@ function isValidUndoSnapshot(snap, gt, expected, colors){
   if (!snap || typeof snap !== "object") return false;
   if (["A","B"].indexOf(snap.actor) === -1 ||
       ["A","B"].indexOf(snap.turn) === -1) return false;
-  if (!Array.isArray(snap.board) || snap.board.length !== expected)
-    return false;
   var i, v;
-  for (i = 0; i < snap.board.length; i++){
+  if (gt === "go" && typeof snap.board === "string"){
+    /* 圍棋快照棋盤壓成字串（. 空、b 黑、w 白）省同步流量 */
+    if (snap.board.length !== expected || /[^.bw]/.test(snap.board))
+      return false;
+  } else {
+    if (!Array.isArray(snap.board) || snap.board.length !== expected)
+      return false;
+    for (i = 0; i < snap.board.length; i++){
     v = snap.board[i];
     if (v === null) continue;
     if (gt === "anqi"){
@@ -2461,7 +2569,22 @@ function isValidUndoSnapshot(snap, gt, expected, colors){
     } else if (gt === "xiangqi"){
       if (typeof v !== "string" || !/^[rb][KAEHRCP]$/.test(v)) return false;
     } else if (colors.indexOf(v) === -1) return false;
+    }
   }
+  if (snap.goCaptured !== undefined && snap.goCaptured !== null){
+    if (typeof snap.goCaptured !== "object") return false;
+    for (i = 0; i < 2; i++){
+      var sgc = snap.goCaptured[["A","B"][i]];
+      if (sgc !== undefined && (typeof sgc !== "number" || sgc % 1 !== 0 ||
+          sgc < 0 || sgc > 361)) return false;
+    }
+  }
+  if (snap.goPasses !== undefined && snap.goPasses !== null &&
+      (typeof snap.goPasses !== "number" || snap.goPasses % 1 !== 0 ||
+       snap.goPasses < 0 || snap.goPasses > 2)) return false;
+  if (snap.goKo !== undefined && snap.goKo !== null &&
+      (typeof snap.goKo !== "number" || snap.goKo % 1 !== 0 ||
+       snap.goKo < 0 || snap.goKo >= expected)) return false;
   if (!snap.colors || typeof snap.colors !== "object") return false;
   var seatKeys = ["A","B"];
   for (i = 0; i < 2; i++){
@@ -2627,6 +2750,7 @@ var lastSeenMoveAt = 0;
 var noticeText = "";
 var selectedGame = "anqi";       /* lobby game type, see GAME_META */
 var gomokuFirstChoice = "black"; /* lobby choice: black | white */
+var goSizeChoice = 9;            /* lobby choice: 9 | 13 | 19 路 */
 var big2PlayerCountChoice = 4;   /* lobby choice for 大老二: 3 | 4 */
 var joinAttempts = 0;            /* join retries while looking for the host */
 var everConnack = false;         /* broker reached at least once this entry */
@@ -2711,6 +2835,17 @@ var GAME_META = {
       "被將軍必須解將；無路可走（絕殺或困斃）判負。",
       "悔棋：按「悔棋」回到自己上一手之前（對方已回應就連同對方那手一起退，對方還沒走就只退自己那手）。連線時要對方同意（對方畫面會跳同意／拒絕）；同機雙人與跟 AI 玩直接退。次數不限，可以連續按悔棋，一步一步往回退，直到開局為止（連線時每一次都要對方同意）。求和與重新開局也要對方同意；認輸立刻判負。"
     ]},
+  go: { name:"圍棋",
+    desc:"圍棋可選 9／13／19 路（預設 9 路，棋子大、好點），房主執黑先下、對手執白，輪流在交叉點落子。無氣的棋被提掉，禁著點（自殺）不能下，劫爭不能立刻回提。中國規則數子、黑貼 3 又 3/4 子，雙方連續停一手後數子定勝負。",
+    rules:[
+      "棋盤可選 9 路、13 路或 19 路（首頁選，預設 9 路；連線時房主選的路數會同步給對方，開局前房主也能在房間裡改）。房主執黑先下、對手執白，輪流在交叉點落一子，落子後不能移動。",
+      "一塊棋（上下左右相連的同色棋）上下左右的空點是它的「氣」；氣被對方全部堵住，整塊棋就被提掉，提子數顯示在玩家磚上。",
+      "禁著點：下下去自己的棋立刻沒氣、又提不到對方棋的位置不能下（自殺禁手）。",
+      "劫爭：提一子後對方不能立刻回提同一子（畫面紅框標示），要先在別處下一手（找劫材）才能回提。",
+      "不想下可以按「停一手」（Pass）；雙方連續各停一手，棋局結束開始數子。認輸立刻判負。",
+      "計分用中國規則數子法：黑子＋黑圍的空點，與白子＋白圍的空點比較，黑貼 3 又 3/4 子（等於白加 7.5 點）。簡化判定：終局直接照盤面數，死子不會自動判死——停一手前請先把對方死子提掉、把自己的死子救活或放棄，雙方都沒棋可下再停一手。",
+      "悔棋：按「悔棋」回到自己上一手之前（對方已回應就連同對方那手一起退，對方還沒走就只退自己那手）。連線時要對方同意（對方畫面會跳同意／拒絕）；同機雙人與跟 AI 玩直接退。次數不限，可以連續按悔棋，一步一步往回退，直到開局為止（連線時每一次都要對方同意）。求和與重新開局也要對方同意；認輸立刻判負。"
+    ]},
   fishing: { name:"撿紅點", card:true, players:2,
     desc:"兩人撲克牌：桌上先放 4 張、手牌各 12 張，輪流打一張手牌配桌上的牌（點數相加 10，或 10/J/Q/K 同點配對），再從牌堆翻一張配對。紅牌分數高，牌堆抽完比總分。",
     rules:[
@@ -2766,13 +2901,14 @@ var GAME_META = {
 function gameTypeOf(s){ return s && GAME_META[s.gameType] ? s.gameType : "anqi"; }
 function colorLabel(gameType, color){
   if (!color) return "";
-  if (gameType === "gomoku" || gameType === "chess")
+  if (gameType === "gomoku" || gameType === "go" || gameType === "chess")
     return (color === "white" || color === "w") ? "白" : "黑";
   if (gameType === "checkers") return color === "green" ? "綠" : "紅";
   return color === "r" ? "紅" : "黑";
 }
 function defaultColorFor(gameType, seat){
-  if (gameType === "gomoku") return seat === "A" ? "black" : "white";
+  if (gameType === "gomoku" || gameType === "go")
+    return seat === "A" ? "black" : "white";
   if (gameType === "checkers") return seat === "A" ? "red" : "green";
   if (gameType === "chess") return seat === "A" ? "w" : "b";
   if (gameType === "xiangqi") return seat === "A" ? "r" : "b";
@@ -2946,6 +3082,100 @@ function gomokuWinLine(board, idx, color){
     if (line.length >= 5) return line;
   }
   return null;
+}
+
+/* ---------- weiqi (go) helpers: 9/13/19 路 ---------- */
+function goSizeOf(st){
+  return st && [9,13,19].indexOf(st.goSize) !== -1 ? st.goSize : 9;
+}
+function goNeighbors(idx, size){
+  var r = Math.floor(idx / size), c = idx % size, out = [];
+  if (r > 0) out.push(idx - size);
+  if (r < size - 1) out.push(idx + size);
+  if (c > 0) out.push(idx - 1);
+  if (c < size - 1) out.push(idx + 1);
+  return out;
+}
+/* The connected group at idx plus its liberties (empty neighbours). */
+function goGroup(board, idx, size){
+  var color = board[idx], stones = [], libs = {}, seen = {}, stack = [idx];
+  seen[idx] = true;
+  while (stack.length){
+    var cur = stack.pop();
+    stones.push(cur);
+    goNeighbors(cur, size).forEach(function(n){
+      if (!board[n]) libs[n] = true;
+      else if (board[n] === color && !seen[n]){ seen[n] = true; stack.push(n); }
+    });
+  }
+  return {stones:stones, liberties:Object.keys(libs).map(Number)};
+}
+/* Try placing color at idx. Returns {board, captured:[idx], ko} or
+   {error:"occupied"|"ko"|"suicide"}. Simple ko: capturing a single
+   stone with a single stone that ends with one liberty bans the
+   captured point for the opponent's next move. */
+function goTryMove(board, idx, color, ko, size){
+  if (board[idx]) return {error:"occupied"};
+  if (ko !== null && ko !== undefined && idx === ko) return {error:"ko"};
+  var foe = color === "black" ? "white" : "black";
+  var next = board.slice();
+  next[idx] = color;
+  var captured = [], checked = {};
+  goNeighbors(idx, size).forEach(function(n){
+    if (next[n] !== foe || checked[n]) return;
+    var grp = goGroup(next, n, size);
+    grp.stones.forEach(function(st){ checked[st] = true; });
+    if (!grp.liberties.length){
+      grp.stones.forEach(function(st){ next[st] = null; captured.push(st); });
+    }
+  });
+  var mine = goGroup(next, idx, size);
+  if (!mine.liberties.length) return {error:"suicide"};
+  var newKo = (captured.length === 1 && mine.stones.length === 1 &&
+    mine.liberties.length === 1) ? captured[0] : null;
+  return {board:next, captured:captured, ko:newKo, group:mine};
+}
+/* Chinese area scoring （數子法）: stones + surrounded empty points,
+   black gives 3又3/4子 (= white +7.5 points). Empty regions touching
+   both colours are neutral; dead stones are NOT auto-judged
+   (simplified — capture them before passing). */
+function goScore(board, size){
+  var black = 0, white = 0, seen = {}, i, n;
+  for (i = 0; i < board.length; i++){
+    if (board[i] === "black") black++;
+    else if (board[i] === "white") white++;
+  }
+  for (i = 0; i < board.length; i++){
+    if (board[i] || seen[i]) continue;
+    var region = [], touchB = false, touchW = false, stack = [i];
+    seen[i] = true;
+    while (stack.length){
+      var cur = stack.pop();
+      region.push(cur);
+      goNeighbors(cur, size).forEach(function(nb){
+        if (!board[nb] && !seen[nb]){ seen[nb] = true; stack.push(nb); }
+        else if (board[nb] === "black") touchB = true;
+        else if (board[nb] === "white") touchW = true;
+      });
+    }
+    if (touchB && !touchW) black += region.length;
+    else if (touchW && !touchB) white += region.length;
+  }
+  var diff = black - white - 7.5; /* >0 black wins, in points */
+  return {black:black, white:white, diff:diff,
+    winner: diff > 0 ? "black" : "white", marginZi: Math.abs(diff) / 2};
+}
+function goFormatZi(x){
+  var whole = Math.floor(x), frac = Math.round((x - whole) * 4);
+  if (frac === 4){ whole++; frac = 0; }
+  var fracText = ["", "1/4", "1/2", "3/4"][frac];
+  if (!whole) return fracText || "0";
+  return whole + (fracText ? "又" + fracText : "");
+}
+function goScoreText(sc){
+  return "數子：黑 " + sc.black + " 子、白 " + sc.white +
+    " 子，黑貼 3又3/4 子，" + (sc.winner === "black" ? "黑" : "白") +
+    "勝 " + goFormatZi(sc.marginZi) + " 子";
 }
 
 function topics(){
@@ -3400,6 +3630,95 @@ function onGomokuTap(idx){
     draft.turn = otherSeat(seat);
     draft.drawOffer = null; draft.restartOffer = null;
     return {changed:true, sound:"move"};
+  });
+}
+function onGoTap(idx){
+  var seat = validateTurnTap();
+  if (!seat) return;
+  var size = goSizeOf(state);
+  var color = state.seats[seat].color;
+  var trial = goTryMove(state.board, idx, color, state.goKo, size);
+  if (trial.error){
+    setNotice(trial.error === "occupied" ? "這裡已經有棋了，換一個交叉點" :
+      trial.error === "ko" ? "劫爭：不能立刻回提這一子，先在別處下一手（找劫材）" :
+      "禁著點：下在這裡自己的棋立刻沒氣（自殺禁手），換一個位置");
+    return;
+  }
+  mutate(function(draft){
+    if (draft.phase !== "playing" || draft.turn !== seat) return {changed:false};
+    var res = goTryMove(draft.board, idx, draft.seats[seat].color,
+      draft.goKo, goSizeOf(draft));
+    if (res.error) return {changed:false};
+    draft.board = res.board;
+    draft.goKo = res.ko;
+    draft.goPasses = 0;
+    if (!draft.goCaptured) draft.goCaptured = {A:0, B:0};
+    draft.goCaptured[seat] += res.captured.length;
+    draft.moveCount++;
+    draft.lastMove = {type:"place", from:null, to:idx, seat:seat, at:Date.now()};
+    var name = draft.seats[seat].name;
+    draft.lastAction = name + " 下" +
+      colorLabel("go", draft.seats[seat].color) + "棋（第 " +
+      draft.moveCount + " 手）" +
+      (res.captured.length ? "，提掉 " + res.captured.length + " 子" : "") +
+      (res.ko !== null && res.ko !== undefined ? "，形成劫爭" : "");
+    draft.turn = otherSeat(seat);
+    draft.drawOffer = null; draft.restartOffer = null;
+    return {changed:true, sound: res.captured.length ? "capture" : "move"};
+  });
+}
+/* 停一手 (pass): two consecutive passes end the game and score it. */
+function doGoPass(){
+  var seat = validateTurnTap();
+  if (!seat) return;
+  mutate(function(draft){
+    if (draft.phase !== "playing" || draft.turn !== seat) return {changed:false};
+    draft.goPasses = (draft.goPasses || 0) + 1;
+    draft.goKo = null;
+    draft.moveCount++;
+    draft.lastMove = {type:"pass", from:null, to:null, seat:seat, at:Date.now()};
+    var name = draft.seats[seat].name;
+    draft.drawOffer = null; draft.restartOffer = null;
+    if (draft.goPasses >= 2){
+      var sc = goScore(draft.board, goSizeOf(draft));
+      draft.phase = "finished";
+      draft.winner = draft.seats.A.color === sc.winner ? "A" : "B";
+      draft.winReason = goScoreText(sc) + "（死子簡化判定，照盤面數）";
+      draft.lastAction = name + " 停一手，雙方連續停一手，" + draft.winReason;
+      return {changed:true, sound:"win",
+        sys:"雙方連續停一手，圍棋結束。" + draft.winReason + "，" +
+          seatLabel(draft.winner, draft) + " 獲勝"};
+    }
+    draft.lastAction = name + " 停一手（Pass），對方也停一手就數子結算";
+    draft.turn = otherSeat(seat);
+    return {changed:true, sound:"move",
+      notice:"已停一手，對方也停一手就數子結算",
+      sys:draft.lastAction};
+  });
+}
+/* Host switches 棋盤路數 (go 9/13/19), synced via state. Only before
+   the first stone (or after the game ends, starting a fresh board). */
+function doSetGoSize(next){
+  if ([9,13,19].indexOf(next) === -1) return;
+  if (state && state.undoOffer){
+    setNotice("悔棋還在等對方回覆，先處理悔棋再改路數"); return;
+  }
+  if (mode === "room" && mySeat() !== "A"){
+    setNotice("只有房主（建立房間的人）可以改棋盤路數");
+    return;
+  }
+  mutate(function(draft){
+    if (goSizeOf(draft) === next)
+      return {changed:false, notice:"目前就是 " + next + " 路"};
+    if (draft.phase === "playing" && draft.moveCount > 0)
+      return {changed:false, notice:"對局進行中不能改路數，下一局開始前再改"};
+    draft.goSize = next;
+    initGameBoard(draft, true);
+    draft.lastAction = gameStartText(draft);
+    return {changed:true, sound:"move",
+      notice:"棋盤改為 " + next + " 路",
+      sys:(isOfflineMode() ? "棋盤" : draft.seats.A.name + "（房主）將棋盤") +
+        "改為 " + next + " 路"};
   });
 }
 /* Host switches 黑先/白先 (gomoku), synced via state. Only before the
@@ -4146,8 +4465,15 @@ function doXiangqiMove(from, to){
    實際上等於整盤都退得回去。 */
 var UNDO_STACK_MAX = 400;
 function snapshotForUndo(st){
+  var board = st.board;
+  if (gameTypeOf(st) === "go")
+    board = st.board.map(function(v){
+      return v === "black" ? "b" : v === "white" ? "w" : ".";
+    }).join("");
   return clone({
-    actor: st.turn, turn: st.turn, board: st.board,
+    actor: st.turn, turn: st.turn, board: board,
+    goCaptured: st.goCaptured || {A:0, B:0},
+    goPasses: st.goPasses || 0, goKo: st.goKo == null ? null : st.goKo,
     captured: st.captured || {A:[], B:[]},
     colors: {A: st.seats.A ? st.seats.A.color : null,
              B: st.seats.B ? st.seats.B.color : null},
@@ -4174,7 +4500,14 @@ function applyUndoIn(draft, seat){
   var idx = undoTargetIndex(draft, seat);
   if (idx === -1) return false;
   var snap = draft.undoStack[idx];
-  draft.board = clone(snap.board);
+  draft.board = typeof snap.board === "string"
+    ? snap.board.split("").map(function(ch){
+        return ch === "b" ? "black" : ch === "w" ? "white" : null;
+      })
+    : clone(snap.board);
+  draft.goCaptured = clone(snap.goCaptured || {A:0, B:0});
+  draft.goPasses = snap.goPasses || 0;
+  draft.goKo = snap.goKo == null ? null : snap.goKo;
   draft.captured = clone(snap.captured || {A:[], B:[]});
   if (draft.seats.A) draft.seats.A.color = snap.colors.A;
   if (draft.seats.B) draft.seats.B.color = snap.colors.B;
@@ -8715,6 +9048,7 @@ function aiExecute(action){
     else if (action.type === "end") doEndChain();
     else doMove(action.from, action.to);
   } else if (gt === "gomoku") onGomokuTap(action.idx);
+  else if (gt === "go"){ if (action.pass) doGoPass(); else onGoTap(action.idx); }
   else if (gt === "checkers") doCheckersMove(action.from, action.to, action.path);
   else if (gt === "chess") doChessMove(action.from, action.to, action.promo || null);
   else if (gt === "xiangqi") doXiangqiMove(action.from, action.to);
@@ -8723,6 +9057,7 @@ function aiChooseAction(){
   var gt = gameTypeOf(state);
   if (gt === "anqi") return aiChooseAnqi();
   if (gt === "gomoku") return {idx:aiChooseGomoku()};
+  if (gt === "go") return aiChooseGo();
   if (gt === "checkers") return aiChooseCheckers();
   if (gt === "chess") return aiChooseChess();
   return aiChooseXiangqi();
@@ -8750,6 +9085,10 @@ function aiMaterialBalance(){
   if (gt === "checkers")
     return checkersProgress(state.board, state.seats.B.color) -
       checkersProgress(state.board, state.seats.A.color);
+  if (gt === "go"){
+    var sc = goScore(state.board, goSizeOf(state));
+    return state.seats.B.color === "white" ? -sc.diff : sc.diff;
+  }
   return 0;
 }
 function aiNoise(scale){ return (Math.random() * 2 - 1) * scale; }
@@ -8838,6 +9177,130 @@ function aiChooseGomoku(){
   return aiPickBest(scored.map(function(s){
     return {action:s.idx, score:s.score};
   }), noise);
+}
+
+/* ----- weiqi AI: heuristic (capture / save / atari / shape / opening) ----- */
+/* Score one candidate move; returns {score, res} or null if illegal. */
+function goMoveScore(board, idx, color, ko, size, moveCount){
+  var res = goTryMove(board, idx, color, ko, size);
+  if (res.error) return null;
+  var foe = color === "black" ? "white" : "black";
+  var score = 0, r = Math.floor(idx / size), c = idx % size;
+  var captured = res.captured.length;
+  score += captured * 34 + (captured >= 3 ? captured * 8 : 0);
+  var seenOwn = {}, seenFoe = {};
+  goNeighbors(idx, size).forEach(function(n){
+    var v = board[n];
+    if (v === color){
+      score += 4;
+      if (!seenOwn[n]){
+        var g = goGroup(board, n, size);
+        g.stones.forEach(function(st){ seenOwn[st] = true; });
+        if (g.liberties.length === 1) score += g.stones.length * 26; /* save */
+        else if (g.liberties.length === 2) score += g.stones.length * 4;
+      }
+    } else if (v === foe){
+      score += 3;
+      if (!seenFoe[n] && res.board[n] === foe){
+        var fg = goGroup(res.board, n, size);
+        fg.stones.forEach(function(st){ seenFoe[st] = true; });
+        if (fg.liberties.length === 1) score += fg.stones.length * 17; /* atari */
+        else if (fg.liberties.length === 2) score += fg.stones.length * 3.5;
+      }
+    } else score += 0.6;
+  });
+  var myLibs = res.group.liberties.length;
+  score += Math.min(myLibs, 7) * 1.3;
+  if (myLibs === 1 && !captured) score -= res.group.stones.length * 24;
+  else if (myLibs === 2) score -= 3;
+  /* don't fill your own eye */
+  var nbrs = goNeighbors(idx, size);
+  var allOwn = nbrs.every(function(n){ return board[n] === color; });
+  if (allOwn && !captured) score -= 30;
+  /* opening / position: corners and 3rd-4th line first */
+  var edge = Math.min(r, c, size - 1 - r, size - 1 - c);
+  if (moveCount < size * 3){
+    if (edge === 2 || edge === 3) score += 7;
+    else if (edge === 0) score -= 9;
+    else if (edge === 1) score -= 3;
+    var cornerPts = [2,3];
+    var nearCornerR = cornerPts.indexOf(r) !== -1 || cornerPts.indexOf(size - 1 - r) !== -1;
+    var nearCornerC = cornerPts.indexOf(c) !== -1 || cornerPts.indexOf(size - 1 - c) !== -1;
+    if (nearCornerR && nearCornerC) score += 15;
+  } else if (edge === 0) score -= 2;
+  return {score:score, res:res};
+}
+function goCandidates(board, size){
+  var cand = {}, any = false, i, r, c, dr, dc;
+  for (i = 0; i < board.length; i++){
+    if (!board[i]) continue;
+    any = true;
+    r = Math.floor(i / size); c = i % size;
+    for (dr = -2; dr <= 2; dr++) for (dc = -2; dc <= 2; dc++){
+      if (Math.abs(dr) + Math.abs(dc) > 2) continue;
+      var nr = r + dr, nc = c + dc;
+      if (nr < 0 || nr >= size || nc < 0 || nc >= size) continue;
+      if (!board[nr * size + nc]) cand[nr * size + nc] = true;
+    }
+  }
+  if (!any || Object.keys(cand).length < 12){
+    /* opening points: corners / sides / centre */
+    var pts = [2,3], mid = Math.floor(size / 2), list = [mid * size + mid];
+    pts.forEach(function(a){ pts.forEach(function(b){
+      list.push(a * size + b, a * size + (size - 1 - b),
+        (size - 1 - a) * size + b, (size - 1 - a) * size + (size - 1 - b));
+    }); });
+    [2,3,mid].forEach(function(a){
+      list.push(a * size + mid, mid * size + a,
+        (size - 1 - a) * size + mid, mid * size + (size - 1 - a));
+    });
+    list.forEach(function(idx){ if (!board[idx]) cand[idx] = true; });
+  }
+  return Object.keys(cand).map(Number);
+}
+function aiChooseGo(){
+  var size = goSizeOf(state), board = state.board;
+  var myColor = state.seats.B.color, foeColor = state.seats.A.color;
+  var scored = [];
+  goCandidates(board, size).forEach(function(idx){
+    var m = goMoveScore(board, idx, myColor, state.goKo, size, state.moveCount);
+    if (m) scored.push({idx:idx, score:m.score, res:m.res});
+  });
+  if (!scored.length) return {pass:true};
+  scored.sort(function(a,b){ return b.score - a.score; });
+  /* Pass when the opponent just passed and we're ahead (or nothing
+     worth playing), or late with no profitable move left. */
+  var sc = goScore(board, size);
+  var myDiff = myColor === "white" ? -sc.diff : sc.diff;
+  if ((state.goPasses || 0) >= 1 && (myDiff > 0 || scored[0].score < 20))
+    return {pass:true};
+  if (state.moveCount > size * size * 0.62 && scored[0].score < 9)
+    return {pass:true};
+  if ((aiDifficulty === "hard" || aiDifficulty === "expert") &&
+      scored.length > 1){
+    /* 2-ply: discount by the opponent's best local reply */
+    scored.slice(0, aiDifficulty === "expert" ? 12 : 8).forEach(function(s){
+      var oppBest = 0;
+      goCandidates(s.res.board, size).forEach(function(idx){
+        var r = Math.floor(idx / size), c = idx % size;
+        var sr = Math.floor(s.idx / size), scol = s.idx % size;
+        if (Math.abs(r - sr) + Math.abs(c - scol) > 4) return;
+        var m = goMoveScore(s.res.board, idx, foeColor, s.res.ko, size,
+          state.moveCount + 1);
+        if (m && m.score > oppBest) oppBest = m.score;
+      });
+      s.score -= (aiDifficulty === "expert" ? 0.85 : 0.7) * oppBest;
+    });
+    scored.sort(function(a,b){ return b.score - a.score; });
+  }
+  var noise = aiDifficulty === "easy" ? 26 :
+    aiDifficulty === "expert" ? 1.2 : aiDifficulty === "hard" ? 3.5 : 9;
+  if (aiDifficulty === "easy" && Math.random() < 0.25 && scored.length > 3)
+    return {idx: scored[Math.floor(Math.random() *
+      Math.min(8, scored.length))].idx};
+  return {idx: aiPickBest(scored.map(function(s){
+    return {action:s.idx, score:s.score};
+  }), noise)};
 }
 
 /* ----- chinese checkers AI: greedy advance + chained jumps ----- */
@@ -9964,7 +10427,7 @@ function finishInitialSync(){
     }
     pendingRemote = null;
     state = freshGame({id:CLIENT_ID, name:myName, color:null}, Date.now(),
-      selectedGame, {gomokuFirst:gomokuFirstChoice,
+      selectedGame, {gomokuFirst:gomokuFirstChoice, goSize:goSizeChoice,
         big2Players:big2PlayerCountChoice});
     chatMsgs = [];
     publishState();
@@ -10042,7 +10505,7 @@ function startLocal(){
   pendingPromotion = null;
   mode = "local"; intent = null;
   state = freshGame({id:"localA", name:myName || "玩家一", color:null}, Date.now(),
-    selectedGame, {gomokuFirst:gomokuFirstChoice, aiDifficulty:aiDifficulty,
+    selectedGame, {gomokuFirst:gomokuFirstChoice, goSize:goSizeChoice, aiDifficulty:aiDifficulty,
       big2Players:big2PlayerCountChoice});
   if (lobbyPlayerCount() > 2)
     state.seats.B = {id:"ai", name:AI_CARD_NAMES[0], color:null};
@@ -10069,7 +10532,7 @@ function startAI(){
   cancelAi();
   mode = "ai"; intent = null;
   state = freshGame({id:CLIENT_ID, name:myName || "玩家", color:null}, Date.now(),
-    selectedGame, {gomokuFirst:gomokuFirstChoice, aiDifficulty:aiDifficulty,
+    selectedGame, {gomokuFirst:gomokuFirstChoice, goSize:goSizeChoice, aiDifficulty:aiDifficulty,
       big2Players:big2PlayerCountChoice});
   state.seats.B = {id:"ai",
     name: GAME_META[selectedGame].card ? AI_CARD_NAMES[0]
@@ -10224,6 +10687,12 @@ function playerCard(seat){
       var stones = 0;
       state.board.forEach(function(v){ if (v === s.color) stones++; });
       html += "<span>" + stones + " 子</span>";
+    } else if (gt === "go" && s.color){
+      var goStones = 0;
+      state.board.forEach(function(v){ if (v === s.color) goStones++; });
+      html += "<span>提子 " +
+        ((state.goCaptured && state.goCaptured[seat]) || 0) +
+        "・盤上 " + goStones + " 子</span>";
     } else if (gt === "checkers" && s.color)
       html += "<span>進陣地 " + checkersProgress(state.board, s.color) + "/15</span>";
     else if ((gt === "chess" || gt === "xiangqi") && s.color){
@@ -10333,7 +10802,7 @@ function trayHtml(seat){
   var gt = gameTypeOf(state);
   if (gt === "anqi") return ""; /* 吃掉棋子列已刪，磚內仍有剩幾子 */
   if (gt === "checkers") return ""; /* 進陣地圓點列已刪，磚內仍有 x/15 */
-  if (gt === "gomoku") return "";
+  if (gt === "gomoku" || gt === "go") return "";
   if (gt === "chess" || gt === "xiangqi"){
     var capVals = gt === "chess" ? CHESS_VAL : XQ_VAL;
     var cap = (state.captured[seat] || []).slice()
@@ -10382,6 +10851,7 @@ function renderTrays(){
   var top = document.getElementById("trayTop");
   var bottom = document.getElementById("trayBottom");
   var hideTrays = !state || gameTypeOf(state) === "gomoku" ||
+    gameTypeOf(state) === "go" ||
     gameTypeOf(state) === "anqi" ||
     gameTypeOf(state) === "checkers" ||
     !!GAME_META[gameTypeOf(state)].card;
@@ -10401,6 +10871,7 @@ function renderBoard(){
   document.body.setAttribute("data-phase", state ? state.phase : "");
   document.getElementById("anqiWrap").classList.toggle("hidden", gt !== "anqi");
   document.getElementById("gomokuWrap").classList.toggle("hidden", gt !== "gomoku");
+  document.getElementById("goWrap").classList.toggle("hidden", gt !== "go");
   document.getElementById("checkersWrap").classList.toggle("hidden", gt !== "checkers");
   document.getElementById("chessWrap").classList.toggle("hidden", gt !== "chess");
   document.getElementById("xiangqiWrap").classList.toggle("hidden", gt !== "xiangqi");
@@ -10408,6 +10879,7 @@ function renderBoard(){
     !GAME_META[gt].card);
   if (GAME_META[gt].card) renderCardBoard();
   else if (gt === "gomoku") renderGomokuBoard();
+  else if (gt === "go") renderGoBoard();
   else if (gt === "checkers") renderCheckersBoard();
   else if (gt === "chess") renderChessBoard();
   else if (gt === "xiangqi") renderXiangqiBoard();
@@ -10533,6 +11005,36 @@ function renderGomokuBoard(){
       (i % GOMOKU_SIZE + 1) + "行" + (v ? "，" + colorLabel("gomoku", v) + "棋" : "，空位");
     html += '<div class="' + cls + '" data-gcell="' + i + '" aria-label="' +
       label + '">' + (v ? '<span class="stone ' + (v === "white" ? "white" : "black") + '"></span>' : "") + "</div>";
+  }
+  el.innerHTML = html;
+}
+function renderGoBoard(){
+  var el = document.getElementById("goBoard");
+  if (!el) return;
+  var size = goSizeOf(state);
+  var board = state ? state.board : [];
+  var wrap = document.getElementById("goWrap");
+  var star = size === 9 ? 2 : 3; /* 星位: 9路 3-3, 13/19路 4-4 */
+  wrap.style.setProperty("--go-n", size);
+  wrap.style.setProperty("--go-lines", size - 1);
+  wrap.style.setProperty("--go-inset", (50 / size) + "%");
+  wrap.style.setProperty("--go-s1", (star / (size - 1) * 100) + "%");
+  wrap.style.setProperty("--go-s3", ((size - 1 - star) / (size - 1) * 100) + "%");
+  var turnColor = state && state.seats[state.turn]
+    ? state.seats[state.turn].color : "black";
+  el.className = "go-grid" + (canActNow() ? " can-act turn-" + turnColor : "");
+  var html = "";
+  for (var i = 0; i < size * size; i++){
+    var v = board[i];
+    var cls = "go-cell";
+    if (state && state.lastMove && state.lastMove.to === i) cls += " last";
+    if (state && state.goKo === i) cls += " ko";
+    var label = "第" + (Math.floor(i / size) + 1) + "列第" +
+      (i % size + 1) + "行" + (v ? "，" + colorLabel("go", v) + "棋" :
+      state && state.goKo === i ? "，劫爭禁著點" : "，空位");
+    html += '<div class="' + cls + '" data-gocell="' + i + '" aria-label="' +
+      label + '">' + (v ? '<span class="stone ' +
+      (v === "white" ? "white" : "black") + '"></span>' : "") + "</div>";
   }
   el.innerHTML = html;
 }
@@ -10770,6 +11272,25 @@ function renderRuleBar(){
       (gt === "chess" ? "白方先行" : "紅方先行") + "</span>";
     return;
   }
+  if (gt === "go"){
+    var goSize = goSizeOf(state);
+    var canSize = !!state && isHost && onlineOk &&
+      !(state.phase === "playing" && state.moveCount > 0);
+    var capB = state && state.goCaptured ? state.goCaptured.A || 0 : 0;
+    var capW = state && state.goCaptured ? state.goCaptured.B || 0 : 0;
+    var goHint = "黑先・中國規則數子，黑貼 3又3/4 子・提子 黑 " + capB +
+      "／白 " + capW +
+      (mode === "room" && state && !isHost ? "（房主可改路數）" :
+       state && state.phase === "playing" && state.moveCount > 0
+         ? "（開局前可改路數）" : "");
+    bar.innerHTML = '<div class="rule-label"><b>圍棋 ' + goSize +
+      " 路</b><small>" + goHint + "</small></div>" +
+      seg([["9","9 路"],["13","13 路"],["19","19 路"]], String(goSize),
+        canSize, "切換棋盤路數") +
+      '<button type="button" class="btn small" data-rule="go-pass"' +
+      (canActNow() ? "" : " disabled") + ">停一手</button>";
+    return;
+  }
   if (gt === "gomoku"){
     var first = state && state.gomokuFirst === "white" ? "white" : "black";
     var canFirst = !!state && isHost && onlineOk &&
@@ -10833,7 +11354,7 @@ function renderControls(){
     !(seated && playing && onlineOk &&
       (!isCard || myCardPlayerIndex() !== null));
   document.getElementById("restartBtn").disabled = !(seated && state && state.phase !== "waiting" && onlineOk);
-  /* 放大橫式左邊空白處的快捷按鈕跟原本按鈕列同步狀態：
+  /* 放大橫式棋盤上方橫排的快捷按鈕跟原本按鈕列同步狀態：
      再一盤＝重新開局、悔棋＝原悔棋（牌類沒有悔棋就隱藏） */
   var eaRestart = document.getElementById("eaRestartBtn");
   if (eaRestart) eaRestart.disabled = document.getElementById("restartBtn").disabled;
@@ -10907,6 +11428,10 @@ function renderStatusBar(){
   if (mode === "room")
     meta.push(connStatus === "online" ? "已連線" :
       connStatus === "offline" ? "離線重連中" : "同步中");
+  if (gt === "go")
+    meta.push(state.goSize + " 路・提子 黑 " +
+      ((state.goCaptured && state.goCaptured.A) || 0) + "／白 " +
+      ((state.goCaptured && state.goCaptured.B) || 0));
   if (gt === "anqi" && state.seats.A && state.seats.A.color && state.seats.B)
     meta.push("紅剩 " + countColor(state.board, "r") +
       "・黑剩 " + countColor(state.board, "b"));
@@ -10934,6 +11459,11 @@ function renderStatusBar(){
     if (state.winReason) textEl.textContent += "（" + state.winReason + "）";
     return;
   }
+  if (gt === "go" && (mode === "local" || me === state.turn)){
+    endBtn.textContent = "停一手";
+    endBtn.classList.remove("hidden");
+    endBtn.disabled = !canActNow();
+  }
   var jumpChain = checkersChainOf(state);
   if (jumpChain){
     var jdesc2 = "已連跳 " + jumpChain.jumps + " 步";
@@ -10944,6 +11474,7 @@ function renderStatusBar(){
         "，點亮起的洞繼續跳";
     else textEl.textContent = "對方連跳中（" + jdesc2 + "）…";
     if (mode === "local" || me === jumpChain.seat){
+      endBtn.textContent = "結束回合";
       endBtn.classList.remove("hidden");
       endBtn.disabled = !canActNow();
     }
@@ -10958,6 +11489,7 @@ function renderStatusBar(){
       textEl.innerHTML = '<span class="you">連吃中！</span>' + desc + "，可吃紅圈棋（同色只是翻開換手，吃到更大的對方棋會消失）";
     else textEl.textContent = "對方連吃中（" + desc + "）…";
     if ((mode === "local" || me === chain.seat)){
+      endBtn.textContent = "結束回合";
       endBtn.classList.remove("hidden");
       endBtn.disabled = !canActNow();
     }
@@ -11111,6 +11643,7 @@ function onCellTap(idx){
   if (!state) return;
   var gt = gameTypeOf(state);
   if (gt === "gomoku"){ onGomokuTap(idx); return; }
+  if (gt === "go"){ onGoTap(idx); return; }
   if (gt === "checkers"){ onCheckersTap(idx); return; }
   if (gt === "chess"){ onChessTap(idx); return; }
   if (gt === "xiangqi"){ onXiangqiTap(idx); return; }
@@ -11210,6 +11743,12 @@ function updateLobbyGame(){
     btn.setAttribute("aria-pressed", active ? "true" : "false");
   });
   document.getElementById("gomokuFirstRow").classList.toggle("hidden", selectedGame !== "gomoku");
+  document.getElementById("goSizeRow").classList.toggle("hidden", selectedGame !== "go");
+  document.querySelectorAll("#goSizeSeg button").forEach(function(btn){
+    var active = Number(btn.getAttribute("data-gosize")) === goSizeChoice;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
   document.getElementById("big2PlayersRow").classList.toggle("hidden", selectedGame !== "big2");
   document.querySelectorAll("#big2PlayersSeg button").forEach(function(btn){
     var active = Number(btn.getAttribute("data-players")) === big2PlayerCountChoice;
@@ -11269,6 +11808,12 @@ document.getElementById("gomokuFirstSeg").addEventListener("click", function(e){
   var btn = e.target.closest("[data-first]");
   if (!btn) return;
   gomokuFirstChoice = btn.getAttribute("data-first");
+  updateLobbyGame();
+});
+document.getElementById("goSizeSeg").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-gosize]");
+  if (!btn) return;
+  goSizeChoice = Number(btn.getAttribute("data-gosize"));
   updateLobbyGame();
 });
 document.getElementById("big2PlayersSeg").addEventListener("click", function(e){
@@ -11344,6 +11889,10 @@ document.getElementById("gomokuBoard").addEventListener("click", function(e){
   var cellEl = e.target.closest("[data-gcell]");
   if (cellEl) onCellTap(Number(cellEl.getAttribute("data-gcell")));
 });
+document.getElementById("goBoard").addEventListener("click", function(e){
+  var cellEl = e.target.closest("[data-gocell]");
+  if (cellEl) onCellTap(Number(cellEl.getAttribute("data-gocell")));
+});
 document.getElementById("checkersBoard").addEventListener("click", function(e){
   var cellEl = e.target.closest("[data-ccell]");
   if (cellEl) onCellTap(Number(cellEl.getAttribute("data-ccell")));
@@ -11371,6 +11920,8 @@ document.getElementById("ruleBar").addEventListener("click", function(e){
   if (!btn || btn.disabled) return;
   var value = btn.getAttribute("data-rule");
   if (value === "single" || value === "chain") doSetCaptureMode(value);
+  else if (value === "go-pass") doGoPass();
+  else if (state && gameTypeOf(state) === "go") doSetGoSize(Number(value));
   else doSetGomokuFirst(value);
 });
 document.getElementById("endChainBtn").addEventListener("click", doEndChainOrJump);
@@ -11508,7 +12059,10 @@ document.getElementById("statusShrinkBtn").addEventListener("click", function(){
 document.getElementById("statusChatBtn").addEventListener("click", function(){
   setPanelOpen(!panelOpen);
 });
-document.getElementById("statusEndChainBtn").addEventListener("click", doEndChainOrJump);
+document.getElementById("statusEndChainBtn").addEventListener("click", function(){
+  if (state && gameTypeOf(state) === "go") doGoPass();
+  else doEndChainOrJump();
+});
 document.getElementById("chatToggleBtn").addEventListener("click", function(){
   if (expanded){ setPanelOpen(false); return; }
   chatCollapsed = !chatCollapsed;

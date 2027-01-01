@@ -1543,6 +1543,51 @@
   body.expanded .mj-status{font-size:14px;margin-top:7px}
   body.expanded .mj-claim-bar .btn{min-height:44px;font-size:17px}
 
+  /* ---- 暗棋精簡：刪掉「輪到你了」下方的走棋說明文字、
+     「吃子規則」卡片的標題與說明（只留單吃／連吃切換）、
+     棋盤上下兩列「某某吃掉 ○○」（renderTrays 隱藏）；
+     玩家磚、回合提示與切換開關保留，版面收緊不留空白。 ---- */
+  body[data-game="anqi"] .last-action{display:none}
+  body[data-game="anqi"] .tray{display:none}
+  body[data-game="anqi"] .players{margin-bottom:4px}
+  body[data-game="anqi"] .rule-bar{
+    background:transparent;border:0;box-shadow:none;
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+    justify-content:center;padding:0;margin:2px 0 8px;
+  }
+  body.expanded[data-game="anqi"] .rule-bar{margin:0;padding:0}
+
+  /* ---- 放大橫式快捷按鈕：棋盤左邊空白處直排三顆
+     「再一盤／離開／悔棋」，不擋棋盤與棋子（棋盤在剩下的
+     空間置中，寬度不夠時自動縮一點）。一般模式不顯示，
+     維持原本的按鈕列；牌類沒有悔棋，那顆在 renderControls
+     隱藏。 ---- */
+  .expanded-actions{display:none}
+  body.expanded .expanded-actions{
+    display:flex;flex-direction:column;justify-content:center;gap:10px;
+    flex:0 0 auto;padding:0 2px 0 6px;z-index:6;
+  }
+  .expanded-actions .ea-btn{
+    min-width:76px;min-height:54px;padding:8px 10px;border-radius:16px;
+    border:1px solid var(--line);background:var(--surface);color:var(--accent);
+    font-size:16.5px;font-weight:700;cursor:pointer;white-space:nowrap;
+    box-shadow:var(--shadow-sm);-webkit-tap-highlight-color:transparent;
+    -webkit-backdrop-filter:blur(18px) saturate(1.6);
+    backdrop-filter:blur(18px) saturate(1.6);
+  }
+  .expanded-actions .ea-btn.ea-restart{
+    background:var(--accent);border-color:transparent;color:#fff;
+    box-shadow:0 6px 18px rgba(0,122,255,.28);
+  }
+  .expanded-actions .ea-btn:active{transform:scale(.96)}
+  .expanded-actions .ea-btn:disabled{opacity:.45;cursor:default}
+  .expanded-actions .ea-btn:disabled:active{transform:none}
+  body.expanded .board-col{gap:6px}
+  body.expanded .board-col .game-board-wrap{flex:0 1 auto;min-width:0}
+  /* 提示／橫幅置中在棋盤區（扣掉左邊按鈕欄），不壓到按鈕 */
+  body.expanded .notice{left:calc(50% + 43px);max-width:calc(94% - 86px)}
+  body.expanded #bannerSlot{left:calc(50% + 43px);width:min(calc(94% - 86px),520px)}
+
   /* ---- 桌面小工具（widget）：帥／將棋子＋八種遊戲一覽，
      點一下開啟暗棋對戰。底色透明、用宿主的淺／深色表面，
      不跟大廳的背景主題走。 ---- */
@@ -1791,6 +1836,11 @@
    </div>
    <div class="room-layout">
     <div class="board-col">
+      <div class="expanded-actions" aria-label="放大模式快捷按鈕">
+        <button class="ea-btn ea-restart" id="eaRestartBtn" type="button">再一盤</button>
+        <button class="ea-btn" id="eaLeaveBtn" type="button">離開</button>
+        <button class="ea-btn" id="eaUndoBtn" type="button">悔棋</button>
+      </div>
       <div class="tray" id="trayTop"></div>
       <div class="board-wrap game-board-wrap" id="anqiWrap"><div class="board" id="board" role="grid" aria-label="暗棋棋盤"></div></div>
       <div class="board-wrap game-board-wrap hidden" id="gomokuWrap"><div class="gomoku-board"><div class="gomoku-grid" id="gomokuBoard" role="grid" aria-label="五子棋棋盤"></div></div></div>
@@ -10281,6 +10331,7 @@ function renderStatus(){
 function trayHtml(seat){
   if (!state || !state.seats[seat]) return "";
   var gt = gameTypeOf(state);
+  if (gt === "anqi") return ""; /* 吃掉棋子列已刪，磚內仍有剩幾子 */
   if (gt === "checkers") return ""; /* 進陣地圓點列已刪，磚內仍有 x/15 */
   if (gt === "gomoku") return "";
   if (gt === "chess" || gt === "xiangqi"){
@@ -10331,6 +10382,7 @@ function renderTrays(){
   var top = document.getElementById("trayTop");
   var bottom = document.getElementById("trayBottom");
   var hideTrays = !state || gameTypeOf(state) === "gomoku" ||
+    gameTypeOf(state) === "anqi" ||
     gameTypeOf(state) === "checkers" ||
     !!GAME_META[gameTypeOf(state)].card;
   top.classList.toggle("hidden", hideTrays);
@@ -10363,7 +10415,7 @@ function renderBoard(){
 }
 /* When the 2s 連吃 reveal ends, re-render everything: the settled
    board appears (attacker on the target cell / dying attacker gone),
-   the chain badge appears, the tray gains the eaten piece, and the AI
+   the chain badge appears, and the AI
    may take its turn. (Chain targets and 結束回合 are already usable
    during the reveal when the chain can continue.) */
 function scheduleRevealRender(){
@@ -10731,11 +10783,8 @@ function renderRuleBar(){
   }
   var modeNow = captureModeOf(state);
   var canToggle = !!state && isHost && onlineOk;
-  var hint2 = (modeNow === "chain"
-    ? "連吃：只能吃比自己小的對方棋；同色蓋棋只是翻開換手，吃到更大的對方棋自己消失"
-    : "單吃：吃一子換對方，不能吃蓋棋") +
-    (mode === "room" && state && !isHost ? "（房主可切換）" : "");
-  bar.innerHTML = '<div class="rule-label"><b>吃子規則</b><small>' + hint2 + "</small></div>" +
+  /* 「吃子規則」標題與說明文字已刪，只留單吃／連吃切換開關 */
+  bar.innerHTML =
     seg([["single","單吃"],["chain","連吃"]], modeNow, canToggle, "切換單吃或連吃");
 }
 function renderChainBar(){
@@ -10784,6 +10833,17 @@ function renderControls(){
     !(seated && playing && onlineOk &&
       (!isCard || myCardPlayerIndex() !== null));
   document.getElementById("restartBtn").disabled = !(seated && state && state.phase !== "waiting" && onlineOk);
+  /* 放大橫式左邊空白處的快捷按鈕跟原本按鈕列同步狀態：
+     再一盤＝重新開局、悔棋＝原悔棋（牌類沒有悔棋就隱藏） */
+  var eaRestart = document.getElementById("eaRestartBtn");
+  if (eaRestart) eaRestart.disabled = document.getElementById("restartBtn").disabled;
+  var eaUndo = document.getElementById("eaUndoBtn");
+  if (eaUndo){
+    eaUndo.classList.toggle("hidden", isCard);
+    eaUndo.disabled = undoBtn.disabled;
+    eaUndo.textContent = state && state.undoOffer &&
+      state.undoOffer === mySeat() ? "等待中" : "悔棋";
+  }
   document.getElementById("soundBtn").textContent = "聲音：" + (soundOn ? "開" : "關");
   renderRuleBar();
   renderChainBar();
@@ -10850,7 +10910,8 @@ function renderStatusBar(){
   if (gt === "anqi" && state.seats.A && state.seats.A.color && state.seats.B)
     meta.push("紅剩 " + countColor(state.board, "r") +
       "・黑剩 " + countColor(state.board, "b"));
-  if (state.lastAction) meta.push(state.lastAction);
+  /* 暗棋的走棋說明文字已刪，放大模式頂列也不顯示 */
+  if (state.lastAction && gt !== "anqi") meta.push(state.lastAction);
   metaEl.textContent = meta.join("　");
   if (state.card){
     var ctext = cardStatusText();
@@ -11327,6 +11388,11 @@ document.getElementById("soundBtn").addEventListener("click", function(){
 });
 document.getElementById("leaveBtn").addEventListener("click", leaveRoom);
 document.getElementById("leaveGameBtn").addEventListener("click", leaveRoom);
+/* 放大橫式快捷按鈕：再一盤／離開（回主選單）／悔棋，
+   跟原本按鈕列用同一套邏輯（連線悔棋／重開仍需對方同意） */
+document.getElementById("eaRestartBtn").addEventListener("click", doRestartRequest);
+document.getElementById("eaLeaveBtn").addEventListener("click", leaveRoom);
+document.getElementById("eaUndoBtn").addEventListener("click", doUndo);
 document.getElementById("checkersPassBtn").addEventListener("click", doCheckersPass);
 document.getElementById("statsResetBtn").addEventListener("click", resetGameStats);
 document.getElementById("copyCodeBtn").addEventListener("click", function(){

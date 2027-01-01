@@ -483,7 +483,9 @@
   .card-row{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
   .card-empty{color:var(--ink-dim);font-size:14px;padding:14px 2px}
   .playing-card{
-    position:relative;flex:0 0 auto;width:clamp(48px,13.5vw,60px);aspect-ratio:5/7;
+    position:relative;flex:0 0 auto;width:clamp(52px,14.5vw,66px);aspect-ratio:5/7;
+    display:flex;flex-direction:column;align-items:flex-start;
+    justify-content:flex-start;
     min-height:0;border-radius:8px;border:1.5px solid #c9bfa4;padding:4px 5px;
     background:linear-gradient(160deg,#fffdf4,#f3e8c8);color:#26221d;
     box-shadow:0 3px 7px rgba(0,0,0,.4);text-align:left;
@@ -491,22 +493,18 @@
     transition:transform .12s ease;
   }
   .playing-card.red{color:var(--red)}
-  /* Corner index sits top-left on one line (rank + suit); the big suit
-     sits bottom-right, diagonally opposite, so on a narrow phone card
-     the two never crowd or overlap each other. */
+  /* 所有撲克牌統一：數字＋花色只在牌面左上角（跟上方公共牌區
+     一樣），牌面下方不再放大花色。手牌是 <button>、桌上是
+     <div>，上面 .playing-card 的 flex 靠上對齊讓兩邊一致，
+     不會被按鈕預設的垂直置中把數字推到牌面中間。 */
   .playing-card .pc-corner{
     display:flex;align-items:center;gap:1px;font-weight:900;
-    font-size:15px;line-height:1;letter-spacing:-.03em;
+    font-size:17px;line-height:1;letter-spacing:-.03em;
   }
-  .playing-card .pc-corner small{font-size:13px;line-height:1}
-  .playing-card .pc-center{
-    position:absolute;right:5px;bottom:2px;
-    font-size:26px;line-height:1;pointer-events:none;opacity:.9;
-  }
-  .playing-card.small{width:clamp(40px,11vw,50px)}
-  .playing-card.small .pc-corner{font-size:13px}
-  .playing-card.small .pc-corner small{font-size:11.5px}
-  .playing-card.small .pc-center{font-size:20px;right:4px}
+  .playing-card .pc-corner small{font-size:14.5px;line-height:1}
+  .playing-card.small{width:clamp(44px,12vw,54px)}
+  .playing-card.small .pc-corner{font-size:14.5px}
+  .playing-card.small .pc-corner small{font-size:12.5px}
   .playing-card.selected{transform:translateY(-11px);border-color:var(--gold);box-shadow:0 9px 14px rgba(0,0,0,.45),0 0 0 2.5px var(--gold)}
   .playing-card.playable{box-shadow:0 3px 7px rgba(0,0,0,.4),0 0 0 2.5px rgba(227,179,76,.9)}
   .playing-card.pair-hint{box-shadow:0 3px 7px rgba(0,0,0,.4),0 0 0 2.5px #4ade80}
@@ -640,8 +638,6 @@
   body.expanded .card-zone-label{font-size:12px;margin-bottom:4px}
   body.expanded .playing-card{width:50px}
   body.expanded .playing-card.small{width:42px}
-  body.expanded .playing-card .pc-center{font-size:22px}
-  body.expanded .playing-card.small .pc-center{font-size:17px}
   body.expanded .card-hand{padding-top:9px}
   body.expanded .card-actions{margin-top:6px}
   body.expanded .card-actions .btn{min-height:40px}
@@ -1370,15 +1366,36 @@
     .room-bar .leave-game-btn{font-size:13px;padding:5px 9px}
     .room-bar .expand-btn{font-size:13px;padding:6px 9px}
   }
-  /* 跳棋棋盤正上方的「換對方下」：結束自己回合換對方下，
-     連跳中途也可按；輪到對方／AI 時停用（不隱藏，版面不跳）。 */
-  .checkers-pass-row{order:6;display:flex;justify-content:center;margin:2px 0 8px}
-  .checkers-pass-row.hidden{display:none!important}
-  .checkers-pass-btn{min-height:42px;padding:7px 26px;font-size:16px;white-space:nowrap}
-  body.expanded .checkers-pass-row{
-    position:absolute;top:6px;left:50%;transform:translateX(-50%);
-    z-index:6;margin:0;
+  /* 跳棋「換對方下」放在棋盤左上角的空白三角區（那一帶沒有
+     棋格，放大橫式也不擋棋子）：木色系底＋深棕邊框，跟棋盤
+     同色系但一眼看得出是按鈕。連跳中途也可按；輪到對方／AI
+     時停用變淡（不隱藏，位置不跳）。 */
+  #checkersWrap{position:relative}
+  .checkers-pass-btn{
+    position:absolute;z-index:6;
+    left:calc(12px + 2.4%);top:calc(12px + 2.4%);
+    min-height:42px;padding:7px 18px;white-space:nowrap;
+    font-size:clamp(14.5px,4.6cqw,19px);font-weight:800;letter-spacing:.04em;
+    color:#4a2f10;background:linear-gradient(180deg,#f6e0b4,#e6bc7d);
+    border:2px solid #7d5226;border-radius:99px;cursor:pointer;
+    box-shadow:0 3px 8px rgba(80,50,10,.35), inset 0 1px 0 rgba(255,255,255,.65);
+    -webkit-tap-highlight-color:transparent;
   }
+  .checkers-pass-btn:active{transform:scale(.96)}
+  .checkers-pass-btn:disabled{opacity:.5;cursor:default}
+  .checkers-pass-btn:disabled:active{transform:none}
+  .checkers-pass-btn.hidden{display:none!important}
+  body.expanded .checkers-pass-btn{left:calc(6px + 2.4%);top:calc(6px + 2.4%)}
+  /* 下方手牌區加大：手牌比桌上的牌大一號，數字／花色也放大，
+     好看清、好拖曳（自由畫布高度由 layoutFreeHand 依牌高算，
+     牌變大區就跟著變高，還多留約半張牌的堆疊空間）。 */
+  .card-hand .playing-card{width:clamp(54px,15vw,76px)}
+  .card-hand .playing-card .pc-corner{font-size:19px}
+  .card-hand .playing-card .pc-corner small{font-size:16px}
+  .card-board .card-hand.hand-free{min-height:128px}
+  body.expanded .card-hand .playing-card{width:54px}
+  body.expanded .card-hand .playing-card .pc-corner{font-size:17px}
+  body.expanded .card-hand .playing-card .pc-corner small{font-size:14.5px}
   .lobby-card{padding:14px;border-radius:24px}
   .field label{margin-bottom:4px}
   .game-group{margin-bottom:7px}
@@ -1775,10 +1792,9 @@
    <div class="room-layout">
     <div class="board-col">
       <div class="tray" id="trayTop"></div>
-      <div class="checkers-pass-row hidden" id="checkersPassRow"><button class="btn primary checkers-pass-btn" id="checkersPassBtn" type="button">換對方下</button></div>
       <div class="board-wrap game-board-wrap" id="anqiWrap"><div class="board" id="board" role="grid" aria-label="暗棋棋盤"></div></div>
       <div class="board-wrap game-board-wrap hidden" id="gomokuWrap"><div class="gomoku-board"><div class="gomoku-grid" id="gomokuBoard" role="grid" aria-label="五子棋棋盤"></div></div></div>
-      <div class="board-wrap game-board-wrap hidden" id="checkersWrap"><div class="checkers-board" id="checkersBoard" role="grid" aria-label="跳棋棋盤"></div></div>
+      <div class="board-wrap game-board-wrap hidden" id="checkersWrap"><div class="checkers-board" id="checkersBoard" role="grid" aria-label="跳棋棋盤"></div><button class="checkers-pass-btn hidden" id="checkersPassBtn" type="button">換對方下</button></div>
       <div class="board-wrap game-board-wrap hidden" id="chessWrap"><div class="chess-board" id="chessBoard" role="grid" aria-label="西洋棋棋盤"></div></div>
       <div class="board-wrap game-board-wrap hidden" id="xiangqiWrap"><div class="xiangqi-board" id="xiangqiBoard" role="grid" aria-label="象棋棋盤"></div></div>
       <div class="board-wrap game-board-wrap hidden" id="cardWrap"><div class="card-board" id="cardBoard" aria-label="撲克牌牌桌"></div></div>
@@ -2608,7 +2624,7 @@ var GAME_META = {
       "六角星盤共 121 個洞，紅方在下方陣地、綠方在上方陣地，每邊三角形營區 15 個洞、各 15 顆棋，房主執紅先行。",
       "輪流移動自己的一顆棋：走到相鄰的空洞（六個方向都可以）。",
       "也可以跳：沿六個方向之一，跨過緊鄰在旁邊的一顆棋（不分顏色），落到它正後方緊鄰的空洞。只能跨緊鄰的棋：前方隔著空洞才有棋、或棋的正後方不是空洞，都不能跳過去（沒有隔空遠跳）。",
-      "跳完一步後若旁邊又有棋可跨，就接續跨下一個，同一回合連續連跳：畫面只會亮起下一步合法的落點，點下去就繼續跳；不想再跳就按棋盤上方的「換對方下」停下（還沒走時也可以直接按它，跳過這一回合換對方下）。連跳中只能動正在跳的那顆棋，也不能改走相鄰空位，也不能跳回這回合已經停過的洞。",
+      "跳完一步後若旁邊又有棋可跨，就接續跨下一個，同一回合連續連跳：畫面只會亮起下一步合法的落點，點下去就繼續跳；不想再跳就按棋盤左上角的「換對方下」停下（還沒走時也可以直接按它，跳過這一回合換對方下）。連跳中只能動正在跳的那顆棋，也不能改走相鄰空位，也不能跳回這回合已經停過的洞。",
       "前方沒有棋可跳、或被連續兩顆棋擋住去路時，那個方向就跳不過去；不能落在有棋的洞，也不能吃掉被跳過的棋。",
       "誰先把自己的 15 顆棋全部送進對面陣地（對方的起始三角形）就獲勝。",
       "悔棋：按「悔棋」回到自己上一手之前（對方已回應就連同對方那手一起退，對方還沒走就只退自己那手）。連線時要對方同意（對方畫面會跳同意／拒絕）；同機雙人與跟 AI 玩直接退。次數不限，可以連續按悔棋，一步一步往回退，直到開局為止（連線時每一次都要對方同意）。求和與重新開局也要對方同意；認輸立刻判負。"
@@ -3516,7 +3532,8 @@ function doEndCheckersChain(){
     return {changed:true, sound:"move", notice:""};
   });
 }
-/* 「換對方下」above the checkers board: end my turn and pass to the
+/* 「換對方下」in the checkers board's top-left blank corner: end my
+   turn and pass to the
    opponent. Mid-連跳 it stops the chain (same as 「結束回合」);
    before moving it simply skips this turn. Goes through mutate, so
    online it syncs to the opponent, local two-player just swaps, and
@@ -4483,6 +4500,10 @@ var cardArrangeMode = "manual"; /* 預設就是手動排列：手牌區是自由
 var cardHandFreePos = {};  /* key -> {id:{x,y,z}} 手動排列的位置（x/y 是
                               在手牌區內可移動範圍的比例，z 是堆疊順序），
                               LOCAL ONLY，永不同步 */
+var cardHandFreeRows = {}; /* key -> 手牌自由畫布的排數，第一次排版
+                              時定下來就不再縮小：出牌後剩下的牌維持
+                              原來的位置不動，出掉的位置留空；只有按
+                              「重新排列」／切換排序才重算。LOCAL ONLY */
 var cardDrag = null;       /* in-progress hand-card drag, see drag section */
 var suppressCardClickUntil = 0; /* swallow the click after a drag/scroll */
 var dropToastTimer = null; /* 「不符合」跳出提示的消失計時 */
@@ -4686,8 +4707,16 @@ function layoutFreeHand(){
   var gap = 6;
   var perRow = Math.max(1,
     Math.floor((W - 2 * FREE_SIDE + gap) / (cardW + gap)));
-  var rows = Math.ceil(els.length / perRow);
-  var H = FREE_TOP + rows * cardH + (rows - 1) * gap + FREE_BOTTOM;
+  /* 排數只增不減（第一次排版時依當時張數定下）：出牌後張數變
+     少、畫布不縮小，剩下的牌位置與堆疊完全不動，出掉的牌
+     位置留空。寬度變窄（旋轉）需要更多排時才往下長。 */
+  var rowsNeeded = Math.ceil(els.length / perRow);
+  var rows = cardHandFreeRows[info.key];
+  if (!rows || rows < rowsNeeded)
+    rows = cardHandFreeRows[info.key] = rowsNeeded;
+  /* 多留約半張牌高，讓手牌區大一點、好堆疊拖曳 */
+  var H = FREE_TOP + rows * cardH + (rows - 1) * gap + FREE_BOTTOM +
+    Math.round(cardH * 0.45);
   el.style.height = H + "px";
   var spanX = Math.max(1, W - 2 * FREE_SIDE - cardW);
   var spanY = Math.max(1, H - FREE_TOP - FREE_BOTTOM - cardH);
@@ -6776,10 +6805,9 @@ function playingCardHtml(id, opts){
     (opts.stagedCard ? " staged-card" : "") +
     (opts.stagedGhost ? " staged-ghost" : "") +
     (opts.dim ? " dim" : "");
+  /* 牌面只有左上角的數字＋花色，下方不放大花色 */
   var inner = '<span class="pc-corner">' + CARD_RANK_LABEL[cardRank(id)] +
-    "<small>" + CARD_SUITS[cardSuit(id)] + "</small></span>" +
-    '<span class="pc-center" aria-hidden="true">' +
-    CARD_SUITS[cardSuit(id)] + "</span>";
+    "<small>" + CARD_SUITS[cardSuit(id)] + "</small></span>";
   if (opts.attr)
     return '<button type="button" class="' + cls + '" ' + opts.attr +
       ' aria-label="' + cardLabel(id) + '">' + inner + "</button>";
@@ -7558,6 +7586,7 @@ function onCardBoardClick(e){
         delete cardHandOrders[rinfo.key];
         delete cardHandZones[rinfo.key];
         delete cardHandFreePos[rinfo.key];
+        delete cardHandFreeRows[rinfo.key];
       }
       setNotice("已重新排列：牌整理回整齊格子（依" +
         (cardSortMode === "rank" ? "點數" : "花色") + "、" +
@@ -7587,6 +7616,7 @@ function onCardBoardClick(e){
         /* 手動排列時按依點數／依花色／方向：一樣整理回整齊格子
            （清掉手動位置，layoutFreeHand 重新種格子），再自己拖。 */
         delete cardHandFreePos[info.key];
+        delete cardHandFreeRows[info.key];
       }
       renderBoard();
       return;
@@ -10759,14 +10789,13 @@ function renderControls(){
   renderChainBar();
   renderCheckersPass();
 }
-/* 「換對方下」只在跳棋出現（棋盤正上方）；輪到自己才可按，
-   輪到對方／AI、等待加入、已結束或觀戰時停用。 */
+/* 「換對方下」只在跳棋出現（棋盤左上角空白處）；輪到自己才
+   可按，輪到對方／AI、等待加入、已結束或觀戰時停用變淡。 */
 function renderCheckersPass(){
-  var row = document.getElementById("checkersPassRow");
   var btn = document.getElementById("checkersPassBtn");
-  if (!row || !btn) return;
+  if (!btn) return;
   var show = !!state && gameTypeOf(state) === "checkers";
-  row.classList.toggle("hidden", !show);
+  btn.classList.toggle("hidden", !show);
   btn.disabled = !(show && canActNow());
 }
 function renderChat(scrollToBottom){

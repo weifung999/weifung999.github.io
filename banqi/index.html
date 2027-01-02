@@ -775,10 +775,12 @@
   @media (prefers-reduced-motion: reduce){ .playing-card{transition:none} }
 
   /* ---------- expanded landscape: board fills the phone ----------
-     Only a one-line status bar stays (whose turn / mode / 聊天 / 縮小).
-     Everything else (players, rule toggle, controls, chat) lives in a
-     side panel that is slid off-screen; tapping 聊天 slides it in and
-     the board shrinks to make room, closing it restores max size. */
+     Only a one-line button bar stays: 再一盤／離開／悔棋 on the left
+     of 結束回合, then 聊天／縮小 — no status text at all, so the
+     board gets the whole remaining height. Everything else (players,
+     rule toggle, controls, chat) lives in a side panel that is slid
+     off-screen; tapping 聊天 slides it in and the board shrinks to
+     make room, closing it restores max size. */
   .status-bar{display:none}
   body.expanded{overflow:hidden;height:100dvh;--panel-w:min(330px,calc(var(--stage-w) * .46))}
   body.expanded main{
@@ -789,17 +791,14 @@
   body.expanded.rotated main{transform:translate(-50%,-50%) rotate(90deg)}
   body.expanded #room{height:100%;display:flex;flex-direction:column}
   body.expanded .status-bar{
-    display:flex;align-items:center;gap:8px;flex:0 0 auto;min-height:42px;
+    display:flex;align-items:center;justify-content:flex-end;gap:8px;
+    flex:0 0 auto;min-height:42px;
     padding:4px max(8px,env(safe-area-inset-right,0px)) 4px max(8px,env(safe-area-inset-left,0px));
     background:rgba(0,0,0,.28);border-bottom:1px solid var(--line);
   }
-  .sb-status{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .sb-status .you{color:var(--gold)}
-  .sb-chip{
-    flex:0 0 auto;font-size:12.5px;font-weight:700;color:var(--gold);
-    border:1px solid rgba(227,179,76,.55);border-radius:99px;padding:2px 9px;white-space:nowrap;
-  }
-  .sb-meta{flex:1 1 auto;min-width:0;color:var(--ink-dim);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 放大模式不顯示說明文字（連吃中…／暗棋・連吃・AI普通／紅剩…）；
+     元素留著給 renderStatusBar 更新結束回合與聊天徽章，只是不顯示 */
+  .sb-status,.sb-chip,.sb-meta{display:none}
   .sb-btn{
     flex:0 0 auto;min-height:34px;border-radius:99px;padding:4px 14px;
     border:1px solid var(--line);background:rgba(0,0,0,.2);color:var(--ink);
@@ -837,19 +836,19 @@
   body.expanded .last-action,body.expanded .chain-bar,
   body.expanded details.rules,body.expanded .foot-note{display:none}
   body.expanded .board-wrap{padding:6px}
-  /* 棋盤上方有一列橫排快捷按鈕（再一盤／離開／悔棋），棋盤在
-     按鈕列下方剩下的空間置中，高度扣掉按鈕列約 62px。 */
-  body[data-game="anqi"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 124px)*2));width:min(100cqw,calc((100cqh - 66px)*2))}
+  /* 快捷按鈕併進頂列後，棋盤用滿頂列下方全部高度（只扣棋盤外框
+     padding 與一點呼吸空間約 20px），不再扣按鈕列的高度。 */
+  body[data-game="anqi"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 70px)*2));width:min(100cqw,calc((100cqh - 20px)*2))}
   body[data-game="gomoku"].expanded .game-board-wrap,
-  body[data-game="go"].expanded .game-board-wrap{width:min(100%,calc(var(--stage-h) - 124px));width:min(100cqw,calc(100cqh - 66px))}
-  body[data-game="checkers"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 124px)*0.875));width:min(100cqw,calc((100cqh - 66px)*0.875))}
-  body[data-game="chess"].expanded .game-board-wrap{width:min(100%,calc(var(--stage-h) - 124px));width:min(100cqw,calc(100cqh - 66px))}
-  body[data-game="xiangqi"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 124px)*0.9));width:min(100cqw,calc((100cqh - 66px)*0.9))}
+  body[data-game="go"].expanded .game-board-wrap{width:min(100%,calc(var(--stage-h) - 70px));width:min(100cqw,calc(100cqh - 20px))}
+  body[data-game="checkers"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 70px)*0.875));width:min(100cqw,calc((100cqh - 20px)*0.875))}
+  body[data-game="chess"].expanded .game-board-wrap{width:min(100%,calc(var(--stage-h) - 70px));width:min(100cqw,calc(100cqh - 20px))}
+  body[data-game="xiangqi"].expanded .game-board-wrap{width:min(100%,calc((var(--stage-h) - 70px)*0.9));width:min(100cqw,calc((100cqh - 20px)*0.9))}
   body[data-game="fishing"].expanded .game-board-wrap,
   body[data-game="big2"].expanded .game-board-wrap,
   body[data-game="mahjong"].expanded .game-board-wrap,
   body[data-game="sevens"].expanded .game-board-wrap{
-    width:min(100cqw,1020px);height:calc(100cqh - 62px);padding:5px;
+    width:min(100cqw,1020px);height:calc(100cqh - 8px);padding:5px;
   }
 
   /* ---------- anqi chain-capture reveal (1s display sequence) ----------
@@ -973,8 +972,9 @@
   body.expanded.chat-collapsed .chat .quick{display:flex}
   body.expanded.chat-collapsed .chat-form{display:flex}
   @container (max-width:600px){
-    body.expanded .sb-meta{display:none}
-    body.expanded .sb-status{flex:1 1 auto}
+    /* 窄橫式：頂列六顆按鈕縮一點，一列放得下不換行 */
+    body.expanded .status-bar{gap:6px}
+    body.expanded .sb-btn{padding:4px 10px;font-size:13px}
   }
   @container (max-height:430px){
     body.expanded .quick{display:none}
@@ -1678,32 +1678,35 @@
   }
   body.expanded[data-game="anqi"] .rule-bar{margin:0;padding:0}
 
-  /* ---- 放大橫式快捷按鈕：棋盤上方空白處橫排三顆
-     「再一盤／離開／悔棋」置中，利用上方空間，不擋棋盤與
-     棋子（棋盤在按鈕列下方剩下的空間置中，高度不夠時自動
-     縮一點）。一般模式不顯示，維持原本的按鈕列；牌類沒有
-     悔棋，那顆在 renderControls 隱藏。 ---- */
+  /* ---- 放大橫式快捷按鈕：「再一盤／離開／悔棋」併進頂列，
+     排在「結束回合」左邊，跟結束回合／聊天／縮小同一列，
+     棋盤因此用滿下方全部空間、不被按鈕擋到。一般模式不顯示，
+     維持原本的按鈕列；牌類／麻將沒有悔棋，那顆在
+     renderControls 隱藏，只留再一盤／離開。 ---- */
   .expanded-actions{display:none}
   body.expanded .expanded-actions{
-    display:flex;flex-direction:row;justify-content:center;align-items:center;
-    gap:10px;flex:0 0 auto;width:100%;padding:2px 6px 0;z-index:6;
+    display:flex;flex-direction:row;align-items:center;
+    gap:8px;flex:0 0 auto;
   }
   .expanded-actions .ea-btn{
-    min-width:96px;min-height:46px;padding:8px 14px;border-radius:16px;
+    flex:0 0 auto;min-height:34px;padding:4px 14px;border-radius:99px;
     border:1px solid var(--line);background:var(--surface);color:var(--accent);
-    font-size:16.5px;font-weight:700;cursor:pointer;white-space:nowrap;
-    box-shadow:var(--shadow-sm);-webkit-tap-highlight-color:transparent;
+    font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;
     -webkit-backdrop-filter:blur(18px) saturate(1.6);
     backdrop-filter:blur(18px) saturate(1.6);
   }
   .expanded-actions .ea-btn.ea-restart{
     background:var(--accent);border-color:transparent;color:#fff;
-    box-shadow:0 6px 18px rgba(0,122,255,.28);
   }
   .expanded-actions .ea-btn:active{transform:scale(.96)}
   .expanded-actions .ea-btn:disabled{opacity:.45;cursor:default}
   .expanded-actions .ea-btn:disabled:active{transform:none}
-  body.expanded .board-col{flex-direction:column;gap:6px}
+  @container (max-width:600px){
+    body.expanded .expanded-actions{gap:6px}
+    body.expanded .expanded-actions .ea-btn{padding:4px 10px;font-size:13px}
+  }
+  body.expanded .board-col{flex-direction:column}
   body.expanded .board-col .game-board-wrap{flex:0 1 auto;min-width:0}
   /* 提示／橫幅置中在棋盤區底部，不壓到上方按鈕列 */
   body.expanded .notice{left:50%;max-width:94%}
@@ -1982,17 +1985,17 @@
      <span class="sb-status" id="statusBarText" role="status"></span>
      <span class="sb-chip" id="statusBarMode"></span>
      <span class="sb-meta" id="statusBarMeta"></span>
+     <div class="expanded-actions" aria-label="放大模式快捷按鈕">
+       <button class="ea-btn ea-restart" id="eaRestartBtn" type="button">再一盤</button>
+       <button class="ea-btn" id="eaLeaveBtn" type="button">離開</button>
+       <button class="ea-btn" id="eaUndoBtn" type="button">悔棋</button>
+     </div>
      <button class="sb-btn sb-chain hidden" id="statusEndChainBtn" type="button">結束回合</button>
      <button class="sb-btn" id="statusChatBtn" type="button" aria-expanded="false">聊天<span class="sb-badge hidden" id="chatBadge"></span></button>
      <button class="sb-btn sb-shrink" id="statusShrinkBtn" type="button">⤡ 縮小</button>
    </div>
    <div class="room-layout">
     <div class="board-col">
-      <div class="expanded-actions" aria-label="放大模式快捷按鈕">
-        <button class="ea-btn ea-restart" id="eaRestartBtn" type="button">再一盤</button>
-        <button class="ea-btn" id="eaLeaveBtn" type="button">離開</button>
-        <button class="ea-btn" id="eaUndoBtn" type="button">悔棋</button>
-      </div>
       <div class="tray" id="trayTop"></div>
       <div class="board-wrap game-board-wrap" id="anqiWrap"><div class="board" id="board" role="grid" aria-label="暗棋棋盤"></div></div>
       <div class="board-wrap game-board-wrap hidden" id="gomokuWrap"><div class="gomoku-board"><div class="gomoku-grid" id="gomokuBoard" role="grid" aria-label="五子棋棋盤"></div></div></div>
@@ -11891,7 +11894,7 @@ function renderControls(){
     !(seated && playing && onlineOk &&
       (!isCard || myCardPlayerIndex() !== null));
   document.getElementById("restartBtn").disabled = !(seated && state && state.phase !== "waiting" && onlineOk);
-  /* 放大橫式棋盤上方橫排的快捷按鈕跟原本按鈕列同步狀態：
+  /* 放大橫式頂列（結束回合左邊）的快捷按鈕跟原本按鈕列同步狀態：
      再一盤＝重新開局、悔棋＝原悔棋（牌類沒有悔棋就隱藏） */
   var eaRestart = document.getElementById("eaRestartBtn");
   if (eaRestart) eaRestart.disabled = document.getElementById("restartBtn").disabled;
@@ -11933,7 +11936,9 @@ function renderChat(scrollToBottom){
   if (scrollToBottom || nearBottom) box.scrollTop = box.scrollHeight;
   updateUnread();
 }
-/* One-line status bar shown only in expanded landscape mode. */
+/* One-line button bar shown only in expanded landscape mode.
+   The status text spans are display:none (no 說明文字 in expanded
+   mode); this still drives the 結束回合 button and chat badge. */
 function renderStatusBar(){
   var textEl = document.getElementById("statusBarText");
   if (!textEl) return;

@@ -477,6 +477,16 @@
     font-size:11.5px;font-weight:800;line-height:1.55;white-space:nowrap;
     box-shadow:0 2px 6px rgba(0,0,0,.35);pointer-events:none;
   }
+  /* 大老二喊 Last：剩最後 1 張的人，磚的左上邊框壓紅色標籤，
+     跟右邊的出牌中／名次不重疊，一眼看得出要擋他。 */
+  .card-player .cp-last{
+    position:absolute;top:0;left:10px;transform:translateY(-50%);
+    background:#d93a2b;color:#fff;
+    padding:0 9px;border-radius:99px;
+    font-size:11.5px;font-weight:900;line-height:1.55;white-space:nowrap;
+    letter-spacing:.02em;
+    box-shadow:0 2px 6px rgba(0,0,0,.35);pointer-events:none;
+  }
   .card-table-zone{
     position:relative;
     background:rgba(0,0,0,.18);border:1px dashed rgba(244,236,217,.3);
@@ -2859,7 +2869,7 @@ var GAME_META = {
       "手牌預設就是手動排列：初始照依點數排、方向預設右至左排成格子，按住牌直接拖（不必長按）可移到手牌區內任意位置、任意堆疊，最後拖的牌在最上層，點牌一樣選牌；按「重新排列」把牌整理回整齊格子，之後仍可繼續手動拖。只影響你自己的畫面，新的一局重置。"
     ]},
   big2: { name:"大老二", card:true, players:4,
-    desc:"三人或四人撲克牌（開房／開始前可選人數，不足由 AI 補）：4 人每人 13 張；3 人分 18／17／17 張，多出的 1 張隨機分配給其中一人。梅花 3 先出，牌型只有單張、對子、順子、葫蘆、鐵支、同花順（沒有同花）；鐵支與同花順是炸彈，可跨形式直接壓制，同花順＞鐵支，其他牌型只能同類別比大小，2 最大、黑桃最大花色。先出完第一名，依出完順序排名。",
+    desc:"三人或四人撲克牌（開房／開始前可選人數，不足由 AI 補）：4 人每人 13 張；3 人分 18／17／17 張，多出的 1 張隨機分配給其中一人。梅花 3 先出，牌型只有單張、對子、順子、葫蘆、鐵支、同花順（沒有同花）；鐵支與同花順是炸彈，可跨形式直接壓制，同花順＞鐵支，其他牌型只能同類別比大小，2 最大、黑桃最大花色。排名制：打到倒數第二人出完才結束，依出完順序排第 1 名到最後一名；剩最後 1 張的人會亮「Last!」標籤。",
     rules:[
       "人數可在首頁選 3 人或 4 人。4 人每人 13 張；3 人 52 張分給 3 人，多出的 1 張隨機分配給其中一人，手牌是 18／17／17 張，其餘規則相同。",
       "跟 AI 玩：3 人局是你加 2 位 AI、4 人局是你加 3 位 AI；連線時你和朋友再補 AI 湊滿人數，房主也可以不等朋友、直接補 AI 開局。",
@@ -2870,7 +2880,9 @@ var GAME_META = {
       "點數大小：3＜4＜…＜K＜A＜2；花色大小：梅花＜方塊＜紅心＜黑桃。單張先比點數再比花色，對子比點數再比最大花色。",
       "順子最小 1-2-3-4-5、最大 2-3-4-5-6，大小依序 23456＞10-J-Q-K-A＞…＞3-4-5-6-7＞12345；沒有 J-Q-K-A-2、Q-K-A-2-3、K-A-2-3-4 這種排法。同點順比關鍵牌花色：23456 比 2 的花色、12345 比 5 的花色、10-J-Q-K-A 比 A 的花色，其餘比最大張花色。葫蘆比三張同點的點數，鐵支比四條點數，同花順的順子範圍與比法同順子。",
       "輪流出能壓過上一手的牌（同類別比大小，或出炸彈），或按「過」跳過。其他人都過（沒人壓得過）之後，那一手贏的人重新領出，這時可以改其他形式任意出；領出的人不能過，必須出牌。",
-      "手牌出完的人依序得到名次，剩下最後一人就是最後一名；結算會列出所有人名次。",
+      "排名制：第一個人出完不結束，他拿到第 1 名退出本局（不再出牌，回合跳過他），剩下的人繼續打，依出完順序排第 2、3 名，一直打到倒數第二人出完，最後剩的那位是最後一名，本局才結束，結算列出所有人名次。出完的人如果是該圈最後出牌者，其他人都過之後，領出權轉給下一位還在打的人。",
+      "喊 Last：任何人剩最後 1 張牌時，他的玩家磚上會自動亮紅色「Last!」標籤（AI 和連線玩家也一樣），提醒其他人要擋，不要讓他下一手就出完。",
+      "底部統計：第 1 名算勝、最後一名算負，中間名次不計勝負。",
       "點手牌選牌（可多選），按送出列中間的「出牌」打出（送出列在公共牌區下方、自己手牌上方，左邊是「過」、右邊是「提示」，過和提示一樣大小；依點數／依花色、方向、重新排列在最下面一排）；按「提示」會幫你選一手建議的牌。也可以用手指把牌拖到上方出牌區集牌：一張張拖、整組拖、或長按選好的一疊拖都可以。跟牌時該回合要出幾張已經確定（跟桌上同張數），集滿而且符合就自動送出，鐵支／同花順整組拖上去可以跨形式直接壓制；還沒集滿的牌先放在上方（點它可以拿回，集牌中點手牌也可以加入），集滿但不符合時不會出牌，會跳出「不符合」提示，拉過去的牌跳回原來的位置。領出是該回合第一次出牌，還不知道打算出幾張，所以拖上去的牌先集在上方，湊好後按「出牌」送出；集滿五張就不用再按，不會有五張以上的出牌，符合直接送出、不符合跳「不符合」並跳回。",
       "手牌預設就是手動排列：初始照依點數排、方向預設右至左排成格子（右上往左上排，排滿換到下一排也從右邊往左排，最後是右下到左下），依點數排照 A、2、3、4、5、6、7、8、9、10、J、Q、K 的順序。按住牌直接拖（不必長按，選好的多張整組一起拖）可移到任意位置、任意堆疊，例如把一組順子、一組鐵支先疊到一邊，零散牌放另一邊；還沒輪到你也能整理，只影響你自己的畫面、不會同步給別人，出牌後剩下的牌保持你排的位置，新的一局重置。把牌疊成一疊後，長按那一疊的任一張就會整疊選起來（再長按一次整疊取消；也可以長按另一疊或點別的牌加進來湊一手），選好直接按「出牌」。按「重新排列」把牌整理回整齊格子（照目前依點數／依花色與方向），之後仍可繼續手動拖；切換「依點數排／依花色排」或「方向：左至右／右至左」時也會先整理回格子。"
     ]},
@@ -4637,6 +4649,11 @@ function doResign(){
         return {changed:false, notice:"牌局進行中才能認輸"};
       var card = draft.card, gt = gameTypeOf(draft);
       var resigner = card.players[myIdx];
+      /* 大老二排名制：已出完拿到名次的人退出本局，不能再認輸
+         把整局結束掉，等其他人打完排名。 */
+      if (gt === "big2" && resigner.finished)
+        return {changed:false, notice:"你已經出完（第 " +
+          resigner.finished + " 名），等其他人打完排名"};
       draft.phase = "finished";
       draft.drawOffer = null; draft.restartOffer = null;
       draft.undoOffer = null; draft.chain = null;
@@ -4665,20 +4682,38 @@ function doResign(){
           fishingCapturedScore(card.players[0].captured) + " 比 " +
           fishingCapturedScore(card.players[1].captured) + "）";
       } else {
-        var order = card.players.map(function(pl, i){ return i; })
-          .filter(function(i){ return i !== myIdx; })
-          .sort(function(a, b){
-            if (gt === "sevens")
+        var order;
+        if (gt === "big2"){
+          /* 已出完的人名次已定，照出完順序排在前面不重排；
+             還在打的人照剩牌張數排，認輸的人最後一名。 */
+          var done = (card.finishedOrder || []).filter(function(i){
+            return i !== myIdx;
+          });
+          var rest = card.players.map(function(pl, i){ return i; })
+            .filter(function(i){
+              return i !== myIdx && done.indexOf(i) === -1;
+            })
+            .sort(function(a, b){
+              return card.players[a].hand.length -
+                card.players[b].hand.length;
+            });
+          order = done.concat(rest);
+        } else {
+          order = card.players.map(function(pl, i){ return i; })
+            .filter(function(i){ return i !== myIdx; })
+            .sort(function(a, b){
               return sevensCoveredScore(card.players[a].covered) -
                 sevensCoveredScore(card.players[b].covered);
-            return card.players[a].hand.length - card.players[b].hand.length;
-          });
+            });
+        }
         order.push(myIdx);
         order.forEach(function(pi, i){ card.players[pi].finished = i + 1; });
         card.finishedOrder = order;
         draft.winner = card.players[order[0]].seat || null;
         draft.winReason = resigner.name + " 認輸。" +
-          cardRankingsText(draft, order, null);
+          cardRankingsText(draft, order, null) +
+          (gt === "big2"
+            ? "（統計：第1名勝、最後一名負，中間名次不計）" : "");
       }
       draft.lastAction = draft.winReason;
       return {changed:true, sound:"win", sys:draft.winReason};
@@ -5664,7 +5699,8 @@ function applyBig2Action(draft, idx, action){
       draft.phase = "finished";
       var champ = card.finishedOrder[0];
       draft.winner = card.players[champ].seat || null;
-      draft.winReason = cardRankingsText(draft, card.finishedOrder, null);
+      draft.winReason = cardRankingsText(draft, card.finishedOrder, null) +
+        "（統計：第1名勝、最後一名負，中間名次不計）";
       draft.lastAction = text + " 結算：" + draft.winReason;
       return {changed:true, sound:"win",
         sys:"大老二結算：" + draft.winReason};
@@ -7056,7 +7092,17 @@ function chooseBig2Ai(card, idx, diff){
       if (leadBombs.length)
         return {type:"big2-play", cards:leadBombs[0]};
     }
-    var leadScored = combos.map(function(c){
+    /* 下家喊 Last（剩 1 張）時，領出單張等於送他出完：
+       有對子／五張組合可領就不要領單張（自己能直接出完除外）。 */
+    var nextIdx = big2NextActive(card, idx);
+    var leadPool = combos;
+    if (diff !== "easy" && nextIdx !== idx &&
+        card.players[nextIdx].hand.length === 1 &&
+        hand.length > 1){
+      var nonSingle = combos.filter(function(c){ return c.length > 1; });
+      if (nonSingle.length) leadPool = nonSingle;
+    }
+    var leadScored = leadPool.map(function(c){
       return {cards:c, cost:big2ComboCost(c, hand, true) +
         (diff === "easy" ? Math.random() * 46 : diff === "hard" ? 0 : Math.random() * 9)};
     }).sort(function(a, b){ return a.cost - b.cost; });
@@ -7087,7 +7133,9 @@ function chooseBig2Ai(card, idx, diff){
   var best = scored[0];
   var bestCombo = evaluateBig2(best.cards);
   var usesBomb = big2IsBomb(bestCombo);
-  var mustFight = hand.length <= 5 || trickPlayerCards <= 1 ||
+  /* trickPlayerCards===1 才是喊 Last 要擋；===0 表示出這手的人
+     已經出完拿到名次，壓不壓只關係領出權，不必硬擋。 */
+  var mustFight = hand.length <= 5 || trickPlayerCards === 1 ||
     best.cards.length === hand.length;
   if (!mustFight){
     if (diff === "easy" && Math.random() < 0.32) return {type:"big2-pass"};
@@ -7098,8 +7146,9 @@ function chooseBig2Ai(card, idx, diff){
     if (usesBomb){
       /* Key moments only: short-ish hand, or stop a player who is
          close to going out. Easy AI occasionally bombs for fun. */
-      var keyMoment = hand.length <= 7 || trickPlayerCards <= 2 ||
-        (trickPlayerCards <= 3 && hand.length <= 9);
+      var keyMoment = hand.length <= 7 ||
+        (trickPlayerCards >= 1 && trickPlayerCards <= 2) ||
+        (trickPlayerCards >= 1 && trickPlayerCards <= 3 && hand.length <= 9);
       if (!keyMoment &&
           !(diff === "easy" && Math.random() < 0.18))
         return {type:"big2-pass"};
@@ -7218,6 +7267,11 @@ function cardStatusText(){
   if (gt === "mahjong") return mjStatusText();
   var cur = card.players[card.turn];
   var mine2 = myCardPlayerIndex();
+  /* 大老二排名制：自己先出完不結束，顯示名次等其他人打完。 */
+  if (gt === "big2" && mine2 !== null && card.players[mine2] &&
+      card.players[mine2].finished)
+    return "你已出完，第 " + card.players[mine2].finished +
+      " 名，等其他人打完排名（輪到 " + cur.name + "）";
   if (mine2 === card.turn){
     if (gt === "fishing")
       return card.stage === "draw"
@@ -7237,8 +7291,9 @@ function cardStatusText(){
    出牌中／名次壓在磚的上邊框上（.cp-state），不擠壓張數；
    其餘狀態（得分、蓋牌、門風總分）精簡成一行放在名字下方。
    AI 名字本身已有「AI」開頭，不再加・AI。 */
-function cardPlayerChipHtml(nameHtml, meta, handCount, stateText, isTurn){
+function cardPlayerChipHtml(nameHtml, meta, handCount, stateText, isTurn, isLast){
   return '<div class="card-player' + (isTurn ? " turn" : "") + '">' +
+    (isLast ? '<div class="cp-last">Last!</div>' : "") +
     '<div class="cp-main"><div class="cp-name">' + nameHtml + "</div>" +
     (meta ? '<div class="cp-meta">' + meta + "</div>" : "") + "</div>" +
     '<div class="cp-side"><div class="cp-count"><b>' + handCount +
@@ -7293,9 +7348,13 @@ function renderCardBoard(){
         sevensCoveredScore(pl.covered) + "分";
     var isTurn = state.phase === "playing" && card.turn === i;
     if (isTurn && !stateText) stateText = "出牌中";
+    /* 大老二喊 Last：剩最後 1 張就亮紅標籤（AI／連線玩家也一樣），
+       提醒其他人要擋；已出完的人不亮。 */
+    var isLast = gt === "big2" && state.phase === "playing" &&
+      !pl.finished && pl.hand.length === 1;
     html += cardPlayerChipHtml(
       esc(pl.name) + (i === myIdx && mode !== "local" ? "（你）" : ""),
-      meta, pl.hand.length, stateText, isTurn);
+      meta, pl.hand.length, stateText, isTurn, isLast);
   });
   html += "</div>";
   if (state.phase === "finished" && state.winReason)
@@ -10665,7 +10724,9 @@ function playerCard(seat){
             "分・" + cpl.hand.length + "張牌</span>";
         else if (gt === "big2")
           html += "<span>" + (cpl.finished ? "第" + cpl.finished + "名"
-            : cpl.hand.length + "張牌") + "</span>";
+            : cpl.hand.length + "張牌" +
+              (state.phase === "playing" && cpl.hand.length === 1
+                ? "・Last!" : "")) + "</span>";
         else if (gt === "mahjong")
           html += "<span>總分" + state.card.scores[seat === "A" ? 0 : 1] +
             "・" + cpl.hand.length + "張牌</span>";
@@ -11547,7 +11608,9 @@ function statsParticipants(st){
 function recordFinishedGame(st){
   var gt = gameTypeOf(st), names = statsParticipants(st);
   if (names.length < 2) return;
-  var winners = [], drawers = [];
+  var winners = [], drawers = [], losers = null;
+  /* losers=null：不是勝／和的人都算負（原邏輯）；大老二排名制
+     另外指定只有最後一名算負，中間名次不計勝負。 */
   if (GAME_META[gt].card && st.card){
     var players = st.card.players;
     if (gt === "fishing"){
@@ -11564,12 +11627,19 @@ function recordFinishedGame(st){
         if (sevensCoveredScore(pl.covered) === top) drawers.push(pl.name);
       });
     } else {
-      /* 大老二／牌七（含認輸結算）：第 1 名勝，其餘負。
-         冠軍可能是沒有座位的 AI，state.winner 會是 null，
-         所以看 finished 名次，不看 winner。 */
+      /* 大老二／牌七／麻將（含認輸結算）：看 finished 名次，
+         不看 winner（冠軍可能是沒有座位的 AI，winner 會是 null）。
+         大老二排名制：第 1 名勝、最後一名負，中間名次不計勝負；
+         牌七／麻將維持第 1 名勝、其餘負。 */
       players.forEach(function(pl){
         if (pl.finished === 1) winners.push(pl.name);
       });
+      if (gt === "big2"){
+        losers = [];
+        players.forEach(function(pl){
+          if (pl.finished === players.length) losers.push(pl.name);
+        });
+      }
       if (!winners.length && (st.winner === "A" || st.winner === "B"))
         winners = [players[st.winner === "B" ? 1 : 0].name];
     }
@@ -11584,7 +11654,8 @@ function recordFinishedGame(st){
     var e = statsEntry(name);
     if (winners.indexOf(name) !== -1) e.wins++;
     else if (drawers.indexOf(name) !== -1) e.draws++;
-    else e.losses++;
+    else if (losers === null || losers.indexOf(name) !== -1) e.losses++;
+    /* 大老二中間名次：不計勝負 */
   });
 }
 function observeGameStats(){

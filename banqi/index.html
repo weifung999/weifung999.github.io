@@ -791,7 +791,7 @@
   body.expanded.rotated main{transform:translate(-50%,-50%) rotate(90deg)}
   body.expanded #room{height:100%;display:flex;flex-direction:column}
   body.expanded .status-bar{
-    display:flex;align-items:center;justify-content:flex-end;gap:8px;
+    display:flex;align-items:center;justify-content:center;gap:8px;
     flex:0 0 auto;min-height:42px;
     padding:4px max(8px,env(safe-area-inset-right,0px)) 4px max(8px,env(safe-area-inset-left,0px));
     background:rgba(0,0,0,.28);border-bottom:1px solid var(--line);
@@ -851,10 +851,10 @@
     width:min(100cqw,1020px);height:calc(100cqh - 8px);padding:5px;
   }
 
-  /* ---------- anqi 連吃殘影 (ghost overlay, 0.5s) ----------
+  /* ---------- anqi 連吃殘影 (ghost overlay, 1s) ----------
      顯示與進行不互影響：棋盤永遠畫結算後的局面（攻擊棋立刻到新位置、
      被吃棋立刻消失、換手立刻生效），被吃掉／吃錯消失的棋只是一層
-     0.5 秒淡出的視覺殘影疊在原格上，pointer-events:none，不鎖輸入、
+     1 秒淡出的視覺殘影疊在原格上，pointer-events:none，不鎖輸入、
      不等 AI。殘影略縮小並往左上偏，讓底下已移到的攻擊棋露出來，
      連吃下一隻的紅圈與「連吃」徽章照常看得到、點得到。 */
   .cell .reveal-ghost{
@@ -867,40 +867,40 @@
   .cell .reveal-stays{
     box-shadow:0 6px 14px rgba(80,50,10,.6),0 0 0 3px var(--gold), inset 0 0 0 2px var(--piece), inset 0 0 0 3.5px currentColor;
   }
-  .cell .reveal-eaten-down{animation:revealEatenDown 0.5s ease-in forwards}
-  .cell .reveal-eaten-up{animation:revealEatenUp 0.5s ease-in forwards}
-  .cell .reveal-dies{animation:revealDies 0.5s ease-in forwards}
-  .cell .reveal-stays-down{animation:revealStaysDown 0.5s ease-in forwards}
-  .cell .reveal-stays-up{animation:revealStaysUp 0.5s ease-in forwards}
+  .cell .reveal-eaten-down{animation:revealEatenDown 1s ease-in forwards}
+  .cell .reveal-eaten-up{animation:revealEatenUp 1s ease-in forwards}
+  .cell .reveal-dies{animation:revealDies 1s ease-in forwards}
+  .cell .reveal-stays-down{animation:revealStaysDown 1s ease-in forwards}
+  .cell .reveal-stays-up{animation:revealStaysUp 1s ease-in forwards}
   @keyframes revealEatenDown{
     0%{opacity:1;transform:translate(-8%,-8%) rotateY(90deg) scale(.7)}
-    22%{opacity:1;transform:translate(-8%,-8%) rotateY(0) scale(.9)}
-    36%{opacity:1;transform:translate(-8%,-8%) scale(.85)}
-    64%{opacity:1;transform:translate(-8%,-8%) scale(.85)}
+    11%{opacity:1;transform:translate(-8%,-8%) rotateY(0) scale(.9)}
+    18%{opacity:1;transform:translate(-8%,-8%) scale(.85)}
+    70%{opacity:1;transform:translate(-8%,-8%) scale(.85)}
     100%{opacity:0;transform:translate(-8%,-8%) scale(.56)}
   }
   @keyframes revealEatenUp{
     0%{opacity:1;transform:translate(-8%,-8%) scale(.94)}
-    18%{opacity:1;transform:translate(-8%,-8%) scale(.85)}
-    64%{opacity:1;transform:translate(-8%,-8%) scale(.85)}
+    9%{opacity:1;transform:translate(-8%,-8%) scale(.85)}
+    70%{opacity:1;transform:translate(-8%,-8%) scale(.85)}
     100%{opacity:0;transform:translate(-8%,-8%) scale(.56)}
   }
   @keyframes revealDies{
     0%{opacity:1;transform:scale(1)}
-    64%{opacity:1;transform:scale(.96)}
+    70%{opacity:1;transform:scale(.96)}
     100%{opacity:0;transform:scale(.64)}
   }
   @keyframes revealStaysDown{
     0%{opacity:1;transform:rotateY(90deg) scale(.85)}
-    24%{opacity:1;transform:rotateY(0) scale(1.04)}
-    38%{opacity:1;transform:scale(1)}
-    70%{opacity:1;transform:scale(1)}
+    12%{opacity:1;transform:rotateY(0) scale(1.04)}
+    19%{opacity:1;transform:scale(1)}
+    75%{opacity:1;transform:scale(1)}
     100%{opacity:0;transform:scale(1)}
   }
   @keyframes revealStaysUp{
     0%{opacity:1;transform:scale(1.04)}
-    20%{opacity:1;transform:scale(1)}
-    70%{opacity:1;transform:scale(1)}
+    10%{opacity:1;transform:scale(1)}
+    75%{opacity:1;transform:scale(1)}
     100%{opacity:0;transform:scale(1)}
   }
   @media (prefers-reduced-motion: reduce){
@@ -1698,7 +1698,7 @@
   body.expanded[data-game="anqi"] .rule-bar{margin:0;padding:0}
 
   /* ---- 放大橫式快捷按鈕：「再一盤／離開／悔棋」併進頂列，
-     排在「結束回合」左邊，跟結束回合／聊天／縮小同一列，
+     排在「換對手下／結束回合」左邊，跟它／聊天／縮小同一列並置中，
      棋盤因此用滿下方全部空間、不被按鈕擋到。一般模式不顯示，
      維持原本的按鈕列；牌類／麻將沒有悔棋，那顆在
      renderControls 隱藏，只留再一盤／離開。 ---- */
@@ -2375,7 +2375,7 @@ function freshGame(seatA, epoch, gameType, opts){
     winner:null, winReason:"",
     drawOffer:null, restartOffer:null,
     undoOffer:null, undoStack:[], undoCooldownSeat:null, /* 棋類悔棋 */
-    captureMode:"single", /* anqi: single=單吃 | chain=連吃 */
+    captureMode:"chain", /* anqi: chain=連吃（預設） | single=單吃，可切換 */
     chain:null,           /* anqi: {seat, idx, count} while a 連吃 is in progress */
     checkersChain:null,   /* checkers: {seat, idx, jumps, path} while 連跳 is in progress */
     gomokuFirst: opts.gomokuFirst === "white" ? "white" : "black",
@@ -2800,8 +2800,9 @@ function compareState(a, b){
   return ka[3] < kb[3] ? -1 : ka[3] > kb[3] ? 1 : 0;
 }
 function otherSeat(seat){ return seat === "A" ? "B" : "A"; }
-/* Older retained states may lack these fields: default to 單吃, no chain. */
-function captureModeOf(s){ return s && s.captureMode === "chain" ? "chain" : "single"; }
+/* Older retained states may lack these fields: default to 連吃
+   (the current default), no chain. Explicit "single" is honoured. */
+function captureModeOf(s){ return s && s.captureMode === "single" ? "single" : "chain"; }
 function chainOf(s){
   if (!s || !s.chain) return null;
   var ch = s.chain;
@@ -2814,11 +2815,11 @@ function chainOf(s){
 /* 連吃殘影（ghost）：顯示與進行不互影響。
    結算永遠立刻完成並同步（攻擊棋到新位置、被吃棋消失、連吃／換手
    照常），lastMove 裡的 revealKind/revealAttacker/revealVictim 只描述
-   「剛才哪隻棋消失／翻開」，各端收到狀態後自己在本機播一層 0.5 秒
+   「剛才哪隻棋消失／翻開」，各端收到狀態後自己在本機播一層 1 秒
    淡出的殘影疊在結算後棋盤上。殘影是本機清單（anqiGhosts），不進
    同步狀態：下一手、結束回合、悔棋、AI 走棋都不必等它播完，新的
    殘影直接疊上去，舊的照自己的時間淡出。 */
-var REVEAL_MS = 500;
+var REVEAL_MS = 1000;
 var anqiGhosts = [];      /* {cell, piece:{c,k}, cls, startedAt} 本機殘影 */
 var anqiGhostSeen = [];   /* 已播過的 lastMove 身分，避免心跳重播 */
 var anqiGhostEpoch = null;
@@ -2959,9 +2960,9 @@ var GAME_META = {
       "兵卒可以吃將帥，但將帥不能吃兵卒。",
       "炮走法同其他棋（一步），但吃子必須隔著恰好一隻棋跳吃，可以吃任何棋；炮不能貼身吃子，也不能隔子移動到空位。",
       "單吃模式與一般移動不能吃自己顏色的棋，也不能吃還沒翻開的棋；連吃模式例外（見下一條）。",
-      "吃子規則可在棋盤上方切換（房主切換，雙方同步）：「單吃」吃一子就換對方，也不能吃蓋著的棋。「連吃」點選自己一隻已翻開的棋就能開始連吃相鄰的棋，不必先吃一子；吃成功後同一顆棋還能再吃就可以繼續連續吃，也可以按「結束回合」停下，連吃中只能動那一顆棋。",
+      "吃子規則預設連吃，可在棋盤上方切換（房主切換，雙方同步）：「單吃」吃一子就換對方，也不能吃蓋著的棋。「連吃」點選自己一隻已翻開的棋就能開始連吃相鄰的棋，不必先吃一子；吃成功後同一顆棋還能再吃就可以繼續連續吃，也可以按「結束回合」（放大橫式上方是「換對手下」）停下，連吃中只能動那一顆棋。",
       "連吃的目標不論已翻開或未翻開都可以嘗試吃，但只能吃比自己小或同級的對方棋（將帥＞士仕＞象相＞車俥＞馬傌＞炮＞卒兵，同級可吃，兵卒可吃將帥、將帥不可吃兵卒），不能吃自己顏色的棋。已翻開的目標看得到大小：比自己大的、或自己顏色的已翻開棋不能選、不能吃。未翻開的蓋棋可直接吃，翻開結算：對方比自己小或同級（或兵吃將）就吃掉對方；對方比自己大（例如紅相吃到蓋著的黑士），自己的棋消失（吃錯的代價），對方棋翻開留在原地，回合結束換對方；蓋棋若是自己顏色的棋，不論大小都不會被吃掉，只是翻開留在原地，自己的棋不移動也不消失，連吃結束、換對方回合（等於這一下變成翻棋）。炮連吃是隔一子跳吃，目標已翻或未翻都可以，炮可吃任何大小的對方棋，不會吃錯消失，但同樣不能吃自己顏色的棋，吃到同色蓋棋也只是翻開換手。",
-      "連吃顯示與進行不互影響（不跳字幕蓋棋）：吃子立刻結算，攻擊的棋馬上移到被吃棋的位置、下一隻可吃的棋立刻亮起紅圈，被吃的棋只以翻開的殘影在原位置顯示 0.5 秒慢慢淡出。例如黑士吃蓋著的紅車：黑士立刻到紅車的位置，紅車翻開的殘影疊在上面淡出。殘影還沒淡完就能繼續點下一隻連吃、按「結束回合」或悔棋，AI 和連線對方也不用等殘影播完就走下一步。吃錯時自己的棋以殘影淡出、對方棋翻開留在原地並立刻換手；吃到同色蓋棋則翻開留在原地、立刻換手。",
+      "連吃顯示與進行不互影響（不跳字幕蓋棋）：吃子立刻結算，攻擊的棋馬上移到被吃棋的位置、下一隻可吃的棋立刻亮起紅圈，被吃的棋只以翻開的殘影在原位置顯示 1 秒慢慢淡出。例如黑士吃蓋著的紅車：黑士立刻到紅車的位置，紅車翻開的殘影疊在上面淡出。殘影還沒淡完就能繼續點下一隻連吃、按「結束回合」或悔棋，AI 和連線對方也不用等殘影播完就走下一步。吃錯時自己的棋以殘影淡出、對方棋翻開留在原地並立刻換手；吃到同色蓋棋則翻開留在原地、立刻換手。",
       "對方棋子全被吃光、或輪到對方卻無棋可走（沒得翻也沒得走），就獲勝。",
       "悔棋：按「悔棋」回到自己上一手之前（對方已回應就連同對方那手一起退，對方還沒走就只退自己那手）。連線時要對方同意（對方畫面會跳同意／拒絕）；同機雙人與跟 AI 玩直接退。次數不限，可以連續按悔棋，一步一步往回退，直到開局為止（連線時每一次都要對方同意）。求和與重新開局也要對方同意；認輸立刻判負。"
     ]},
@@ -3586,7 +3587,7 @@ function doMove(from, to){
     /* 連吃吃蓋棋照大小結算（同色已在上面處理）：對方翻開比自己大
        （將帥吃到卒兵也算吃不動；炮跳吃任何大小都吃得動，永遠不會
        吃錯），自己的棋消失，對方棋翻開留在原地，回合結束換對方。
-       結算立刻生效並換手，自己的棋只留 0.5 秒淡出殘影
+       結算立刻生效並換手，自己的棋只留 1 秒淡出殘影
        （revealKind:"death"，見 syncAnqiGhosts），不擋對方下一步。 */
     if (target && chainMode && !target.up && !beatsBySize(piece, target)){
       target.up = true;
@@ -3629,7 +3630,7 @@ function doMove(from, to){
     draft.moveCount++;
     draft.lastMove = {type: target ? "capture" : "move", from:from, to:to, seat:seat, at:Date.now()};
     /* 連吃吃子（蓋棋或已翻開都一樣）立刻結算：攻擊棋馬上到目標
-       位置，被吃的棋只留翻開的 0.5 秒淡出殘影疊在該格
+       位置，被吃的棋只留翻開的 1 秒淡出殘影疊在該格
        （revealKind:"capture"，見 syncAnqiGhosts），不擋連吃下一隻。
        單吃不套用殘影，照舊立刻移過去。 */
     if (target && chainMode){
@@ -3704,7 +3705,7 @@ function doSetCaptureMode(next){
     draft.captureMode = next;
     var label = next === "chain" ? "連吃" : "單吃";
     var explain = next === "chain"
-      ? "點選已翻開的棋就能開始連吃，不必先吃一子；已翻或蓋著的棋都可嘗試吃，但只能吃比自己小的對方棋，不能吃同色——吃到蓋著的同色棋只是翻開留在原地、自己的棋不動，連吃結束換手；吃到比自己大的對方蓋棋，自己的棋消失、對方翻開保留並換手；吃子立刻結算、攻擊棋馬上移過去，被吃的棋只留翻開的 0.5 秒殘影淡出，不影響操作：下一隻可吃的棋立刻亮紅圈，直接點就翻開繼續吃，也可以直接按「結束回合」停下"
+      ? "點選已翻開的棋就能開始連吃，不必先吃一子；已翻或蓋著的棋都可嘗試吃，但只能吃比自己小的對方棋，不能吃同色——吃到蓋著的同色棋只是翻開留在原地、自己的棋不動，連吃結束換手；吃到比自己大的對方蓋棋，自己的棋消失、對方翻開保留並換手；吃子立刻結算、攻擊棋馬上移過去，被吃的棋只留翻開的 1 秒殘影淡出，不影響操作：下一隻可吃的棋立刻亮紅圈，直接點就翻開繼續吃，也可以直接按「結束回合」停下"
       : "吃一子就換對方，也不能吃蓋著的棋";
     var sys = (isOfflineMode() ? "吃子規則" : draft.seats.A.name + "（房主）將吃子規則") +
       "切換為「" + label + "」：" + explain;
@@ -9595,7 +9596,7 @@ function maybeScheduleAI(){
   var token = aiToken, rev = state.rev;
   var delay = 550;
   /* AI 不等殘影：連吃下一步 0.3 秒就走、回應玩家的吃子／吃錯／
-     同色翻開 0.35 秒就走，殘影（0.5 秒）還在淡出時棋盤已繼續，
+     同色翻開 0.35 秒就走，殘影（1 秒）還在淡出時棋盤已繼續，
      新殘影直接疊上。delay 只是思考節奏，不被顯示時間綁住。 */
   if (gameTypeOf(state) === "anqi"){
     var aiChain = chainOf(state);
@@ -11653,7 +11654,7 @@ function renderAnqiBoard(){
   }
   function ghostHtml(g){
     /* 負 animation-delay 讓殘影在重畫（聊天、連線心跳等）後
-       仍照原本的 0.5 秒進度淡出，不會重播。 */
+       仍照原本的 1 秒進度淡出，不會重播。 */
     var elapsed = Math.max(0, Date.now() - g.startedAt);
     return '<span class="piece ' + (g.piece.c === "r" ? "red" : "black") +
       ' reveal-ghost ' + g.cls + '" aria-hidden="true" style="animation-delay:-' +
@@ -12040,7 +12041,10 @@ function renderStatusBar(){
       textEl.innerHTML = '<span class="you">連吃中！</span>' + desc + "，可吃紅圈棋（同色只是翻開換手，吃到更大的對方棋會消失）";
     else textEl.textContent = "對方連吃中（" + desc + "）…";
     if ((mode === "local" || me === chain.seat)){
-      endBtn.textContent = "結束回合";
+      /* 放大橫式上方用「換對手下」：不繼續吃、結束回合換對手；
+         一般模式維持「結束回合」。同一顆按鈕、同一功能，
+         setExpanded 會經 updateUnread 重跑這裡換名稱。 */
+      endBtn.textContent = expanded ? "換對手下" : "結束回合";
       endBtn.classList.remove("hidden");
       endBtn.disabled = !canActNow();
     }

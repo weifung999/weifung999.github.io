@@ -477,7 +477,8 @@
     font-size:11.5px;font-weight:800;line-height:1.55;white-space:nowrap;
     box-shadow:0 2px 6px rgba(0,0,0,.35);pointer-events:none;
   }
-  /* 大老二喊 Last：剩最後 1 張的人，磚的左上邊框壓紅色標籤，
+  /* 大老二喊 Last：已宣告「下一手是最後一次出牌」、剩下的牌
+     鎖定成一組的人，磚的左上邊框壓紅色標籤持續顯示到他出完，
      跟右邊的出牌中／名次不重疊，一眼看得出要擋他。 */
   .card-player .cp-last{
     position:absolute;top:0;left:10px;transform:translateY(-50%);
@@ -572,6 +573,9 @@
   .playing-card.small .pc-corner{font-size:14.5px}
   .playing-card.small .pc-corner small{font-size:12.5px}
   .playing-card.selected{transform:translateY(-11px);border-color:var(--gold);box-shadow:0 9px 14px rgba(0,0,0,.45),0 0 0 2.5px var(--gold)}
+  /* 已喊 Last 鎖定的整組牌：紅框標示不能拆，只能整組出或過 */
+  .playing-card.last-locked{border-color:#d93a2b;box-shadow:0 3px 7px rgba(0,0,0,.4),0 0 0 2px #d93a2b}
+  .playing-card.selected.last-locked{box-shadow:0 9px 14px rgba(0,0,0,.45),0 0 0 2.5px var(--gold),0 0 0 4.5px #d93a2b}
   .playing-card.playable{box-shadow:0 3px 7px rgba(0,0,0,.4),0 0 0 2.5px rgba(227,179,76,.9)}
   .playing-card.pair-hint{box-shadow:0 3px 7px rgba(0,0,0,.4),0 0 0 2.5px #4ade80}
   .playing-card:disabled{cursor:default;opacity:1}
@@ -643,6 +647,44 @@
   .card-actions.big2-actions .btn{
     min-height:52px;padding-left:6px;padding-right:6px;white-space:nowrap;
   }
+  /* 有玩 Last 時送出列多一顆「拉～ Last」：過／出牌／拉～ Last／
+     提示四顆一列，過與提示一樣大小、出牌與拉～ Last 稍寬 */
+  .card-actions.big2-actions.has-last{
+    grid-template-columns:.85fr 1.25fr 1.25fr .85fr;gap:6px;
+  }
+  .card-actions.big2-actions.has-last .btn{font-size:15px;padding-left:3px;padding-right:3px}
+  .card-actions .btn.last-btn{
+    background:linear-gradient(180deg,#e0483a,#c0271b);border-color:#8f1a10;
+    color:#fff;font-weight:900;letter-spacing:.02em;
+    box-shadow:0 4px 12px rgba(192,39,27,.45);
+  }
+  /* Last 說明行：送出列下方、手牌上方，講現在能不能喊／鎖定狀態 */
+  .big2-last-hint{
+    margin:-3px 2px 9px;font-size:13px;line-height:1.55;
+    color:#ffd9d2;text-align:center;
+  }
+  body.expanded .big2-last-hint{margin-bottom:6px;font-size:12.5px}
+  /* 有人喊 Last 時跳出的大字提示（不擋操作，約 2.2 秒消失） */
+  .last-toast{
+    position:fixed;left:50%;top:34%;z-index:61;pointer-events:none;
+    transform:translate(-50%,-50%);text-align:center;
+    max-width:min(90vw,440px);
+    background:linear-gradient(180deg,rgba(143,26,16,.96),rgba(98,15,9,.96));
+    color:#fff;border:2px solid #ffb340;border-radius:20px;
+    padding:16px 30px 14px;box-shadow:0 20px 44px rgba(0,0,0,.6);
+    animation:lastToastIn .22s ease;
+  }
+  .last-toast b{display:block;font-size:40px;font-weight:900;letter-spacing:.04em;line-height:1.15}
+  .last-toast span{display:block;margin-top:5px;font-size:14.5px;line-height:1.55;color:#ffe3d9}
+  @keyframes lastToastIn{
+    from{opacity:0;transform:translate(-50%,-44%) scale(.88)}
+    to{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  }
+  body.expanded.rotated .last-toast{
+    max-width:min(90vh,440px);
+    transform:translate(-50%,-50%) rotate(90deg);animation:none;
+  }
+  @media (prefers-reduced-motion: reduce){ .last-toast{animation:none} }
   /* 原本中間那排（依點數／依花色、方向、重新排列）移到最下面，
      大老二的清除選牌也放這一排；窄螢幕擠不下就換行。 */
   .sort-row-bottom{
@@ -1855,6 +1897,13 @@
           <button type="button" data-end="first" aria-pressed="false">第一人出完結束</button>
         </div>
       </div>
+      <div class="first-row big2-rule-row hidden" id="hideCountRow">
+        <span>不顯示剩牌張數</span>
+        <div class="segmented" id="hideCountSeg" role="group" aria-label="是否不顯示其他玩家的剩牌張數">
+          <button type="button" data-hidecount="off" class="active" aria-pressed="true">顯示</button>
+          <button type="button" data-hidecount="on" aria-pressed="false">不顯示</button>
+        </div>
+      </div>
       <div class="first-row hidden" id="goSizeRow">
         <span>棋盤</span>
         <div class="segmented" id="goSizeSeg" role="group" aria-label="圍棋棋盤大小">
@@ -2317,6 +2366,10 @@ function freshGame(seatA, epoch, gameType, opts){
     big2EndMode: opts.big2EndMode === "first" ? "first" : "all",
       /* 大老二結束方式：all=玩到全部結束（排名制，預設）|
          first=第一個人丟完牌就結束 */
+    hideHandCounts: opts.hideHandCounts === true,
+      /* 牌類「不顯示剩牌張數」開關，預設顯示（false）；
+         開啟後其他玩家的剩牌張數不顯示，自己的照常。
+         大老二有玩 Last 時也自動不顯示，任一開啟就不顯示。 */
     winLine:null,         /* gomoku: winning five indices */
     castling:"KQkq", enPassant:null, halfmoveClock:0, /* chess */
     card:null,            /* 撿紅點/大老二/牌七 state, see card section */
@@ -2521,6 +2574,8 @@ function isValidState(s){
       typeof s.big2Last !== "boolean") return false;
   if (s.big2EndMode !== undefined && s.big2EndMode !== null &&
       ["all","first"].indexOf(s.big2EndMode) === -1) return false;
+  if (s.hideHandCounts !== undefined && s.hideHandCounts !== null &&
+      typeof s.hideHandCounts !== "boolean") return false;
   if (s.winLine !== null && s.winLine !== undefined){
     if (!Array.isArray(s.winLine) || s.winLine.length > 15) return false;
     for (i = 0; i < s.winLine.length; i++)
@@ -2796,6 +2851,7 @@ var goSizeChoice = 9;            /* lobby choice: 9 | 13 | 19 路 */
 var big2PlayerCountChoice = 3;   /* lobby choice for 大老二: 3 | 4（預設 3 人） */
 var big2LastChoice = false;      /* lobby choice: 喊 Last，預設不要 */
 var big2EndChoice = "all";       /* lobby choice: all=玩到全部結束（預設）| first=第一人出完就結束 */
+var hideHandCountsChoice = false; /* lobby choice: 不顯示剩牌張數，預設顯示 */
 var joinAttempts = 0;            /* join retries while looking for the host */
 var everConnack = false;         /* broker reached at least once this entry */
 var roomStatusText = "";         /* status line while state is not loaded yet */
@@ -2811,6 +2867,9 @@ var cardSelected = [];        /* selected hand card ids (big2 / sevens cover) */
 var big2Staged = [];          /* 大老二拖到上方出牌區先集著、還沒送出的牌
                                  （LOCAL ONLY，不同步）：跟牌集滿符合自動
                                  送出，領出湊好後按「出牌」才送 */
+var big2LastSeen = {};        /* 已跳過「拉～ Last!」大字提示的宣告
+                                 （epoch+玩家+鎖定手牌），同一宣告只跳一次 */
+var big2LastToastTimer = null;
 var mjSelected = null;        /* mahjong: selected hand tile id (tap again to discard) */
 var fishingSel = {hand:null, table:null}; /* 撿紅點 selection */
 var expanded = false;            /* landscape fill-screen mode */
@@ -2900,10 +2959,11 @@ var GAME_META = {
       "計分：紅心/方塊 A 各 20 分，紅 2~9 依點數，紅 10/J/Q/K 各 10 分；黑桃/梅花 A 各 10 分，黑 10/J/Q/K 各 10 分，其餘黑牌 0 分。",
       "牌堆與手牌都用完就結算，桌上剩下的牌不計分，總分高的人獲勝，同分平手。",
       "連線時朋友加入就開局，房主也可以補 AI 開局；同機雙人輪流看自己的手牌出牌。",
-      "手牌預設就是手動排列：初始照依點數排、方向預設右至左排成格子，按住牌直接拖（不必長按）可移到手牌區內任意位置、任意堆疊，最後拖的牌在最上層，點牌一樣選牌；按「重新排列」把牌整理回整齊格子，之後仍可繼續手動拖。只影響你自己的畫面，新的一局重置。"
+      "手牌預設就是手動排列：初始照依點數排、方向預設右至左排成格子，按住牌直接拖（不必長按）可移到手牌區內任意位置、任意堆疊，最後拖的牌在最上層，點牌一樣選牌；按「重新排列」把牌整理回整齊格子，之後仍可繼續手動拖。只影響你自己的畫面，新的一局重置。",
+      "首頁有「不顯示剩牌張數」開關（預設顯示）：開啟後不顯示其他玩家的剩牌張數，自己的照常顯示；連線時以房主開房選的為準，同步給對方。"
     ]},
   big2: { name:"大老二", card:true, players:4,
-    desc:"三人或四人撲克牌（開房／開始前可選人數，不足由 AI 補）：4 人每人 13 張；3 人分 18／17／17 張，多出的 1 張隨機分配給其中一人。梅花 3 先出，牌型只有單張、對子、順子、葫蘆、鐵支、同花順（沒有同花）；鐵支與同花順是炸彈，可跨形式直接壓制，同花順＞鐵支，其他牌型只能同類別比大小，2 最大、黑桃最大花色。結束方式開局前可選：預設「玩到全部結束」排名制，打到倒數第二人出完才結束、依出完順序排第 1 名到最後一名；也可選「第一個人丟完牌就結束」。喊 Last 預設不要，開局前打開後，剩最後 1 張的人才會亮「Last!」標籤。",
+    desc:"三人或四人撲克牌（開房／開始前可選人數，不足由 AI 補）：4 人每人 13 張；3 人分 18／17／17 張，多出的 1 張隨機分配給其中一人。梅花 3 先出，牌型只有單張、對子、順子、葫蘆、鐵支、同花順（沒有同花）；鐵支與同花順是炸彈，可跨形式直接壓制，同花順＞鐵支，其他牌型只能同類別比大小，2 最大、黑桃最大花色。結束方式開局前可選：預設「玩到全部結束」排名制，打到倒數第二人出完才結束、依出完順序排第 1 名到最後一名；也可選「第一個人丟完牌就結束」。喊 Last 預設不要；打開後，出倒數第二手時可按「拉～ Last」宣告下一手是最後一次出牌，剩下的牌鎖定成一組不能拆（可過等符合牌型），且不顯示其他玩家的剩牌張數。",
     rules:[
       "人數可在首頁選 3 人或 4 人，預設 3 人。4 人每人 13 張；3 人 52 張分給 3 人，多出的 1 張隨機分配給其中一人，手牌是 18／17／17 張，其餘規則相同。",
       "跟 AI 玩：3 人局是你加 2 位 AI、4 人局是你加 3 位 AI；連線時你和朋友再補 AI 湊滿人數，房主也可以不等朋友、直接補 AI 開局。",
@@ -2915,7 +2975,9 @@ var GAME_META = {
       "順子最小 1-2-3-4-5、最大 2-3-4-5-6，大小依序 23456＞10-J-Q-K-A＞…＞3-4-5-6-7＞12345；沒有 J-Q-K-A-2、Q-K-A-2-3、K-A-2-3-4 這種排法。同點順比關鍵牌花色：23456 比 2 的花色、12345 比 5 的花色、10-J-Q-K-A 比 A 的花色，其餘比最大張花色。葫蘆比三張同點的點數，鐵支比四條點數，同花順的順子範圍與比法同順子。",
       "輪流出能壓過上一手的牌（同類別比大小，或出炸彈），或按「過」跳過。其他人都過（沒人壓得過）之後，那一手贏的人重新領出，這時可以改其他形式任意出；領出的人不能過，必須出牌。",
       "結束方式在首頁選，預設「玩到全部結束」排名制：第一個人出完不結束，他拿到第 1 名退出本局（不再出牌，回合跳過他），剩下的人繼續打，依出完順序排第 2、3 名，一直打到倒數第二人出完，最後剩的那位是最後一名，本局才結束，結算列出所有人名次。出完的人如果是該圈最後出牌者，其他人都過之後，領出權轉給下一位還在打的人。也可以選「第一個人丟完牌就結束」：第一個人出完立刻結算，他是第 1 名，其餘人依手上剩牌張數排（剩越少名次越前、剩最多最後一名）。連線時以房主開房選的為準，同步給對方。",
-      "喊 Last 在首頁選，預設不要：不要時剩 1 張不顯示標籤、AI 也不做 Last 防守。選「要」之後，任何人剩最後 1 張牌時，他的玩家磚上會自動亮紅色「Last!」標籤（AI 和連線玩家也一樣），提醒其他人要擋，不要讓他下一手就出完，AI 也會防守。連線時以房主開房選的為準，同步給對方。",
+      "喊 Last 在首頁選，預設不要。Last 不是剩最後一張，而是宣告「下一手是最後一次出牌」：例如出單張梅花 2、剩下的一對 K 打算下一手一起出完，出梅花 2 的同時就要喊 Last。玩法：選好要出的倒數第二手，按送出列的「拉～ Last」＝出這手＋宣告 Last；只有出完這手後剩下的牌剛好組成一個合法牌型（單張、對子，或順子／葫蘆／鐵支／同花順五張）時才能喊，不符合時按鈕會停用。喊了之後畫面會跳出大大的「拉～ Last!」，他的玩家磚上也會持續亮紅色「Last!」標籤到他出完，AI 也會適時喊、也會防守不餵牌。",
+      "喊了 Last 之後，剩下的牌（不管 1 張、2 張或 5 張）鎖定成一組，不能拆開、不能只出其中一部分：只能一次整組出完，或按「過」等符合的牌型再出。例如剩一對 K 鎖定，有人出一對 3 時就可以出對 K 出完；桌上是單張或五張時就先過，等別人出對子或自己領出時再整組出。選牌、拖牌都以整組為單位，不能把鎖定的牌拆開。",
+      "有玩 Last 時，不顯示其他玩家的剩牌張數（自己的照常顯示），只能從喊 Last 知道他下一手要出完。首頁另有牌類共用的「不顯示剩牌張數」開關（預設顯示）：開啟後其他玩家的剩牌張數也不顯示，與 Last 自動不顯示並存，任一開啟就不顯示。連線時 Last、結束方式與不顯示剩牌都以房主開房選的為準，同步給對方。",
       "底部統計：第 1 名算勝、最後一名算負，中間名次不計勝負。",
       "點手牌選牌（可多選），按送出列中間的「出牌」打出（送出列在公共牌區下方、自己手牌上方，左邊是「過」、右邊是「提示」，過和提示一樣大小；依點數／依花色、方向、重新排列在最下面一排）；按「提示」會幫你選一手建議的牌。也可以用手指把牌拖到上方出牌區集牌：一張張拖、整組拖、或長按選好的一疊拖都可以。跟牌時該回合要出幾張已經確定（跟桌上同張數），集滿而且符合就自動送出，鐵支／同花順整組拖上去可以跨形式直接壓制；還沒集滿的牌先放在上方（點它可以拿回，集牌中點手牌也可以加入），集滿但不符合時不會出牌，會跳出「不符合」提示，拉過去的牌跳回原來的位置。領出是該回合第一次出牌，還不知道打算出幾張，所以拖上去的牌先集在上方，湊好後按「出牌」送出；集滿五張就不用再按，不會有五張以上的出牌，符合直接送出、不符合跳「不符合」並跳回。",
       "手牌預設就是手動排列：初始照依點數排、方向預設右至左排成格子（右上往左上排，排滿換到下一排也從右邊往左排，最後是右下到左下），依點數排照 A、2、3、4、5、6、7、8、9、10、J、Q、K 的順序。按住牌直接拖（不必長按，選好的多張整組一起拖）可移到任意位置、任意堆疊，例如把一組順子、一組鐵支先疊到一邊，零散牌放另一邊；還沒輪到你也能整理，只影響你自己的畫面、不會同步給別人，出牌後剩下的牌保持你排的位置，新的一局重置。把牌疊成一疊後，長按那一疊的任一張就會整疊選起來（再長按一次整疊取消；也可以長按另一疊或點別的牌加進來湊一手），選好直接按「出牌」。按「重新排列」把牌整理回整齊格子（照目前依點數／依花色與方向），之後仍可繼續手動拖；切換「依點數排／依花色排」或「方向：左至右／右至左」時也會先整理回格子。"
@@ -2929,7 +2991,8 @@ var GAME_META = {
       "蓋掉的牌不會再出現，那個花色的接龍就卡在那裡，後面的牌也接不上去，選蓋哪張很重要。",
       "手牌先出完的人跳過回合，等其他人也出完或蓋完；全部結束後結算，蓋牌總點數最少的人獲勝，依點數排名。",
       "手牌中亮金框的是現在能出的牌，點它就直接出；不能出時點一張手牌再按「蓋這張」。",
-      "手牌預設就是手動排列：初始照依點數排、方向預設右至左排成格子，按住牌直接拖（不必長按）可移到手牌區內任意位置、任意堆疊，最後拖的牌在最上層，點牌一樣選牌；按「重新排列」把牌整理回整齊格子，之後仍可繼續手動拖。只影響你自己的畫面，新的一局重置。"
+      "手牌預設就是手動排列：初始照依點數排、方向預設右至左排成格子，按住牌直接拖（不必長按）可移到手牌區內任意位置、任意堆疊，最後拖的牌在最上層，點牌一樣選牌；按「重新排列」把牌整理回整齊格子，之後仍可繼續手動拖。只影響你自己的畫面，新的一局重置。",
+      "首頁有「不顯示剩牌張數」開關（預設顯示）：開啟後不顯示其他玩家的剩牌張數，自己的照常顯示；連線時以房主開房選的為準，同步給對方。"
     ]},
   mahjong: { name:"麻將", card:true, players:4,
     desc:"台灣麻將 16 張：四人每人 16 張、莊家先摸，含花牌補花，可吃、碰、槓（明槓／暗槓／加槓，搶槓可胡），胡牌 5 組面子＋1 對將。底 100、台 50，莊家連莊加台，牌牆留 16 張流局，總分跨局累計。跟 AI 玩是你加 3 位 AI；連線是你和朋友加 2 位 AI 補位。",
@@ -2941,7 +3004,8 @@ var GAME_META = {
       "計分：底 100、每台 50。放槍的人付底＋台錢；自摸三家都付。莊家胡牌或莊家放槍，另加莊家台（1 台＋連莊每拉一次加 2 台）；自摸時莊家也要多付莊家台。",
       "台數：門清 1、自摸 1、門清自摸 3、全求人 2（半求人 1）、碰碰胡 4、平胡 2、混一色 4、清一色 8、字一色 16、三暗刻 2、四暗刻 5、五暗刻 8、三元台每刻 1（小三元 4、大三元 8）、門風台／圈風台各 1（小四喜 8、大四喜 16）、花牌每張 1、正花（春梅對東、夏蘭對南、秋竹對西、冬菊對北）每張再加 1、獨聽 1、槓上開花／海底撈月／河底撈魚／搶槓各 1。取最大台，不封頂。",
       "莊家胡牌或流局就連莊，否則莊家依序輪替，四家都做過莊換圈風。總分跨局累計，按「重新開局」打下一局分數保留。",
-      "跟 AI 玩是你加 3 位 AI；連線時你和朋友再補 2 位 AI，房主也可以不等朋友、直接補 AI 開局。點手牌選起來，再點一次打出；聽牌時手牌上方會顯示聽哪幾張。"
+      "跟 AI 玩是你加 3 位 AI；連線時你和朋友再補 2 位 AI，房主也可以不等朋友、直接補 AI 開局。點手牌選起來，再點一次打出；聽牌時手牌上方會顯示聽哪幾張。",
+      "首頁有「不顯示剩牌張數」開關（預設顯示）：開啟後不顯示其他玩家手上剩幾張牌，自己的照常顯示；連線時以房主開房選的為準，同步給對方。"
     ]}
 };
 function gameTypeOf(s){ return s && GAME_META[s.gameType] ? s.gameType : "anqi"; }
@@ -5089,6 +5153,12 @@ function moveCardsToZone(zones, moving, zoneIdx, pos){
    multi-selection drags as one group （先選好一組順/鐵支再整組拖到一邊）,
    otherwise just the one card. */
 function dragGroupFor(info, id){
+  /* 已喊 Last：整組鎖定，拖任一張都是整組一起拖，不能拆組 */
+  if (info.gt === "big2" && state && state.card &&
+      big2LastDeclared(state.card.players[info.handIdx]))
+    return info.ids.filter(function(x){
+      return big2Staged.indexOf(x) === -1;
+    });
   if (info.gt === "big2" && cardSelected.length > 1 &&
       cardSelected.indexOf(id) !== -1)
     return info.ids.filter(function(x){
@@ -5381,6 +5451,40 @@ function big2LastOf(g){ return !!(g && g.big2Last === true); }
 function big2EndModeOf(g){
   return g && g.big2EndMode === "first" ? "first" : "all";
 }
+/* 牌類「不顯示剩牌張數」開關（房主開房／開始前選，存在 state
+   同步給對方）：預設顯示（false）。開啟後其他玩家的剩牌張數
+   不顯示、自己的照常；大老二有玩 Last 時也自動不顯示，
+   任一開啟就不顯示。舊房間沒有欄位時照預設顯示。 */
+function hideHandCountsOf(g){ return !!(g && g.hideHandCounts === true); }
+function handCountHiddenFor(g, idx, myIdx){
+  if (idx === myIdx) return false; /* 自己的照常顯示 */
+  if (hideHandCountsOf(g)) return true;
+  if (gameTypeOf(g) === "big2" && big2LastOf(g)) return true;
+  return false;
+}
+/* ----- 大老二 Last（宣告下一手是最後一次出牌） -----
+   Last 不是剩最後一張：出倒數第二手時宣告，剩下的一組牌
+   （1 張、2 張或 5 張合法牌型）鎖定，不能拆，只能整組一次
+   出完，或過（Pass）等符合的牌型再出。宣告狀態存在每位玩家
+   的 lastDeclared，連線同步；出完就清除。 */
+function big2LastDeclared(pl){ return !!(pl && pl.lastDeclared === true); }
+/* 出掉 cards 後剩下的牌 */
+function big2RemainingAfter(hand, cards){
+  return hand.filter(function(id){ return cards.indexOf(id) === -1; });
+}
+/* 出這手時能不能喊 Last：出完後剩下的牌剛好是一個合法牌型
+   （單張／對子／五張）才可以；直接出完（剩 0 張）不用喊。
+   可以回傳剩牌的牌型，不行回傳 null。 */
+function big2DeclareCombo(hand, cards){
+  if (!cards || !cards.length) return null;
+  var rest = big2RemainingAfter(hand, cards);
+  if (!rest.length) return null;
+  return evaluateBig2(rest);
+}
+function big2SameCards(a, b){
+  if (!a || !b || a.length !== b.length) return false;
+  return a.every(function(id){ return b.indexOf(id) !== -1; });
+}
 function buildCardPlayers(g, gt, prev){
   var players = [], count = cardPlayerCount(gt, g), i;
   for (i = 0; i < count; i++){
@@ -5403,7 +5507,7 @@ function buildCardPlayers(g, gt, prev){
       name = old ? old.name : AI_CARD_NAMES[i - 1];
     }
     players.push({name:name, seat:seat, ai:ai, hand:[], captured:[],
-      covered:[], finished:null});
+      covered:[], finished:null, lastDeclared:false});
   }
   return players;
 }
@@ -5557,7 +5661,12 @@ function isValidCardState(s, gt){
         !isIdArray(pl.covered, 13) ||
         !(pl.finished === null || pl.finished === undefined ||
           (typeof pl.finished === "number" && pl.finished >= 1 &&
-           pl.finished <= count))) return false;
+           pl.finished <= count)) ||
+        !(pl.lastDeclared === undefined || pl.lastDeclared === null ||
+          typeof pl.lastDeclared === "boolean")) return false;
+    /* 已喊 Last 的人：剩下的牌必須剛好是一組合合法牌型（鎖定中） */
+    if (pl.lastDeclared === true &&
+        (gt !== "big2" || !evaluateBig2(pl.hand))) return false;
     if (!claim(pl.hand) || !claim(pl.captured) || !claim(pl.covered))
       return false;
     if (gt === "sevens"){
@@ -5695,7 +5804,9 @@ function applyBig2Action(draft, idx, action){
     var allPassed = activeOthers.every(function(i){
       return card.trick.passed.indexOf(i) !== -1;
     });
-    card.lastPlay = {player:idx, cards:[], text:name + " 過"};
+    var passLocked = big2LastDeclared(pl);
+    card.lastPlay = {player:idx, cards:[],
+      text:name + " 過" + (passLocked ? "（Last）" : "")};
     if (allPassed){
       var leader = card.players[card.trick.player].hand.length
         ? card.trick.player : big2NextActive(card, card.trick.player);
@@ -5703,13 +5814,19 @@ function applyBig2Action(draft, idx, action){
       card.trick = null;
       card.turn = leader;
       syncCardTurn(draft);
-      draft.lastAction = name + " 過，沒人壓得過，由 " +
-        card.players[leader].name +
-        " 領出，可以改形式任意出單張、對子、順子、葫蘆或炸彈";
+      draft.lastAction = name + " 過" +
+        (passLocked ? "（已喊 Last，鎖定的牌等符合牌型）" : "") +
+        "，沒人壓得過，由 " + card.players[leader].name +
+        " 領出，可以改形式任意出單張、對子、順子、葫蘆或炸彈" +
+        (big2LastDeclared(card.players[leader])
+          ? "；" + card.players[leader].name +
+            " 已喊 Last，領出就整組出完" : "");
     } else {
       card.turn = big2NextActive(card, idx);
       syncCardTurn(draft);
-      draft.lastAction = name + " 過，換 " + card.players[card.turn].name;
+      draft.lastAction = name + " 過" +
+        (passLocked ? "（已喊 Last，鎖定的牌等符合牌型）" : "") +
+        "，換 " + card.players[card.turn].name;
     }
     return {changed:true, sound:"move"};
   }
@@ -5719,17 +5836,44 @@ function applyBig2Action(draft, idx, action){
   for (var i = 0; i < cards.length; i++)
     if (pl.hand.indexOf(cards[i]) === -1)
       return {changed:false, notice:"選的牌不在你的手牌裡"};
+  /* 已喊 Last：剩下的牌鎖定成一組，不能拆、不能只出其中
+     一部分，只能整組一次出完，或按「過」等符合的牌型。 */
+  if (big2LastDeclared(pl) && !big2SameCards(cards, pl.hand))
+    return {changed:false, notice:"你已喊 Last，剩下的 " +
+      pl.hand.length + " 張鎖定成一組，不能拆開出：" +
+      "只能整組一次出完，或按「過」等符合的牌型再出"};
   var combo = evaluateBig2(cards);
   var problem = big2PlayProblem(card, cards);
   if (problem) return {changed:false, notice:problem};
+  /* 喊 Last（action.declareLast）：出這手的同時宣告下一手是
+     最後一次出牌。只有出完後剩下的牌剛好一組合合法牌型
+     （單張／對子／五張）才能喊，剩下的牌隨即鎖定。 */
+  var declareCombo = null;
+  if (action.declareLast){
+    if (!big2LastOf(draft))
+      return {changed:false, notice:"這一局沒有玩 Last（開局前在首頁選「要」才有）"};
+    if (big2LastDeclared(pl))
+      return {changed:false, notice:"你已經喊過 Last 了，剩下的牌已鎖定成一組"};
+    declareCombo = big2DeclareCombo(pl.hand, cards);
+    if (!declareCombo){
+      var restCount = pl.hand.length - cards.length;
+      return {changed:false, notice: restCount === 0
+        ? "這手出完就出完了，不用喊 Last"
+        : "現在不能喊 Last：出完這手剩下 " + restCount +
+          " 張，不是剛好一組合合法牌型（單張／對子／順子／葫蘆／鐵支／同花順）"};
+    }
+  }
   cards.forEach(function(id){ removeCardFrom(pl.hand, id); });
+  if (declareCombo) pl.lastDeclared = true;
+  if (!pl.hand.length) pl.lastDeclared = false; /* 出完解除鎖定 */
   if (card.trick) card.discard = card.discard.concat(card.trick.cards);
   card.trick = {player:idx, cards:cards, passed:[]};
   card.firstMove = false;
   draft.moveCount++;
   var text = name + " 出" + combo.label +
     (big2IsBomb(combo) ? "（炸彈）" : "") + "：" +
-    cards.map(cardShort).join(" ");
+    cards.map(cardShort).join(" ") +
+    (declareCombo ? "，拉～ Last!" : "");
   card.lastPlay = {player:idx, cards:cards.slice(), text:text};
   if (!pl.hand.length){
     card.finishedOrder.push(idx);
@@ -5777,8 +5921,16 @@ function applyBig2Action(draft, idx, action){
   }
   card.turn = big2NextActive(card, idx);
   syncCardTurn(draft);
-  draft.lastAction = text + "，換 " + card.players[card.turn].name;
-  return {changed:true, sound:"capture"};
+  draft.lastAction = text +
+    (declareCombo
+      ? "；" + name + " 宣告下一手是最後一次出牌，剩下的牌" +
+        "鎖定成一組不能拆，只能整組出完或過等符合牌型"
+      : "") +
+    "，換 " + card.players[card.turn].name;
+  return {changed:true, sound:"capture",
+    sys: declareCombo
+      ? name + " 拉～ Last！下一手是最後一次出牌，剩下的牌鎖定成一組不能拆"
+      : undefined};
 }
 function sevensNextWithCards(card, from){
   for (var step = 1; step <= 4; step++){
@@ -7138,44 +7290,120 @@ function big2ComboCost(cards, hand, leading){
     cost += leading ? 72 : 58; /* save 鐵支/同花順 bombs for key moments */
   return cost;
 }
+/* AI 喊 Last 的判斷：出完這手後剩下的牌剛好一組合合法牌型時，
+   依難度與剩牌強度決定要不要宣告（宣告後鎖定不能拆）。
+   剩炸彈幾乎必喊（下一手可跨形式壓出完）；剩大單張／大對子
+   才喊，小牌鎖住只會一直過。困難 AI 還會看這手夠不夠大：
+   這手很可能贏下領出權時，剩牌弱一點也敢喊（領出整組出完）。
+   簡單 AI 隨機：有時忘記喊、有時剩小牌也喊。 */
+function big2AiShouldDeclare(hand, cards, diff){
+  var restCombo = big2DeclareCombo(hand, cards);
+  if (!restCombo) return false;
+  if (diff === "easy") return Math.random() < 0.45;
+  if (big2IsBomb(restCombo)) return true;
+  var cur = evaluateBig2(cards);
+  var curStrong = big2IsBomb(cur) ||
+    (cur.size === 1 && cur.key[0] >= 14) ||        /* 單張 A／2 */
+    (cur.size === 2 && cur.key[0] >= 14) ||        /* 對 A／對 2 */
+    (cur.type === "full" && cur.key[0] >= 13) ||
+    (cur.type === "straight" && cur.key[0] >= 7);
+  var strong, ok;
+  if (restCombo.size === 1){
+    strong = restCombo.key[0] >= 14;               /* 剩 A／2 */
+    ok = restCombo.key[0] >= 12;                   /* 剩 Q 以上 */
+  } else if (restCombo.size === 2){
+    strong = restCombo.key[0] >= 13;               /* 剩對 K 以上 */
+    ok = restCombo.key[0] >= 11;                   /* 剩對 J 以上 */
+  } else if (restCombo.type === "full"){
+    strong = restCombo.key[0] >= 12;
+    ok = restCombo.key[0] >= 10;
+  } else { /* straight */
+    strong = restCombo.key[0] >= 6;                /* 9-10-J-Q-K 以上 */
+    ok = restCombo.key[0] >= 3;                    /* 6-7-8-9-10 以上 */
+  }
+  if (strong) return true;
+  if (diff === "hard") return ok && curStrong;
+  return ok && curStrong && Math.random() < 0.7;
+}
 function chooseBig2Ai(card, idx, diff, lastOn){
   var pl = card.players[idx], hand = pl.hand;
+  /* 已喊 Last：剩下的牌鎖定成一組，只能整組出完或過等符合
+     牌型。領出就整組出完；跟牌壓得過才出、壓不過就過。 */
+  if (big2LastDeclared(pl)){
+    if (!card.trick) return {type:"big2-play", cards:hand.slice()};
+    var lockedCombo = evaluateBig2(hand);
+    var lockedTrick = evaluateBig2(card.trick.cards);
+    return big2Beats(lockedCombo, lockedTrick)
+      ? {type:"big2-play", cards:hand.slice()}
+      : {type:"big2-pass"};
+  }
+  /* 出牌動作統一走這裡：有玩 Last 且出完後剩一組合合法牌型時，
+     依難度適時附上宣告（declareLast）。 */
+  function play(cards){
+    var action = {type:"big2-play", cards:cards};
+    if (lastOn && big2AiShouldDeclare(hand, cards, diff))
+      action.declareLast = true;
+    return action;
+  }
+  /* 有沒有對手已喊 Last（下一手整組出完）：防守的依據是宣告，
+     不是剩幾張（有玩 Last 時剩牌張數本來就不公開）。 */
+  var declaredOpp = lastOn && card.players.some(function(p, i){
+    return i !== idx && big2LastDeclared(p);
+  });
+  var nextIdx = big2NextActive(card, idx);
+  var nextDeclared = lastOn && nextIdx !== idx &&
+    big2LastDeclared(card.players[nextIdx]);
   var combos = big2Combinations(hand);
   if (card.firstMove)
     combos = combos.filter(function(c){ return c.indexOf(41) !== -1; });
   if (!card.trick){
-    if (!combos.length) return {type:"big2-play", cards:[hand[0]]};
-    /* Leading a bomb is normally wasteful, but if an opponent is
-       about to go out and the hand is short, bomb first to shed five
-       cards and keep control. */
+    if (!combos.length) return play([hand[0]]);
+    /* Leading a bomb is normally wasteful, but if an opponent has
+       declared Last (or, without Last, is about to go out) and the
+       hand is short, bomb first to shed five cards and keep control. */
     var oppMin = Math.min.apply(null, card.players.map(function(p, i){
       return i === idx || !p.hand.length ? 99 : p.hand.length;
     }));
-    if (!card.firstMove && oppMin <= 2 && hand.length <= 8 &&
+    var oppThreat = lastOn ? declaredOpp : oppMin <= 2;
+    if (!card.firstMove && oppThreat && hand.length <= 8 &&
         hand.length > 5 && diff !== "easy"){
       var leadBombs = combos.filter(function(c){
         return big2IsBomb(evaluateBig2(c));
       }).sort(function(a, b){
         return big2ComboCost(a, hand, true) - big2ComboCost(b, hand, true);
       });
-      if (leadBombs.length)
-        return {type:"big2-play", cards:leadBombs[0]};
+      if (leadBombs.length) return play(leadBombs[0]);
     }
-    /* 下家喊 Last（剩 1 張）時，領出單張等於送他出完：
-       有對子／五張組合可領就不要領單張（自己能直接出完除外）。 */
-    var nextIdx = big2NextActive(card, idx);
+    /* 有人已喊 Last 時領出要防守：不要餵符合牌型的小牌。
+       不知道他鎖的是單張、對子還是五張，所以優先領五張
+       （他若鎖單張／對子只能過，除非是炸彈）、其次大對子，
+       避免領小單張送他整組出完。自己能直接出完、或這手出完
+       剛好剩一組可喊 Last 的，不受防守限制。 */
     var leadPool = combos;
-    if (lastOn && diff !== "easy" && nextIdx !== idx &&
-        card.players[nextIdx].hand.length === 1 &&
-        hand.length > 1){
+    if (declaredOpp && diff !== "easy" && hand.length > 1){
+      var safe = combos.filter(function(c){
+        return c.length === hand.length ||
+          !!big2DeclareCombo(hand, c);
+      });
+      var five = combos.filter(function(c){ return c.length === 5; });
+      var bigPair = combos.filter(function(c){
+        var cb = evaluateBig2(c);
+        return cb.type === "pair" && cb.key[0] >= 12;
+      });
       var nonSingle = combos.filter(function(c){ return c.length > 1; });
-      if (nonSingle.length) leadPool = nonSingle;
+      var defendPool = five.length ? five
+        : bigPair.length ? bigPair
+        : nonSingle.length ? nonSingle : combos;
+      leadPool = safe.concat(defendPool.filter(function(c){
+        return safe.indexOf(c) === -1;
+      }));
+      if (!leadPool.length) leadPool = combos;
     }
     var leadScored = leadPool.map(function(c){
       return {cards:c, cost:big2ComboCost(c, hand, true) +
         (diff === "easy" ? Math.random() * 46 : diff === "hard" ? 0 : Math.random() * 9)};
     }).sort(function(a, b){ return a.cost - b.cost; });
-    return {type:"big2-play", cards:leadScored[0].cards};
+    return play(leadScored[0].cards);
   }
   var trickCombo = evaluateBig2(card.trick.cards);
   var beating = combos.filter(function(c){
@@ -7183,12 +7411,17 @@ function chooseBig2Ai(card, idx, diff, lastOn){
   });
   if (!beating.length) return {type:"big2-pass"};
   var trickPlayerCards = card.players[card.trick.player].hand.length;
+  /* 桌上這手的人已喊 Last：不壓過他，他下一手領出就整組
+     出完，所以要硬擋。下家已喊 Last 也一樣：我過了就輪到他
+     整組出完，能壓就壓、而且壓大一點讓他不好接。 */
+  var trickDeclared = lastOn &&
+    big2LastDeclared(card.players[card.trick.player]);
   /* Bombs （鐵支/同花順） can crush any form, but they are precious:
      if a same-category play can beat the trick, never spend a bomb
      (unless the bomb itself goes out and wins). Only when nothing
      else beats it does the AI even consider bombing, and then only
-     at a key moment — going out, a short hand, or the trick winner
-     about to go out. */
+     at a key moment — going out, a short hand, or stopping a
+     player who declared Last. */
   var nonBomb = beating.filter(function(c){
     return !big2IsBomb(evaluateBig2(c));
   });
@@ -7200,12 +7433,23 @@ function chooseBig2Ai(card, idx, diff, lastOn){
     return {cards:c, cost:big2ComboCost(c, hand, false)};
   }).sort(function(a, b){ return a.cost - b.cost; });
   var best = scored[0];
+  if (nextDeclared && diff !== "easy" && nonBomb.length){
+    /* 下家喊 Last：用最大的同類別牌壓，別餵他剛好接得上的小牌 */
+    var strongest = nonBomb.slice().sort(function(a, b){
+      var ca = evaluateBig2(a), cb = evaluateBig2(b);
+      for (var i = 0; i < Math.max(ca.key.length, cb.key.length); i++){
+        var d = (cb.key[i] || 0) - (ca.key[i] || 0);
+        if (d) return d;
+      }
+      return 0;
+    })[0];
+    best = {cards:strongest,
+      cost:big2ComboCost(strongest, hand, false)};
+  }
   var bestCombo = evaluateBig2(best.cards);
   var usesBomb = big2IsBomb(bestCombo);
-  /* trickPlayerCards===1 才是喊 Last 要擋；===0 表示出這手的人
-     已經出完拿到名次，壓不壓只關係領出權，不必硬擋。 */
   var mustFight = hand.length <= 5 ||
-    (lastOn && trickPlayerCards === 1) ||
+    trickDeclared || nextDeclared ||
     best.cards.length === hand.length;
   if (!mustFight){
     if (diff === "easy" && Math.random() < 0.32) return {type:"big2-pass"};
@@ -7217,8 +7461,9 @@ function chooseBig2Ai(card, idx, diff, lastOn){
       /* Key moments only: short-ish hand, or stop a player who is
          close to going out. Easy AI occasionally bombs for fun. */
       var keyMoment = hand.length <= 7 ||
-        (trickPlayerCards >= 1 && trickPlayerCards <= 2) ||
-        (trickPlayerCards >= 1 && trickPlayerCards <= 3 && hand.length <= 9);
+        (!lastOn && trickPlayerCards >= 1 && trickPlayerCards <= 2) ||
+        (!lastOn && trickPlayerCards >= 1 && trickPlayerCards <= 3 &&
+          hand.length <= 9);
       if (!keyMoment &&
           !(diff === "easy" && Math.random() < 0.18))
         return {type:"big2-pass"};
@@ -7226,9 +7471,10 @@ function chooseBig2Ai(card, idx, diff, lastOn){
     if (diff === "hard" && !usesBomb && best.cost > 74 && hand.length > 8)
       return {type:"big2-pass"};
   }
-  if (diff === "easy" && scored.length > 1 && Math.random() < 0.3)
+  if (diff === "easy" && scored.length > 1 && Math.random() < 0.3 &&
+      !nextDeclared)
     best = scored[Math.floor(Math.random() * Math.min(4, scored.length))];
-  return {type:"big2-play", cards:best.cards};
+  return play(best.cards);
 }
 function chooseSevensAi(card, idx, diff){
   var pl = card.players[idx], hand = pl.hand;
@@ -7308,6 +7554,7 @@ function playingCardHtml(id, opts){
     (opts.pairHint ? " pair-hint" : "") +
     (opts.stagedCard ? " staged-card" : "") +
     (opts.stagedGhost ? " staged-ghost" : "") +
+    (opts.lastLocked ? " last-locked" : "") +
     (opts.dim ? " dim" : "");
   /* 牌面只有左上角的數字＋花色，下方不放大花色 */
   var inner = '<span class="pc-corner">' + CARD_RANK_LABEL[cardRank(id)] +
@@ -7349,9 +7596,14 @@ function cardStatusText(){
       return card.stage === "draw"
         ? "輪到你：翻到" + cardLabel(card.drawn) + "，點桌上能配的牌收走，或放到桌上"
         : "輪到你：點一張手牌，再點桌上能配的牌收走；不配就打到桌上";
-    if (gt === "big2")
+    if (gt === "big2"){
+      if (big2LastDeclared(cur))
+        return card.trick
+          ? "輪到你：已喊 Last，鎖定的整組壓得過就出完，壓不過按「過」等符合牌型（不能拆）"
+          : "輪到你領出：已喊 Last，整組出完！";
       return card.trick ? "輪到你：選同類別比大小、或出炸彈壓過桌上，或按「過」"
         : "輪到你領出：可任意出單張、對子、順子、葫蘆或炸彈";
+    }
     return sevensLegalMoves(card, cur.hand).length
       ? "輪到你：點亮金框的牌出牌"
       : "輪到你：沒有牌能接，選一張蓋牌扣分";
@@ -7363,15 +7615,51 @@ function cardStatusText(){
    出牌中／名次壓在磚的上邊框上（.cp-state），不擠壓張數；
    其餘狀態（得分、蓋牌、門風總分）精簡成一行放在名字下方。
    AI 名字本身已有「AI」開頭，不再加・AI。 */
-function cardPlayerChipHtml(nameHtml, meta, handCount, stateText, isTurn, isLast){
+function cardPlayerChipHtml(nameHtml, meta, handCount, stateText, isTurn, isLast, hideCount){
   return '<div class="card-player' + (isTurn ? " turn" : "") + '">' +
     (isLast ? '<div class="cp-last">Last!</div>' : "") +
     '<div class="cp-main"><div class="cp-name">' + nameHtml + "</div>" +
     (meta ? '<div class="cp-meta">' + meta + "</div>" : "") + "</div>" +
-    '<div class="cp-side"><div class="cp-count"><b>' + handCount +
-    "</b>張牌</div>" +
+    '<div class="cp-side"><div class="cp-count">' +
+    (hideCount ? "<b>？</b>張牌" : "<b>" + handCount + "</b>張牌") +
+    "</div>" +
     (stateText ? '<div class="cp-state">' + stateText + "</div>" : "") +
     "</div></div>";
+}
+/* 有人喊 Last 時跳出大大的「拉～ Last!」（同一宣告只跳一次，
+   連線收到對方宣告、AI 喊、自己喊都一樣）。 */
+function maybeShowBig2LastToast(){
+  if (!state || !state.card || gameTypeOf(state) !== "big2" ||
+      state.phase !== "playing") return;
+  for (var i = 0; i < state.card.players.length; i++){
+    var pl = state.card.players[i];
+    if (!big2LastDeclared(pl)) continue;
+    var key = state.epoch + ":" + i + ":" + pl.hand.join(",");
+    if (big2LastSeen[key]) continue;
+    big2LastSeen[key] = true;
+    var old = document.querySelector(".last-toast");
+    if (old) old.remove();
+    if (big2LastToastTimer){
+      clearTimeout(big2LastToastTimer); big2LastToastTimer = null;
+    }
+    var toast = document.createElement("div");
+    toast.className = "last-toast";
+    toast.setAttribute("role", "alert");
+    var title = document.createElement("b");
+    title.textContent = "拉～ Last!";
+    var detail = document.createElement("span");
+    detail.textContent = pl.name +
+      " 宣告下一手是最後一次出牌，剩下的牌鎖定成一組不能拆";
+    toast.appendChild(title);
+    toast.appendChild(detail);
+    document.body.appendChild(toast);
+    if (navigator.vibrate) navigator.vibrate([40, 50, 40]);
+    big2LastToastTimer = setTimeout(function(){
+      big2LastToastTimer = null;
+      toast.remove();
+    }, 2200);
+    return;
+  }
 }
 /* 名字放不進磚寬時先縮小字體，縮到最小（約原字體 72%）還放不進
    就分二行。每次重繪後呼叫；磚不在畫面上（寬度 0）時跳過。 */
@@ -7420,14 +7708,18 @@ function renderCardBoard(){
         sevensCoveredScore(pl.covered) + "分";
     var isTurn = state.phase === "playing" && card.turn === i;
     if (isTurn && !stateText) stateText = "出牌中";
-    /* 大老二喊 Last：剩最後 1 張就亮紅標籤（AI／連線玩家也一樣），
-       提醒其他人要擋；已出完的人不亮。 */
+    /* 大老二喊 Last：已宣告下一手出完、剩牌鎖定的人亮紅標籤
+       （AI／連線玩家也一樣），持續到他出完；已出完的人不亮。 */
     var isLast = gt === "big2" && big2LastOf(state) &&
       state.phase === "playing" &&
-      !pl.finished && pl.hand.length === 1;
+      !pl.finished && big2LastDeclared(pl);
+    /* 不顯示剩牌張數：開關開啟、或大老二有玩 Last 時，其他
+       玩家的張數顯示「？張牌」，自己的照常；已出完的 0 張照常。 */
+    var hideCount = pl.hand.length > 0 &&
+      handCountHiddenFor(state, i, myIdx);
     html += cardPlayerChipHtml(
       esc(pl.name) + (i === myIdx && mode !== "local" ? "（你）" : ""),
-      meta, pl.hand.length, stateText, isTurn, isLast);
+      meta, pl.hand.length, stateText, isTurn, isLast, hideCount);
   });
   html += "</div>";
   if (state.phase === "finished" && state.winReason)
@@ -7622,9 +7914,12 @@ function renderCardBoard(){
        大老二過在左、出牌在中、提示在右，過與提示一樣大小
        （.big2-actions 的 1fr／1.4fr／1fr）。 */
     var actionsHtml = "";
+    var lastHintHtml = "";
     if (state.phase === "playing" && myTurn){
       actionsHtml += '<div class="card-actions' +
-        (gt === "big2" ? " big2-actions" : "") + '">';
+        (gt === "big2"
+          ? " big2-actions" + (big2LastOf(state) ? " has-last" : "")
+          : "") + '">';
       if (gt === "fishing" && card.stage === "hand"){
         actionsHtml += '<button type="button" class="btn primary" ' +
           'data-card-action="fish-discard"' +
@@ -7636,7 +7931,9 @@ function renderCardBoard(){
           'data-card-action="fish-draw-place">放到桌上</button>';
       } else if (gt === "big2"){
         /* 出牌送的是拖上去集著的牌（沒有集牌才送點選的牌） */
-        var playCount = staged.length || cardSelected.length;
+        var chosen = staged.length ? staged : cardSelected;
+        var playCount = chosen.length;
+        var myLocked = big2LastDeclared(handPlayer);
         actionsHtml += '<button type="button" class="btn" ' +
           'data-card-action="big2-pass"' +
           (card.trick ? "" : " disabled") + ">過</button>" +
@@ -7644,7 +7941,43 @@ function renderCardBoard(){
           'data-card-action="big2-play"' +
           (playCount ? "" : " disabled") + ">出牌" +
           (playCount ? "（" + playCount + " 張）" : "") +
-          "</button>" +
+          "</button>";
+        if (big2LastOf(state)){
+          /* 「拉～ Last」：出選好的這手＋宣告下一手是最後一次
+             出牌。只有這手能出、且出完後剩下的牌剛好一組合
+             合法牌型時才能按，否則停用（原因寫在下方說明行）。 */
+          var declareCombo = myLocked ? null
+            : big2DeclareCombo(handPlayer.hand, chosen);
+          var chosenProblem = playCount
+            ? big2PlayProblem(card, chosen) : null;
+          var canDeclare = !!declareCombo && !chosenProblem;
+          actionsHtml += '<button type="button" class="btn last-btn" ' +
+            'data-card-action="big2-last"' +
+            (canDeclare ? "" : " disabled") +
+            ' aria-label="拉 Last：出選好的牌並宣告下一手是最後一次出牌，剩下的牌鎖定成一組不能拆">' +
+            (myLocked ? "已喊 Last" : "拉～ Last") + "</button>";
+          var restCount = handPlayer.hand.length - playCount;
+          var lockedCombo = evaluateBig2(handPlayer.hand);
+          lastHintHtml = '<div class="big2-last-hint">' +
+            (myLocked
+              ? "你已喊 Last：剩下 " + handPlayer.hand.length +
+                " 張（" + (lockedCombo ? lockedCombo.label : "") +
+                "）鎖定成一組，不能拆；點任一張整組選取，整組壓得過就按「出牌」出完，壓不過按「過」等符合牌型。"
+              : canDeclare
+                ? "出這手後剩下 " + restCount + " 張（" +
+                  declareCombo.label +
+                  "）剛好一組：按「拉～ Last」出這手並宣告下一手出完（剩牌鎖定不能拆，可過等符合牌型），或按「出牌」不宣告。"
+                : !playCount
+                  ? "Last：選好倒數第二手（出完後剩單張／對子／五張剛好一組）後按「拉～ Last」宣告下一手出完，剩下的牌鎖定不能拆。"
+                  : restCount === 0
+                    ? "這手出完就出完了，不用喊 Last。"
+                    : chosenProblem
+                      ? "這手現在不能出，先換能壓過桌上的牌；出完後剩一組時才能按「拉～ Last」。"
+                      : "現在不能喊 Last：出完這手剩下 " + restCount +
+                        " 張，不是剛好一組合合法牌型（單張／對子／五張）。") +
+            "</div>";
+        }
+        actionsHtml +=
           '<button type="button" class="btn" data-card-action="hint">提示</button>';
       } else if (gt === "sevens" && !legalSevens.length){
         actionsHtml += '<button type="button" class="btn primary" ' +
@@ -7667,13 +8000,23 @@ function renderCardBoard(){
         attr: 'data-card-hand="' + id + '" data-hand-drag="1"',
         selected: selected,
         stagedGhost: isStaged,
+        lastLocked: gt === "big2" && big2LastDeclared(handPlayer),
         playable: gt === "sevens" && legalSevens.indexOf(id) !== -1,
         dim: gt === "sevens" && myTurn && legalSevens.length &&
           legalSevens.indexOf(id) === -1
       });
     }
+    /* 已喊 Last 但還沒輪到我：手牌上方持續提醒鎖定狀態 */
+    if (gt === "big2" && !lastHintHtml &&
+        state.phase === "playing" && big2LastDeclared(handPlayer)){
+      var waitCombo = evaluateBig2(handPlayer.hand);
+      lastHintHtml = '<div class="big2-last-hint">你已喊 Last：剩下 ' +
+        handPlayer.hand.length + " 張（" +
+        (waitCombo ? waitCombo.label : "") +
+        "）鎖定成一組，不能拆，等符合牌型整組出完（可以過）。</div>";
+    }
     /* 大老二送出列：公共牌區下方、自己手牌上方 */
-    if (gt === "big2") html += actionsHtml;
+    if (gt === "big2") html += actionsHtml + lastHintHtml;
     if (manualArrange){
       /* 手動排列（預設且唯一模式）：one free canvas for the whole
          hand. Cards are absolutely positioned by layoutFreeHand
@@ -7737,6 +8080,7 @@ function renderCardBoard(){
   el.innerHTML = html;
   fitCardPlayerNames(); /* 名字太長縮小／分二行 */
   layoutFreeHand(); /* 手動排列：把牌放到儲存的位置（自動時無事） */
+  maybeShowBig2LastToast(); /* 有人剛喊 Last 就跳大字提示 */
 }
 /* ----- mahjong rendering ----- */
 function mjTileHtml(id, opts){
@@ -7843,7 +8187,8 @@ function renderMahjongBoard(el){
         ? ' <span class="mj-badge">莊' +
           (card.dealerStreak ? " 連" + card.dealerStreak : "") +
           "</span>" : ""),
-      meta, pl.hand.length, isTurn ? "出牌中" : "", isTurn);
+      meta, pl.hand.length, isTurn ? "出牌中" : "", isTurn, false,
+      pl.hand.length > 0 && handCountHiddenFor(state, i, myIdx));
   });
   html += "</div>";
   if (state.phase === "finished" && card.result){
@@ -8193,10 +8538,15 @@ function onCardBoardClick(e){
         big2Staged = []; /* 提示改選建議牌，集著的牌先拿回來 */
         if (hint.type === "big2-pass"){
           cardSelected = [];
-          setNotice("提示：這手建議過，保留大牌");
+          setNotice(big2LastDeclared(
+              state.card.players[state.card.turn])
+            ? "提示：已喊 Last，鎖定的整組壓不過桌上，按「過」等符合牌型"
+            : "提示：這手建議過，保留大牌");
         } else {
           cardSelected = hint.cards.slice();
-          setNotice("提示：已選好建議的牌，按「出牌」打出");
+          setNotice(hint.declareLast
+            ? "提示：已選好建議的牌，建議按「拉～ Last」出這手並宣告下一手出完"
+            : "提示：已選好建議的牌，按「出牌」打出");
         }
         renderBoard();
       } else if (gt2 === "sevens"){
@@ -8217,6 +8567,10 @@ function onCardBoardClick(e){
       /* 領出拖上去集的牌湊好後按這顆送出；沒集牌就送點選的牌。
          不符合時集牌留著，改好再按。 */
       doCardAction({type:"big2-play",
+        cards:(pruneBig2Staged().length ? big2Staged : cardSelected).slice()});
+    else if (action === "big2-last")
+      /* 出選好的這手＋宣告 Last（剩下的牌鎖定成一組） */
+      doCardAction({type:"big2-play", declareLast:true,
         cards:(pruneBig2Staged().length ? big2Staged : cardSelected).slice()});
     else if (action === "big2-pass")
       doCardAction({type:"big2-pass"});
@@ -8275,6 +8629,20 @@ function onCardBoardClick(e){
         (big2Staged.length
           ? "，上方還集著 " + big2Staged.length + " 張"
           : "，上方集的牌都拿回來了"));
+      renderBoard();
+      return;
+    }
+    if (big2LastDeclared(card.players[card.turn])){
+      /* 已喊 Last：點任一張整組選取／取消，不能拆組選牌 */
+      var whole = card.players[card.turn].hand.slice();
+      var allSel = whole.every(function(x){
+        return cardSelected.indexOf(x) !== -1;
+      });
+      cardSelected = allSel ? [] : whole;
+      setNotice(allSel
+        ? "已取消整組選取（Last 鎖定中，只能整組出或過）"
+        : "已整組選取鎖定的 " + whole.length +
+          " 張，按「出牌」整組出完，或按「過」等符合牌型");
       renderBoard();
       return;
     }
@@ -8388,6 +8756,16 @@ function freePileIds(container, startId){
    另一疊湊一手）；那一疊已經全選時再長按一次，整疊取消。
    只有一張（沒疊）不處理，照一般點牌選／取消。 */
 function toggleFreePileSelection(info, container, id){
+  /* 已喊 Last：長按任一張都是整組選取／取消，不能拆組 */
+  if (state && state.card &&
+      big2LastDeclared(state.card.players[info.handIdx])){
+    var whole = info.hand.slice();
+    var allWhole = whole.every(function(x){
+      return cardSelected.indexOf(x) !== -1;
+    });
+    cardSelected = allWhole ? [] : whole;
+    return {pile:whole, selected:!allWhole};
+  }
   var pile = freePileIds(container, id).filter(function(x){
     return info.hand.indexOf(x) !== -1 &&
       big2Staged.indexOf(x) === -1; /* 已拖上去集著的牌不重複選 */
@@ -8526,6 +8904,18 @@ function big2DropPlan(cards){
     if (hand.indexOf(fresh[i]) === -1)
       return {kind:"bad", problem:"拉過去的牌不在你的手牌裡"};
   var total = staged.concat(fresh);
+  /* 已喊 Last：鎖定的整組不能拆開集牌，只能整組拖上來一次
+     出完（壓不過就跳回、改按「過」等符合牌型）。 */
+  if (big2LastDeclared(state.card.players[myIdx])){
+    if (!big2SameCards(total, hand))
+      return {kind:"bad", problem:"你已喊 Last，鎖定的 " +
+        hand.length + " 張不能拆開：整組拖上來出完，" +
+        "或按「過」等符合的牌型"};
+    var lockedProblem = big2PlayProblem(state.card, total);
+    if (!lockedProblem) return {kind:"play", cards:total};
+    return {kind:"bad", problem:lockedProblem +
+      "（Last 鎖定中，壓不過就按「過」等符合牌型）"};
+  }
   var trick = state.card.trick;
   if (!trick){
     /* 領出：還不知道打算出幾張，先集牌、湊好按中間
@@ -10561,7 +10951,8 @@ function finishInitialSync(){
     state = freshGame({id:CLIENT_ID, name:myName, color:null}, Date.now(),
       selectedGame, {gomokuFirst:gomokuFirstChoice, goSize:goSizeChoice,
         big2Players:big2PlayerCountChoice,
-      big2Last:big2LastChoice, big2EndMode:big2EndChoice});
+      big2Last:big2LastChoice, big2EndMode:big2EndChoice,
+      hideHandCounts:hideHandCountsChoice});
     chatMsgs = [];
     publishState();
     publishChat();
@@ -10640,7 +11031,8 @@ function startLocal(){
   state = freshGame({id:"localA", name:myName || "玩家一", color:null}, Date.now(),
     selectedGame, {gomokuFirst:gomokuFirstChoice, goSize:goSizeChoice, aiDifficulty:aiDifficulty,
       big2Players:big2PlayerCountChoice,
-      big2Last:big2LastChoice, big2EndMode:big2EndChoice});
+      big2Last:big2LastChoice, big2EndMode:big2EndChoice,
+      hideHandCounts:hideHandCountsChoice});
   if (lobbyPlayerCount() > 2)
     state.seats.B = {id:"ai", name:AI_CARD_NAMES[0], color:null};
   else
@@ -10668,7 +11060,8 @@ function startAI(){
   state = freshGame({id:CLIENT_ID, name:myName || "玩家", color:null}, Date.now(),
     selectedGame, {gomokuFirst:gomokuFirstChoice, goSize:goSizeChoice, aiDifficulty:aiDifficulty,
       big2Players:big2PlayerCountChoice,
-      big2Last:big2LastChoice, big2EndMode:big2EndChoice});
+      big2Last:big2LastChoice, big2EndMode:big2EndChoice,
+      hideHandCounts:hideHandCountsChoice});
   state.seats.B = {id:"ai",
     name: GAME_META[selectedGame].card ? AI_CARD_NAMES[0]
       : "AI（" + aiDiffLabel(aiDifficulty) + "）", color:null};
@@ -10792,23 +11185,29 @@ function playerCard(seat){
       esc(s.name) + (mine ? "（你）" : "") + "</div>";
     html += '<div class="pmeta">';
     if (GAME_META[gt].card && state.card){
-      var cpl = state.card.players[seat === "A" ? 0 : 1];
+      var cplIdx = seat === "A" ? 0 : 1;
+      var cpl = state.card.players[cplIdx];
       html += '<span class="color-badge none">' + GAME_META[gt].name + "</span>";
       if (cpl){
+        /* 不顯示剩牌張數（開關開啟，或大老二有玩 Last）：
+           其他玩家顯示「？張牌」，自己的照常 */
+        var countText = (cpl.hand.length > 0 &&
+            handCountHiddenFor(state, cplIdx, myCardPlayerIndex())
+          ? "？" : cpl.hand.length) + "張牌";
         if (gt === "fishing")
           html += "<span>得分" + fishingCapturedScore(cpl.captured) +
-            "分・" + cpl.hand.length + "張牌</span>";
+            "分・" + countText + "</span>";
         else if (gt === "big2")
           html += "<span>" + (cpl.finished ? "第" + cpl.finished + "名"
-            : cpl.hand.length + "張牌" +
+            : countText +
               (big2LastOf(state) && state.phase === "playing" &&
-                cpl.hand.length === 1
+                big2LastDeclared(cpl)
                 ? "・Last!" : "")) + "</span>";
         else if (gt === "mahjong")
-          html += "<span>總分" + state.card.scores[seat === "A" ? 0 : 1] +
-            "・" + cpl.hand.length + "張牌</span>";
+          html += "<span>總分" + state.card.scores[cplIdx] +
+            "・" + countText + "</span>";
         else
-          html += "<span>" + cpl.hand.length + "張牌・蓋牌扣" +
+          html += "<span>" + countText + "・蓋牌扣" +
             sevensCoveredScore(cpl.covered) + "分</span>";
       }
       var aiCount = state.card.players.filter(function(pl){ return pl.ai; }).length;
@@ -11914,6 +12313,15 @@ function updateLobbyGame(){
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-pressed", active ? "true" : "false");
   });
+  /* 牌類共用：不顯示剩牌張數（大老二／撿紅點／牌七／麻將） */
+  document.getElementById("hideCountRow").classList.toggle("hidden",
+    !GAME_META[selectedGame].card);
+  document.querySelectorAll("#hideCountSeg button").forEach(function(btn){
+    var active = (btn.getAttribute("data-hidecount") === "on") ===
+      hideHandCountsChoice;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
   var firstBtns = document.querySelectorAll("#gomokuFirstSeg button");
   firstBtns.forEach(function(btn){
     var active = btn.getAttribute("data-first") === gomokuFirstChoice;
@@ -11991,6 +12399,12 @@ document.getElementById("big2EndSeg").addEventListener("click", function(e){
   var btn = e.target.closest("[data-end]");
   if (!btn) return;
   big2EndChoice = btn.getAttribute("data-end") === "first" ? "first" : "all";
+  updateLobbyGame();
+});
+document.getElementById("hideCountSeg").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-hidecount]");
+  if (!btn) return;
+  hideHandCountsChoice = btn.getAttribute("data-hidecount") === "on";
   updateLobbyGame();
 });
 document.getElementById("createBtn").addEventListener("click", function(){

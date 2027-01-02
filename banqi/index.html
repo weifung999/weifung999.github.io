@@ -145,7 +145,7 @@
   .chain-bar p{margin:0;flex:1 1 200px;font-weight:700;font-size:15px;line-height:1.5}
   .chain-bar .btn{min-height:44px;flex:0 0 auto}
   .chain-badge{
-    position:absolute;top:2px;right:2px;z-index:2;pointer-events:none;
+    position:absolute;top:2px;right:2px;z-index:4;pointer-events:none;
     background:var(--gold);color:#3a2a08;font-size:11px;font-weight:900;line-height:1;
     padding:3px 5px;border-radius:99px;box-shadow:0 1px 4px rgba(0,0,0,.35);
   }
@@ -851,15 +851,17 @@
     width:min(100cqw,1020px);height:calc(100cqh - 8px);padding:5px;
   }
 
-  /* ---------- anqi chain-capture reveal (0.5s display sequence) ----------
-     The eaten piece stays on its own cell for 0.5s while the attacker
-     waits on its original cell; only then does the eaten piece vanish
-     and the attacker appear on the target cell. On a wrong eat the
-     attacker (still on its original cell) fades out instead. */
-  .cell .reveal-attacker{
-    box-shadow:0 8px 14px rgba(80,50,10,.55),0 0 0 3px var(--gold), inset 0 0 0 2px var(--piece), inset 0 0 0 3.5px currentColor;
+  /* ---------- anqi 連吃殘影 (ghost overlay, 0.5s) ----------
+     顯示與進行不互影響：棋盤永遠畫結算後的局面（攻擊棋立刻到新位置、
+     被吃棋立刻消失、換手立刻生效），被吃掉／吃錯消失的棋只是一層
+     0.5 秒淡出的視覺殘影疊在原格上，pointer-events:none，不鎖輸入、
+     不等 AI。殘影略縮小並往左上偏，讓底下已移到的攻擊棋露出來，
+     連吃下一隻的紅圈與「連吃」徽章照常看得到、點得到。 */
+  .cell .reveal-ghost{
+    position:absolute;left:5%;top:5%;width:90%;height:90%;z-index:3;
+    pointer-events:none;
   }
-  .cell .reveal-victim{
+  .cell .reveal-victim,.cell .reveal-dying{
     box-shadow:0 6px 14px rgba(80,50,10,.6),0 0 0 3px var(--danger), inset 0 0 0 2px var(--piece), inset 0 0 0 3.5px currentColor;
   }
   .cell .reveal-stays{
@@ -868,26 +870,43 @@
   .cell .reveal-eaten-down{animation:revealEatenDown 0.5s ease-in forwards}
   .cell .reveal-eaten-up{animation:revealEatenUp 0.5s ease-in forwards}
   .cell .reveal-dies{animation:revealDies 0.5s ease-in forwards}
+  .cell .reveal-stays-down{animation:revealStaysDown 0.5s ease-in forwards}
+  .cell .reveal-stays-up{animation:revealStaysUp 0.5s ease-in forwards}
   @keyframes revealEatenDown{
-    0%{opacity:1;transform:rotateY(90deg) scale(.82)}
-    18%{opacity:1;transform:rotateY(0) scale(1.05)}
-    28%{opacity:1;transform:scale(1)}
-    84%{opacity:1;transform:scale(1)}
-    100%{opacity:0;transform:scale(.72)}
+    0%{opacity:1;transform:translate(-8%,-8%) rotateY(90deg) scale(.7)}
+    22%{opacity:1;transform:translate(-8%,-8%) rotateY(0) scale(.9)}
+    36%{opacity:1;transform:translate(-8%,-8%) scale(.85)}
+    64%{opacity:1;transform:translate(-8%,-8%) scale(.85)}
+    100%{opacity:0;transform:translate(-8%,-8%) scale(.56)}
   }
   @keyframes revealEatenUp{
-    0%{opacity:1;transform:scale(1.06)}
-    14%{opacity:1;transform:scale(1)}
-    84%{opacity:1;transform:scale(1)}
-    100%{opacity:0;transform:scale(.72)}
+    0%{opacity:1;transform:translate(-8%,-8%) scale(.94)}
+    18%{opacity:1;transform:translate(-8%,-8%) scale(.85)}
+    64%{opacity:1;transform:translate(-8%,-8%) scale(.85)}
+    100%{opacity:0;transform:translate(-8%,-8%) scale(.56)}
   }
   @keyframes revealDies{
     0%{opacity:1;transform:scale(1)}
-    84%{opacity:1;transform:scale(1)}
-    100%{opacity:0;transform:scale(.72)}
+    64%{opacity:1;transform:scale(.96)}
+    100%{opacity:0;transform:scale(.64)}
+  }
+  @keyframes revealStaysDown{
+    0%{opacity:1;transform:rotateY(90deg) scale(.85)}
+    24%{opacity:1;transform:rotateY(0) scale(1.04)}
+    38%{opacity:1;transform:scale(1)}
+    70%{opacity:1;transform:scale(1)}
+    100%{opacity:0;transform:scale(1)}
+  }
+  @keyframes revealStaysUp{
+    0%{opacity:1;transform:scale(1.04)}
+    20%{opacity:1;transform:scale(1)}
+    70%{opacity:1;transform:scale(1)}
+    100%{opacity:0;transform:scale(1)}
   }
   @media (prefers-reduced-motion: reduce){
-    .cell .reveal-eaten-down,.cell .reveal-eaten-up,.cell .reveal-dies{animation:none}
+    .cell .reveal-eaten-down,.cell .reveal-eaten-up,.cell .reveal-dies,
+    .cell .reveal-stays-down,.cell .reveal-stays-up{animation:none}
+    .cell .reveal-ghost{opacity:.82}
   }
 
   /* ---------- chess ---------- */
@@ -2792,43 +2811,92 @@ function chainOf(s){
       !s.board[ch.idx] || !s.board[ch.idx].up) return null;
   return ch;
 }
-/* 連吃 display sequence: the settled board is stored immediately (so
-   sync and win/chain logic are already final), but for REVEAL_MS the
-   board is drawn as it was at the moment of the attempt — victim
-   flipped/shown on its own cell, attacker still on its original cell —
-   and input is locked. After that the settled board shows: victim gone
-   and attacker on the target cell (capture), attacker gone and the
-   revealed defender staying (death), or both staying with the own-color
-   piece now face-up (same). Derived from lastMove.at so both online
-   clients run the same sequence.
-   One exception: when a capture can chain on (chainContinueReveal),
-   the attacker need not wait for the display to finish and the piece
-   to visually move — the next capture targets light up at once around
-   the eaten piece's cell, and tapping one flips/eats it immediately
-   (the new attempt replaces this display). Ending the chain early
-   likewise settles the board at once. */
+/* 連吃殘影（ghost）：顯示與進行不互影響。
+   結算永遠立刻完成並同步（攻擊棋到新位置、被吃棋消失、連吃／換手
+   照常），lastMove 裡的 revealKind/revealAttacker/revealVictim 只描述
+   「剛才哪隻棋消失／翻開」，各端收到狀態後自己在本機播一層 0.5 秒
+   淡出的殘影疊在結算後棋盤上。殘影是本機清單（anqiGhosts），不進
+   同步狀態：下一手、結束回合、悔棋、AI 走棋都不必等它播完，新的
+   殘影直接疊上去，舊的照自己的時間淡出。 */
 var REVEAL_MS = 500;
-function revealActive(s){
+var anqiGhosts = [];      /* {cell, piece:{c,k}, cls, startedAt} 本機殘影 */
+var anqiGhostSeen = [];   /* 已播過的 lastMove 身分，避免心跳重播 */
+var anqiGhostEpoch = null;
+var ghostTimer = null;
+function revealGhostInfo(s){
   s = s || state;
   if (!s || gameTypeOf(s) !== "anqi" || !s.lastMove) return null;
   var lm = s.lastMove;
   if (["capture","death","same"].indexOf(lm.revealKind) === -1 ||
       !lm.revealAttacker || !lm.revealVictim || !lm.at ||
       typeof lm.from !== "number" || typeof lm.to !== "number") return null;
-  if (Date.now() - lm.at >= REVEAL_MS) return null;
   return lm;
 }
-/* The chain that may continue right now, mid-reveal: the last attempt
-   was a successful capture and the same piece (settled on the victim's
-   cell, chain.idx) still has captures. Null in every other reveal
-   (death / same-color / capture with nothing left to eat). */
-function chainContinueReveal(s){
-  s = s || state;
-  var lm = revealActive(s);
-  if (!lm || lm.revealKind !== "capture") return null;
-  var chain = chainOf(s);
-  if (!chain || chain.seat !== lm.seat || chain.idx !== lm.to) return null;
-  return chain;
+function scheduleGhostPrune(){
+  if (ghostTimer){ clearTimeout(ghostTimer); ghostTimer = null; }
+  if (!anqiGhosts.length) return;
+  var next = Math.min.apply(null, anqiGhosts.map(function(g){
+    return g.startedAt;
+  })) + REVEAL_MS + 20 - Date.now();
+  ghostTimer = setTimeout(function(){
+    ghostTimer = null;
+    /* 只重畫棋盤清掉過期殘影，不碰狀態、不排 AI、不鎖任何操作 */
+    if (state && gameTypeOf(state) === "anqi") renderAnqiBoard();
+    else anqiGhosts = [];
+  }, Math.max(20, next));
+}
+/* 依目前狀態補上還沒播過的殘影、清掉過期的。每次畫暗棋棋盤時呼叫；
+   同一手只播一次（結束回合／切換規則／悔棋提議不會重播，悔棋退回
+   的舊 lastMove 也不會），太舊的狀態（剛加入房間）不補播。 */
+function syncAnqiGhosts(){
+  var now = Date.now();
+  anqiGhosts = anqiGhosts.filter(function(g){
+    return now - g.startedAt < REVEAL_MS;
+  });
+  if (!state || gameTypeOf(state) !== "anqi"){
+    anqiGhosts = [];
+    scheduleGhostPrune();
+    return;
+  }
+  var epochKey = mode + "|" + roomCode + "|" + (state.epoch || "");
+  if (anqiGhostEpoch !== epochKey){
+    anqiGhostEpoch = epochKey;
+    anqiGhosts = [];
+    anqiGhostSeen = [];
+  }
+  if (!state.lastMove && !state.moveCount) anqiGhosts = []; /* 重新開局 */
+  var lm = revealGhostInfo(state);
+  if (lm){
+    var key = [epochKey, lm.seat, lm.from, lm.to, lm.at,
+      lm.revealKind].join("|");
+    if (anqiGhostSeen.indexOf(key) === -1){
+      anqiGhostSeen.push(key);
+      if (anqiGhostSeen.length > 60)
+        anqiGhostSeen = anqiGhostSeen.slice(-60);
+      var age = now - lm.at;
+      if (age <= 1500 && age >= -5000){
+        if (lm.revealKind === "capture"){
+          anqiGhosts.push({cell:lm.to, startedAt:now,
+            piece:{c:lm.revealVictim.c, k:lm.revealVictim.k},
+            cls:"reveal-victim " + (lm.revealWasDown
+              ? "reveal-eaten-down" : "reveal-eaten-up")});
+        } else if (lm.revealKind === "death"){
+          anqiGhosts.push({cell:lm.from, startedAt:now,
+            piece:{c:lm.revealAttacker.c, k:lm.revealAttacker.k},
+            cls:"reveal-dying reveal-dies"});
+          anqiGhosts.push({cell:lm.to, startedAt:now,
+            piece:{c:lm.revealVictim.c, k:lm.revealVictim.k},
+            cls:"reveal-stays reveal-stays-down"});
+        } else { /* same：同色翻開留在原地，金圈殘影提示剛翻開 */
+          anqiGhosts.push({cell:lm.to, startedAt:now,
+            piece:{c:lm.revealVictim.c, k:lm.revealVictim.k},
+            cls:"reveal-stays " + (lm.revealWasDown
+              ? "reveal-stays-down" : "reveal-stays-up")});
+        }
+      }
+    }
+  }
+  scheduleGhostPrune();
 }
 
 /* ---------- app globals ---------- */
@@ -2865,7 +2933,6 @@ var aiThinking = false;
 var aiActing = false;            /* true while the AI executes its move */
 var aiTimer = null, aiToken = 0;
 var pendingPromotion = null;     /* chess: {from,to} awaiting piece choice */
-var revealTimer = null;
 var cardSelected = [];        /* selected hand card ids (big2 / sevens cover) */
 var big2Staged = [];          /* 大老二拖到上方出牌區先集著、還沒送出的牌
                                  （LOCAL ONLY，不同步）：跟牌集滿符合自動
@@ -2894,7 +2961,7 @@ var GAME_META = {
       "單吃模式與一般移動不能吃自己顏色的棋，也不能吃還沒翻開的棋；連吃模式例外（見下一條）。",
       "吃子規則可在棋盤上方切換（房主切換，雙方同步）：「單吃」吃一子就換對方，也不能吃蓋著的棋。「連吃」點選自己一隻已翻開的棋就能開始連吃相鄰的棋，不必先吃一子；吃成功後同一顆棋還能再吃就可以繼續連續吃，也可以按「結束回合」停下，連吃中只能動那一顆棋。",
       "連吃的目標不論已翻開或未翻開都可以嘗試吃，但只能吃比自己小或同級的對方棋（將帥＞士仕＞象相＞車俥＞馬傌＞炮＞卒兵，同級可吃，兵卒可吃將帥、將帥不可吃兵卒），不能吃自己顏色的棋。已翻開的目標看得到大小：比自己大的、或自己顏色的已翻開棋不能選、不能吃。未翻開的蓋棋可直接吃，翻開結算：對方比自己小或同級（或兵吃將）就吃掉對方；對方比自己大（例如紅相吃到蓋著的黑士），自己的棋消失（吃錯的代價），對方棋翻開留在原地，回合結束換對方；蓋棋若是自己顏色的棋，不論大小都不會被吃掉，只是翻開留在原地，自己的棋不移動也不消失，連吃結束、換對方回合（等於這一下變成翻棋）。炮連吃是隔一子跳吃，目標已翻或未翻都可以，炮可吃任何大小的對方棋，不會吃錯消失，但同樣不能吃自己顏色的棋，吃到同色蓋棋也只是翻開換手。",
-      "連吃顯示順序（不跳字幕蓋棋）：被吃的棋先翻開（已翻開的就直接顯示）留在原位置 0.5 秒，期間攻擊的棋仍留在自己原位不動；0.5 秒後被吃的棋消失，攻擊的棋才移動到它的位置。例如黑士吃蓋著的紅車：紅車先翻開顯示 0.5 秒、黑士留在原位，紅車消失後黑士才顯示在紅車的位置。吃成功而且還能繼續連吃時，不用等攻擊的棋移動過去：下一隻可吃的棋會立刻亮起紅圈，直接點要吃的那隻就翻開結算（也可以直接按「結束回合」停下）；不點的話就照舊顯示滿 0.5 秒再移動。吃錯時對方棋翻開顯示 0.5 秒、自己的棋留在原位，0.5 秒後自己的棋消失、對方棋留在原地並換手。",
+      "連吃顯示與進行不互影響（不跳字幕蓋棋）：吃子立刻結算，攻擊的棋馬上移到被吃棋的位置、下一隻可吃的棋立刻亮起紅圈，被吃的棋只以翻開的殘影在原位置顯示 0.5 秒慢慢淡出。例如黑士吃蓋著的紅車：黑士立刻到紅車的位置，紅車翻開的殘影疊在上面淡出。殘影還沒淡完就能繼續點下一隻連吃、按「結束回合」或悔棋，AI 和連線對方也不用等殘影播完就走下一步。吃錯時自己的棋以殘影淡出、對方棋翻開留在原地並立刻換手；吃到同色蓋棋則翻開留在原地、立刻換手。",
       "對方棋子全被吃光、或輪到對方卻無棋可走（沒得翻也沒得走），就獲勝。",
       "悔棋：按「悔棋」回到自己上一手之前（對方已回應就連同對方那手一起退，對方還沒走就只退自己那手）。連線時要對方同意（對方畫面會跳同意／拒絕）；同機雙人與跟 AI 玩直接退。次數不限，可以連續按悔棋，一步一步往回退，直到開局為止（連線時每一次都要對方同意）。求和與重新開局也要對方同意；認輸立刻判負。"
     ]},
@@ -3315,9 +3382,8 @@ function seatLabel(seat, st){
 function canActNow(){
   if (!state || state.phase !== "playing" || pendingPromotion) return false;
   if (state.undoOffer) return false; /* 悔棋等對方回覆中，先不能走 */
-  /* 連吃 0.5 秒顯示中先不能操作；但吃成功還能繼續連吃時例外：
-     下一隻可吃的棋立刻亮圈，點了直接翻，不用等攻擊棋移過去。 */
-  if (revealActive() && !chainContinueReveal()) return false;
+  /* 連吃殘影只是視覺淡出，不鎖操作：殘影期間照常可點下一隻、
+     結束回合、悔棋（見 syncAnqiGhosts）。 */
   if (GAME_META[gameTypeOf(state)].card) return cardCanActNow();
   if (mode === "local") return true;
   if (mode === "ai") return state.turn === "A" && !aiThinking;
@@ -3437,7 +3503,6 @@ function actorSeatForAction(){
   return mySeat();
 }
 function doFlip(idx){
-  if (revealActive()) return; /* 連吃 0.5 秒顯示中 */
   var seat = actorSeatForAction();
   mutate(function(draft){
     if (draft.phase !== "playing") return {changed:false, notice:"棋局還沒開始"};
@@ -3467,13 +3532,8 @@ function doFlip(idx){
 }
 function doMove(from, to){
   var seat = actorSeatForAction();
-  if (revealActive()){
-    /* 連吃顯示中原則上不能操作；唯一例外是吃成功還能繼續連吃時，
-       直接點下一隻可吃的棋翻開結算，不用等攻擊棋顯示到新位置。 */
-    var rchain = chainContinueReveal();
-    if (!rchain || rchain.seat !== seat || from !== rchain.idx ||
-        captureTargets(state.board, rchain.idx).indexOf(to) === -1) return;
-  }
+  /* 殘影期間照常走棋：棋盤狀態早已結算，點下一隻直接結算，
+     新殘影疊上、舊殘影照自己的時間淡出。 */
   mutate(function(draft){
     if (draft.phase !== "playing") return {changed:false, notice:"棋局還沒開始"};
     if (draft.turn !== seat) return {changed:false, notice:"還沒輪到你"};
@@ -3526,8 +3586,8 @@ function doMove(from, to){
     /* 連吃吃蓋棋照大小結算（同色已在上面處理）：對方翻開比自己大
        （將帥吃到卒兵也算吃不動；炮跳吃任何大小都吃得動，永遠不會
        吃錯），自己的棋消失，對方棋翻開留在原地，回合結束換對方。
-       顯示上對方棋先翻開顯示 0.5 秒、自己的棋留在原位，0.5 秒後自己
-       的棋才消失（revealKind:"death"，見 revealActive）。 */
+       結算立刻生效並換手，自己的棋只留 0.5 秒淡出殘影
+       （revealKind:"death"，見 syncAnqiGhosts），不擋對方下一步。 */
     if (target && chainMode && !target.up && !beatsBySize(piece, target)){
       target.up = true;
       draft.board[from] = null;
@@ -3568,10 +3628,10 @@ function doMove(from, to){
     draft.board[from] = null;
     draft.moveCount++;
     draft.lastMove = {type: target ? "capture" : "move", from:from, to:to, seat:seat, at:Date.now()};
-    /* 連吃吃子（蓋棋或已翻開都一樣）的 0.5 秒顯示順序：被吃的棋先
-       翻開/顯示在原位置 0.5 秒，攻擊棋仍留在原位；0.5 秒後被吃的棋
-       消失，攻擊棋才顯示在目標位置（revealKind:"capture"）。
-       單吃不套用，照舊立刻移過去。 */
+    /* 連吃吃子（蓋棋或已翻開都一樣）立刻結算：攻擊棋馬上到目標
+       位置，被吃的棋只留翻開的 0.5 秒淡出殘影疊在該格
+       （revealKind:"capture"，見 syncAnqiGhosts），不擋連吃下一隻。
+       單吃不套用殘影，照舊立刻移過去。 */
     if (target && chainMode){
       draft.lastMove.ghost = {c:target.c, k:target.k};
       draft.lastMove.revealKind = "capture";
@@ -3609,22 +3669,15 @@ function doMove(from, to){
     return {changed:true, sound:sound, sys:sys, notice:notice};
   });
 }
-/* Stop a 連吃 voluntarily and pass the turn. Like continuing, this is
-   allowed during the 0.5s display when the chain could go on — no need
-   to wait for the attacker to visually move; ending early settles the
-   board at once (eaten piece gone, attacker on its cell). */
+/* Stop a 連吃 voluntarily and pass the turn. 殘影還在淡出也能按：
+   lastMove 不動（殘影身分不變、不重播），本機殘影照常淡完。 */
 function doEndChain(){
   var seat = actorSeatForAction();
   if (!seat) return;
-  var reveal = revealActive();
-  if (reveal && !chainContinueReveal()) return;
   mutate(function(draft){
     var chain = chainOf(draft);
     if (!chain || chain.seat !== seat)
       return {changed:false, notice:"現在沒有進行中的連吃"};
-    if (reveal && draft.lastMove)
-      draft.lastMove = {type:"capture", from:draft.lastMove.from,
-        to:draft.lastMove.to, seat:seat, at:Date.now()};
     draft.chain = null;
     draft.lastAction = draft.seats[seat].name + " 結束連吃（共吃 " + chain.count + " 子）";
     var end = settleTurn(draft, seat);
@@ -3641,7 +3694,6 @@ function doSetCaptureMode(next){
   if (state && state.undoOffer){
     setNotice("悔棋還在等對方回覆，先處理悔棋再切換規則"); return;
   }
-  if (revealActive()) return; /* 連吃 0.5 秒顯示中，先不切換規則 */
   if (mode === "room" && mySeat() !== "A"){
     setNotice("只有房主（建立房間的人）可以切換吃子規則");
     return;
@@ -3652,7 +3704,7 @@ function doSetCaptureMode(next){
     draft.captureMode = next;
     var label = next === "chain" ? "連吃" : "單吃";
     var explain = next === "chain"
-      ? "點選已翻開的棋就能開始連吃，不必先吃一子；已翻或蓋著的棋都可嘗試吃，但只能吃比自己小的對方棋，不能吃同色——吃到蓋著的同色棋只是翻開留在原地、自己的棋不動，連吃結束換手；吃到比自己大的對方蓋棋，自己的棋消失、對方翻開保留並換手；被吃的棋會先顯示 0.5 秒（攻擊棋留在原位），消失後攻擊棋才移過去；吃成功還能再吃時不用等移過去，下一隻可吃的棋立刻亮紅圈，直接點就翻開繼續吃，也可以直接按「結束回合」停下"
+      ? "點選已翻開的棋就能開始連吃，不必先吃一子；已翻或蓋著的棋都可嘗試吃，但只能吃比自己小的對方棋，不能吃同色——吃到蓋著的同色棋只是翻開留在原地、自己的棋不動，連吃結束換手；吃到比自己大的對方蓋棋，自己的棋消失、對方翻開保留並換手；吃子立刻結算、攻擊棋馬上移過去，被吃的棋只留翻開的 0.5 秒殘影淡出，不影響操作：下一隻可吃的棋立刻亮紅圈，直接點就翻開繼續吃，也可以直接按「結束回合」停下"
       : "吃一子就換對方，也不能吃蓋著的棋";
     var sys = (isOfflineMode() ? "吃子規則" : draft.seats.A.name + "（房主）將吃子規則") +
       "切換為「" + label + "」：" + explain;
@@ -4650,7 +4702,7 @@ function undoBlockReason(){
   if (state.phase !== "playing")
     return state.phase === "waiting"
       ? "等對手加入開局後才能悔棋" : "這一局結束了，按「重新開局」再來一局";
-  if (revealActive()) return "等被吃的棋顯示完（0.5 秒）再悔棋";
+  /* 殘影期間也能悔棋：退回後殘影照常在本機淡完，不重播舊手。 */
   if (state.undoOffer)
     return "已經提出悔棋，等對方同意或拒絕（也可以取消）";
   return "";
@@ -9518,6 +9570,7 @@ function maybeScheduleCardAI(){
         state.phase !== "playing" || state.rev !== rev ||
         !cardCurrentIsAi()){
       aiThinking = false;
+      renderAll(); /* 狀態被改過（切換規則等）時重新檢查要不要排 AI */
       return;
     }
     var action = null;
@@ -9541,14 +9594,13 @@ function maybeScheduleAI(){
   aiThinking = true;
   var token = aiToken, rev = state.rev;
   var delay = 550;
-  /* Let the 0.5s 連吃 reveal sequence finish before the AI moves
-     (covers AI continuing its own chain and AI replying after a
-     capture / wrong eat / same-color flip by the human). The small
-     buffer keeps each AI chain step at ~0.56s, about half the old
-     1.12s pace, so 連吃 feels brisk but each eaten piece is seen. */
-  if (revealActive()){
-    var remain = REVEAL_MS + 60 - (Date.now() - state.lastMove.at);
-    if (remain > delay) delay = remain;
+  /* AI 不等殘影：連吃下一步 0.3 秒就走、回應玩家的吃子／吃錯／
+     同色翻開 0.35 秒就走，殘影（0.5 秒）還在淡出時棋盤已繼續，
+     新殘影直接疊上。delay 只是思考節奏，不被顯示時間綁住。 */
+  if (gameTypeOf(state) === "anqi"){
+    var aiChain = chainOf(state);
+    if (aiChain && aiChain.seat === "B") delay = 300;
+    else if (state.lastMove && state.lastMove.revealKind) delay = 350;
   }
   renderStatus(); renderStatusBar(); renderControls();
   aiTimer = setTimeout(function(){
@@ -9556,6 +9608,7 @@ function maybeScheduleAI(){
     if (mode !== "ai" || token !== aiToken || !state ||
         state.phase !== "playing" || state.turn !== "B" || state.rev !== rev){
       aiThinking = false;
+      renderAll(); /* 殘影期間切換規則等改了狀態時，重新排 AI 不卡住 */
       return;
     }
     var action = null;
@@ -11365,21 +11418,6 @@ function trayHtml(seat){
     return capHtml + "</span>";
   }
   var pieces = (state.captured[seat] || []).slice();
-  /* During the 0.5s reveal the eaten/dying piece is still shown on the
-     board, so keep it out of the tray until it actually disappears. */
-  var reveal = revealActive();
-  if (reveal && (reveal.revealKind === "capture" || reveal.revealKind === "death")){
-    var traySeat = reveal.revealKind === "capture" ? reveal.seat : otherSeat(reveal.seat);
-    var trayPiece = reveal.revealKind === "capture" ? reveal.revealVictim : reveal.revealAttacker;
-    if (seat === traySeat){
-      for (var ri = pieces.length - 1; ri >= 0; ri--){
-        if (pieces[ri].c === trayPiece.c && pieces[ri].k === trayPiece.k){
-          pieces.splice(ri, 1);
-          break;
-        }
-      }
-    }
-  }
   pieces.sort(function(a,b){ return POWER[b.k] - POWER[a.k]; });
   var label = state.seats[seat].name + " 吃掉";
   var html = '<span class="tray-label">' + esc(label) + "</span>" + '<span class="tray-pieces">';
@@ -11426,20 +11464,6 @@ function renderBoard(){
   else if (gt === "chess") renderChessBoard();
   else if (gt === "xiangqi") renderXiangqiBoard();
   else renderAnqiBoard();
-}
-/* When the 0.5s 連吃 reveal ends, re-render everything: the settled
-   board appears (attacker on the target cell / dying attacker gone),
-   the chain badge appears, and the AI
-   may take its turn. (Chain targets and 結束回合 are already usable
-   during the reveal when the chain can continue.) */
-function scheduleRevealRender(){
-  if (revealTimer){ clearTimeout(revealTimer); revealTimer = null; }
-  var lm = revealActive();
-  if (!lm) return;
-  revealTimer = setTimeout(function(){
-    revealTimer = null;
-    renderAll();
-  }, REVEAL_MS + 30 - (Date.now() - lm.at));
 }
 function renderChessBoard(){
   var el = document.getElementById("chessBoard");
@@ -11613,27 +11637,27 @@ function renderCheckersBoard(){
 function renderAnqiBoard(){
   var boardEl = document.getElementById("board");
   if (!boardEl) return;
-  var reveal = revealActive();
+  /* 殘影與棋盤分開：先補上／清掉本機殘影，棋盤一律畫結算後局面。
+     攻擊棋立刻在新位置、連吃紅圈與徽章立刻出現、選取照常，
+     殘影只疊在上面淡出，不擋點按（pointer-events:none）。 */
+  syncAnqiGhosts();
   var targets = [];
   var chain = chainOf(state);
-  /* Chain targets show at once, even during the 0.5s reveal: the attacker
-     has not visually arrived on the eaten piece's cell yet, but the
-     next pieces it can eat (around that cell) light up immediately so
-     the player can tap one and flip it without waiting for the move.
-     The chain badge stays hidden during the reveal — that cell still
-     shows the eaten piece. canActNow keeps this to the chain player. */
   if (chain && canActNow()) targets = captureTargets(state.board, chain.idx);
-  else if (!reveal && state && selected !== null && canActNow())
+  else if (state && selected !== null && canActNow())
     targets = pieceTargets(state.board, selected, captureModeOf(state) === "chain");
-  var elapsed = reveal ? Math.max(0, Date.now() - reveal.at) : 0;
   function pieceHtml(piece, extraCls){
-    /* Negative animation-delay keeps a 0.5s fade on schedule even when
-       the board re-renders mid-reveal (chat, presence, ...). */
-    var style = extraCls && extraCls.indexOf("reveal-") !== -1 && elapsed
-      ? ' style="animation-delay:-' + elapsed + 'ms"' : "";
     return '<span class="piece ' + (piece.c === "r" ? "red" : "black") +
-      (extraCls ? " " + extraCls : "") + '"' + style + ">" +
+      (extraCls ? " " + extraCls : "") + '">' +
       pieceChar(piece) + "</span>";
+  }
+  function ghostHtml(g){
+    /* 負 animation-delay 讓殘影在重畫（聊天、連線心跳等）後
+       仍照原本的 0.5 秒進度淡出，不會重播。 */
+    var elapsed = Math.max(0, Date.now() - g.startedAt);
+    return '<span class="piece ' + (g.piece.c === "r" ? "red" : "black") +
+      ' reveal-ghost ' + g.cls + '" aria-hidden="true" style="animation-delay:-' +
+      elapsed + 'ms">' + pieceChar(g.piece) + "</span>";
   }
   var html = "";
   for (var i = 0; i < CELLS; i++){
@@ -11643,45 +11667,28 @@ function renderAnqiBoard(){
       if (state.lastMove.from === i) cls += " last-from";
       if (state.lastMove.to === i) cls += " last-to";
     }
-    if (!reveal && selected === i) cls += " selected";
-    if (!reveal && chain && chain.idx === i) cls += " chain";
+    if (selected === i) cls += " selected";
+    if (chain && chain.idx === i) cls += " chain";
     var isTarget = targets.indexOf(i) !== -1;
     if (isTarget) cls += cell ? " capture-target" : " target";
-    /* During the reveal, draw the attempt moment instead of the settled
-       board: attacker still on its original cell, victim flipped/shown
-       on its own cell. E.g. 黑士 eats a face-down 紅車: 紅車 shows on
-       its cell for 0.5s while 黑士 stays put, then 紅車 vanishes and
-       黑士 appears on 紅車's cell. */
-    var shown = cell, shownCls = "", labelCell = cell;
-    if (reveal && i === reveal.from){
-      shown = reveal.revealAttacker;
-      labelCell = {c:shown.c, k:shown.k, up:true};
-      shownCls = reveal.revealKind === "death"
-        ? "reveal-attacker reveal-dies" : "reveal-attacker";
-    } else if (reveal && i === reveal.to){
-      shown = reveal.revealVictim;
-      labelCell = {c:shown.c, k:shown.k, up:true};
-      shownCls = reveal.revealKind === "capture"
-        ? "reveal-victim " + (reveal.revealWasDown ? "reveal-eaten-down" : "reveal-eaten-up")
-        : "reveal-stays" + (reveal.revealWasDown ? " just-flipped" : "");
-    }
     html += '<div class="' + cls + '" data-cell="' + i + '" aria-label="' +
-      cellLabel(i, labelCell, isTarget) + '">';
-    if (shown){
-      if (reveal && (i === reveal.from || i === reveal.to)){
-        html += pieceHtml(shown, shownCls);
-      } else if (shown.up){
+      cellLabel(i, cell, isTarget) + '">';
+    if (cell){
+      if (cell.up){
         var just = state.lastMove && state.lastMove.type === "flip" &&
           !state.lastMove.revealKind && state.lastMove.to === i &&
           Date.now() - state.lastMove.at < 1200;
-        html += pieceHtml(shown, just ? "just-flipped" : "");
+        html += pieceHtml(cell, just ? "just-flipped" : "");
       } else {
         html += '<span class="piece down">暗</span>';
       }
     } else if (isTarget){
       html += '<span class="target-dot"></span>';
     }
-    if (!reveal && chain && chain.idx === i)
+    anqiGhosts.forEach(function(g){
+      if (g.cell === i) html += ghostHtml(g);
+    });
+    if (chain && chain.idx === i)
       html += '<span class="chain-badge">連吃</span>';
     html += "</div>";
   }
@@ -12188,7 +12195,7 @@ function renderAll(){
   renderControls();
   renderStatusBar();
   setNotice(noticeText);
-  scheduleRevealRender();
+  /* 殘影由 renderAnqiBoard 的 syncAnqiGhosts 自行排程清除 */
   maybeScheduleAI();
 }
 
@@ -12201,13 +12208,7 @@ function onCellTap(idx){
   if (gt === "checkers"){ onCheckersTap(idx); return; }
   if (gt === "chess"){ onChessTap(idx); return; }
   if (gt === "xiangqi"){ onXiangqiTap(idx); return; }
-  if (revealActive()){
-    /* 連吃 0.5 秒顯示中不跳字幕蓋棋；唯一例外是吃成功還能繼續連吃時，
-       直接點下一隻亮紅圈的棋就翻開結算，不用等攻擊棋移過去。 */
-    var rchain = chainContinueReveal();
-    if (!rchain || actorSeatForAction() !== rchain.seat ||
-        captureTargets(state.board, rchain.idx).indexOf(idx) === -1) return;
-  }
+  /* 殘影只是淡出中的視覺層（pointer-events:none），點棋照常結算。 */
   if (state.undoOffer){
     setNotice(state.undoOffer === mySeat()
       ? "悔棋等對方同意中，先不能走；不想等可以取消悔棋"

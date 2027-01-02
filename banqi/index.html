@@ -800,8 +800,8 @@
     width:min(100cqw,1020px);height:calc(100cqh - 62px);padding:5px;
   }
 
-  /* ---------- anqi chain-capture reveal (2s display sequence) ----------
-     The eaten piece stays on its own cell for 2s while the attacker
+  /* ---------- anqi chain-capture reveal (1s display sequence) ----------
+     The eaten piece stays on its own cell for 1s while the attacker
      waits on its original cell; only then does the eaten piece vanish
      and the attacker appear on the target cell. On a wrong eat the
      attacker (still on its original cell) fades out instead. */
@@ -814,9 +814,9 @@
   .cell .reveal-stays{
     box-shadow:0 6px 14px rgba(80,50,10,.6),0 0 0 3px var(--gold), inset 0 0 0 2px var(--piece), inset 0 0 0 3.5px currentColor;
   }
-  .cell .reveal-eaten-down{animation:revealEatenDown 2s ease-in forwards}
-  .cell .reveal-eaten-up{animation:revealEatenUp 2s ease-in forwards}
-  .cell .reveal-dies{animation:revealDies 2s ease-in forwards}
+  .cell .reveal-eaten-down{animation:revealEatenDown 1s ease-in forwards}
+  .cell .reveal-eaten-up{animation:revealEatenUp 1s ease-in forwards}
+  .cell .reveal-dies{animation:revealDies 1s ease-in forwards}
   @keyframes revealEatenDown{
     0%{opacity:1;transform:rotateY(90deg) scale(.82)}
     18%{opacity:1;transform:rotateY(0) scale(1.05)}
@@ -2707,7 +2707,7 @@ function chainOf(s){
    the eaten piece's cell, and tapping one flips/eats it immediately
    (the new attempt replaces this display). Ending the chain early
    likewise settles the board at once. */
-var REVEAL_MS = 2000;
+var REVEAL_MS = 1000;
 function revealActive(s){
   s = s || state;
   if (!s || gameTypeOf(s) !== "anqi" || !s.lastMove) return null;
@@ -2788,7 +2788,7 @@ var GAME_META = {
       "單吃模式與一般移動不能吃自己顏色的棋，也不能吃還沒翻開的棋；連吃模式例外（見下一條）。",
       "吃子規則可在棋盤上方切換（房主切換，雙方同步）：「單吃」吃一子就換對方，也不能吃蓋著的棋。「連吃」點選自己一隻已翻開的棋就能開始連吃相鄰的棋，不必先吃一子；吃成功後同一顆棋還能再吃就可以繼續連續吃，也可以按「結束回合」停下，連吃中只能動那一顆棋。",
       "連吃的目標不論已翻開或未翻開都可以嘗試吃，但只能吃比自己小或同級的對方棋（將帥＞士仕＞象相＞車俥＞馬傌＞炮＞卒兵，同級可吃，兵卒可吃將帥、將帥不可吃兵卒），不能吃自己顏色的棋。已翻開的目標看得到大小：比自己大的、或自己顏色的已翻開棋不能選、不能吃。未翻開的蓋棋可直接吃，翻開結算：對方比自己小或同級（或兵吃將）就吃掉對方；對方比自己大（例如紅相吃到蓋著的黑士），自己的棋消失（吃錯的代價），對方棋翻開留在原地，回合結束換對方；蓋棋若是自己顏色的棋，不論大小都不會被吃掉，只是翻開留在原地，自己的棋不移動也不消失，連吃結束、換對方回合（等於這一下變成翻棋）。炮連吃是隔一子跳吃，目標已翻或未翻都可以，炮可吃任何大小的對方棋，不會吃錯消失，但同樣不能吃自己顏色的棋，吃到同色蓋棋也只是翻開換手。",
-      "連吃顯示順序（不跳字幕蓋棋）：被吃的棋先翻開（已翻開的就直接顯示）留在原位置 2 秒，期間攻擊的棋仍留在自己原位不動；2 秒後被吃的棋消失，攻擊的棋才移動到它的位置。例如黑士吃蓋著的紅車：紅車先翻開顯示 2 秒、黑士留在原位，紅車消失後黑士才顯示在紅車的位置。吃成功而且還能繼續連吃時，不用等攻擊的棋移動過去：下一隻可吃的棋會立刻亮起紅圈，直接點要吃的那隻就翻開結算（也可以直接按「結束回合」停下）；不點的話就照舊顯示滿 2 秒再移動。吃錯時對方棋翻開顯示 2 秒、自己的棋留在原位，2 秒後自己的棋消失、對方棋留在原地並換手。",
+      "連吃顯示順序（不跳字幕蓋棋）：被吃的棋先翻開（已翻開的就直接顯示）留在原位置 1 秒，期間攻擊的棋仍留在自己原位不動；1 秒後被吃的棋消失，攻擊的棋才移動到它的位置。例如黑士吃蓋著的紅車：紅車先翻開顯示 1 秒、黑士留在原位，紅車消失後黑士才顯示在紅車的位置。吃成功而且還能繼續連吃時，不用等攻擊的棋移動過去：下一隻可吃的棋會立刻亮起紅圈，直接點要吃的那隻就翻開結算（也可以直接按「結束回合」停下）；不點的話就照舊顯示滿 1 秒再移動。吃錯時對方棋翻開顯示 1 秒、自己的棋留在原位，1 秒後自己的棋消失、對方棋留在原地並換手。",
       "對方棋子全被吃光、或輪到對方卻無棋可走（沒得翻也沒得走），就獲勝。",
       "悔棋：按「悔棋」回到自己上一手之前（對方已回應就連同對方那手一起退，對方還沒走就只退自己那手）。連線時要對方同意（對方畫面會跳同意／拒絕）；同機雙人與跟 AI 玩直接退。次數不限，可以連續按悔棋，一步一步往回退，直到開局為止（連線時每一次都要對方同意）。求和與重新開局也要對方同意；認輸立刻判負。"
     ]},
@@ -3202,7 +3202,7 @@ function seatLabel(seat, st){
 function canActNow(){
   if (!state || state.phase !== "playing" || pendingPromotion) return false;
   if (state.undoOffer) return false; /* 悔棋等對方回覆中，先不能走 */
-  /* 連吃 2 秒顯示中先不能操作；但吃成功還能繼續連吃時例外：
+  /* 連吃 1 秒顯示中先不能操作；但吃成功還能繼續連吃時例外：
      下一隻可吃的棋立刻亮圈，點了直接翻，不用等攻擊棋移過去。 */
   if (revealActive() && !chainContinueReveal()) return false;
   if (GAME_META[gameTypeOf(state)].card) return cardCanActNow();
@@ -3324,7 +3324,7 @@ function actorSeatForAction(){
   return mySeat();
 }
 function doFlip(idx){
-  if (revealActive()) return; /* 連吃 2 秒顯示中 */
+  if (revealActive()) return; /* 連吃 1 秒顯示中 */
   var seat = actorSeatForAction();
   mutate(function(draft){
     if (draft.phase !== "playing") return {changed:false, notice:"棋局還沒開始"};
@@ -3413,7 +3413,7 @@ function doMove(from, to){
     /* 連吃吃蓋棋照大小結算（同色已在上面處理）：對方翻開比自己大
        （將帥吃到卒兵也算吃不動；炮跳吃任何大小都吃得動，永遠不會
        吃錯），自己的棋消失，對方棋翻開留在原地，回合結束換對方。
-       顯示上對方棋先翻開顯示 2 秒、自己的棋留在原位，2 秒後自己
+       顯示上對方棋先翻開顯示 1 秒、自己的棋留在原位，1 秒後自己
        的棋才消失（revealKind:"death"，見 revealActive）。 */
     if (target && chainMode && !target.up && !beatsBySize(piece, target)){
       target.up = true;
@@ -3455,8 +3455,8 @@ function doMove(from, to){
     draft.board[from] = null;
     draft.moveCount++;
     draft.lastMove = {type: target ? "capture" : "move", from:from, to:to, seat:seat, at:Date.now()};
-    /* 連吃吃子（蓋棋或已翻開都一樣）的 2 秒顯示順序：被吃的棋先
-       翻開/顯示在原位置 2 秒，攻擊棋仍留在原位；2 秒後被吃的棋
+    /* 連吃吃子（蓋棋或已翻開都一樣）的 1 秒顯示順序：被吃的棋先
+       翻開/顯示在原位置 1 秒，攻擊棋仍留在原位；1 秒後被吃的棋
        消失，攻擊棋才顯示在目標位置（revealKind:"capture"）。
        單吃不套用，照舊立刻移過去。 */
     if (target && chainMode){
@@ -3497,7 +3497,7 @@ function doMove(from, to){
   });
 }
 /* Stop a 連吃 voluntarily and pass the turn. Like continuing, this is
-   allowed during the 2s display when the chain could go on — no need
+   allowed during the 1s display when the chain could go on — no need
    to wait for the attacker to visually move; ending early settles the
    board at once (eaten piece gone, attacker on its cell). */
 function doEndChain(){
@@ -3528,7 +3528,7 @@ function doSetCaptureMode(next){
   if (state && state.undoOffer){
     setNotice("悔棋還在等對方回覆，先處理悔棋再切換規則"); return;
   }
-  if (revealActive()) return; /* 連吃 2 秒顯示中，先不切換規則 */
+  if (revealActive()) return; /* 連吃 1 秒顯示中，先不切換規則 */
   if (mode === "room" && mySeat() !== "A"){
     setNotice("只有房主（建立房間的人）可以切換吃子規則");
     return;
@@ -3539,7 +3539,7 @@ function doSetCaptureMode(next){
     draft.captureMode = next;
     var label = next === "chain" ? "連吃" : "單吃";
     var explain = next === "chain"
-      ? "點選已翻開的棋就能開始連吃，不必先吃一子；已翻或蓋著的棋都可嘗試吃，但只能吃比自己小的對方棋，不能吃同色——吃到蓋著的同色棋只是翻開留在原地、自己的棋不動，連吃結束換手；吃到比自己大的對方蓋棋，自己的棋消失、對方翻開保留並換手；被吃的棋會先顯示 2 秒（攻擊棋留在原位），消失後攻擊棋才移過去；吃成功還能再吃時不用等移過去，下一隻可吃的棋立刻亮紅圈，直接點就翻開繼續吃，也可以直接按「結束回合」停下"
+      ? "點選已翻開的棋就能開始連吃，不必先吃一子；已翻或蓋著的棋都可嘗試吃，但只能吃比自己小的對方棋，不能吃同色——吃到蓋著的同色棋只是翻開留在原地、自己的棋不動，連吃結束換手；吃到比自己大的對方蓋棋，自己的棋消失、對方翻開保留並換手；被吃的棋會先顯示 1 秒（攻擊棋留在原位），消失後攻擊棋才移過去；吃成功還能再吃時不用等移過去，下一隻可吃的棋立刻亮紅圈，直接點就翻開繼續吃，也可以直接按「結束回合」停下"
       : "吃一子就換對方，也不能吃蓋著的棋";
     var sys = (isOfflineMode() ? "吃子規則" : draft.seats.A.name + "（房主）將吃子規則") +
       "切換為「" + label + "」：" + explain;
@@ -4537,7 +4537,7 @@ function undoBlockReason(){
   if (state.phase !== "playing")
     return state.phase === "waiting"
       ? "等對手加入開局後才能悔棋" : "這一局結束了，按「重新開局」再來一局";
-  if (revealActive()) return "等被吃的棋顯示完（2 秒）再悔棋";
+  if (revealActive()) return "等被吃的棋顯示完（1 秒）再悔棋";
   if (state.undoOffer)
     return "已經提出悔棋，等對方同意或拒絕（也可以取消）";
   return "";
@@ -9016,7 +9016,7 @@ function maybeScheduleAI(){
   aiThinking = true;
   var token = aiToken, rev = state.rev;
   var delay = 550;
-  /* Let the 2s 連吃 reveal sequence finish before the AI moves
+  /* Let the 1s 連吃 reveal sequence finish before the AI moves
      (covers AI continuing its own chain and AI replying after a
      capture / wrong eat / same-color flip by the human). */
   if (revealActive()){
@@ -10823,7 +10823,7 @@ function trayHtml(seat){
     return capHtml + "</span>";
   }
   var pieces = (state.captured[seat] || []).slice();
-  /* During the 2s reveal the eaten/dying piece is still shown on the
+  /* During the 1s reveal the eaten/dying piece is still shown on the
      board, so keep it out of the tray until it actually disappears. */
   var reveal = revealActive();
   if (reveal && (reveal.revealKind === "capture" || reveal.revealKind === "death")){
@@ -10885,7 +10885,7 @@ function renderBoard(){
   else if (gt === "xiangqi") renderXiangqiBoard();
   else renderAnqiBoard();
 }
-/* When the 2s 連吃 reveal ends, re-render everything: the settled
+/* When the 1s 連吃 reveal ends, re-render everything: the settled
    board appears (attacker on the target cell / dying attacker gone),
    the chain badge appears, and the AI
    may take its turn. (Chain targets and 結束回合 are already usable
@@ -11074,7 +11074,7 @@ function renderAnqiBoard(){
   var reveal = revealActive();
   var targets = [];
   var chain = chainOf(state);
-  /* Chain targets show at once, even during the 2s reveal: the attacker
+  /* Chain targets show at once, even during the 1s reveal: the attacker
      has not visually arrived on the eaten piece's cell yet, but the
      next pieces it can eat (around that cell) light up immediately so
      the player can tap one and flip it without waiting for the move.
@@ -11085,7 +11085,7 @@ function renderAnqiBoard(){
     targets = pieceTargets(state.board, selected, captureModeOf(state) === "chain");
   var elapsed = reveal ? Math.max(0, Date.now() - reveal.at) : 0;
   function pieceHtml(piece, extraCls){
-    /* Negative animation-delay keeps a 2s fade on schedule even when
+    /* Negative animation-delay keeps a 1s fade on schedule even when
        the board re-renders mid-reveal (chat, presence, ...). */
     var style = extraCls && extraCls.indexOf("reveal-") !== -1 && elapsed
       ? ' style="animation-delay:-' + elapsed + 'ms"' : "";
@@ -11108,7 +11108,7 @@ function renderAnqiBoard(){
     /* During the reveal, draw the attempt moment instead of the settled
        board: attacker still on its original cell, victim flipped/shown
        on its own cell. E.g. 黑士 eats a face-down 紅車: 紅車 shows on
-       its cell for 2s while 黑士 stays put, then 紅車 vanishes and
+       its cell for 1s while 黑士 stays put, then 紅車 vanishes and
        黑士 appears on 紅車's cell. */
     var shown = cell, shownCls = "", labelCell = cell;
     if (reveal && i === reveal.from){
@@ -11648,7 +11648,7 @@ function onCellTap(idx){
   if (gt === "chess"){ onChessTap(idx); return; }
   if (gt === "xiangqi"){ onXiangqiTap(idx); return; }
   if (revealActive()){
-    /* 連吃 2 秒顯示中不跳字幕蓋棋；唯一例外是吃成功還能繼續連吃時，
+    /* 連吃 1 秒顯示中不跳字幕蓋棋；唯一例外是吃成功還能繼續連吃時，
        直接點下一隻亮紅圈的棋就翻開結算，不用等攻擊棋移過去。 */
     var rchain = chainContinueReveal();
     if (!rchain || actorSeatForAction() !== rchain.seat ||

@@ -1479,6 +1479,16 @@
   .game-icon .playing-card-icon{width:20px;height:28px;font-size:11.5px}
   .chess-icon{font-size:28px}
   .first-row{margin:8px 0 2px}
+  /* 大老二規則列：Last 開關在左、結束方式在它右邊，同一列
+     緊湊 pill，窄螢幕縮字不擠爆、不多佔一屏高度 */
+  .big2-rule-row{gap:7px;flex-wrap:nowrap;margin-top:6px}
+  .big2-rule-row>span{font-size:14px;flex:0 0 auto}
+  .big2-rule-row .segmented{gap:2px;padding:2px}
+  .big2-rule-row .segmented button{min-height:36px;padding:4px 9px;font-size:13.5px;white-space:nowrap}
+  @media (max-width:420px){
+    .big2-rule-row{gap:5px}
+    .big2-rule-row .segmented button{padding:4px 7px;font-size:12.5px}
+  }
   .quick-name-row{margin-bottom:7px}
   .lobby .quick-name-row select{min-height:44px}
   .lobby .field input{min-height:44px}
@@ -1830,8 +1840,19 @@
       <div class="first-row hidden" id="big2PlayersRow">
         <span>人數</span>
         <div class="segmented" id="big2PlayersSeg" role="group" aria-label="大老二玩家人數">
-          <button type="button" data-players="3" aria-pressed="false">3 人</button>
-          <button type="button" data-players="4" class="active" aria-pressed="true">4 人</button>
+          <button type="button" data-players="3" class="active" aria-pressed="true">3 人</button>
+          <button type="button" data-players="4" aria-pressed="false">4 人</button>
+        </div>
+      </div>
+      <div class="first-row big2-rule-row hidden" id="big2RuleRow">
+        <span>Last</span>
+        <div class="segmented" id="big2LastSeg" role="group" aria-label="大老二是否喊 Last">
+          <button type="button" data-last="off" class="active" aria-pressed="true">不要</button>
+          <button type="button" data-last="on" aria-pressed="false">要</button>
+        </div>
+        <div class="segmented" id="big2EndSeg" role="group" aria-label="大老二結束方式">
+          <button type="button" data-end="all" class="active" aria-pressed="true">玩到全部結束</button>
+          <button type="button" data-end="first" aria-pressed="false">第一人出完結束</button>
         </div>
       </div>
       <div class="first-row hidden" id="goSizeRow">
@@ -2291,7 +2312,11 @@ function freshGame(seatA, epoch, gameType, opts){
     goCaptured:{A:0, B:0}, /* go: stones each seat has captured */
     goPasses:0,            /* go: consecutive passes (2 = score) */
     goKo:null,             /* go: point banned by simple ko, or null */
-    big2Players: opts.big2Players === 3 ? 3 : 4, /* 大老二 3|4 人 */
+    big2Players: opts.big2Players === 4 ? 4 : 3, /* 大老二 3|4 人，預設 3 人 */
+    big2Last: opts.big2Last === true, /* 大老二喊 Last，預設不要 */
+    big2EndMode: opts.big2EndMode === "first" ? "first" : "all",
+      /* 大老二結束方式：all=玩到全部結束（排名制，預設）|
+         first=第一個人丟完牌就結束 */
     winLine:null,         /* gomoku: winning five indices */
     castling:"KQkq", enPassant:null, halfmoveClock:0, /* chess */
     card:null,            /* 撿紅點/大老二/牌七 state, see card section */
@@ -2380,7 +2405,10 @@ function gameStartText(g){
     return "新的一局大老二（" + g.card.players.length + " 人），手牌 " +
       sizes + " 張" +
       (g.card.players.length === 3 ? "，多出的 1 張已隨機分配" : "") +
-      "，梅花 3 在 " + cardPlayerName(g, g.card.turn) + " 手上，由他先出";
+      "，梅花 3 在 " + cardPlayerName(g, g.card.turn) + " 手上，由他先出" +
+      "（Last：" + (big2LastOf(g) ? "要" : "不要") + "・" +
+      (big2EndModeOf(g) === "first" ? "第一個人丟完牌就結束"
+        : "玩到全部結束") + "）";
   }
   if (gt === "sevens")
     return "新的一局牌七，每人 13 張，黑桃 7 在 " +
@@ -2489,6 +2517,10 @@ function isValidState(s){
        s.goKo < 0 || s.goKo >= expected)) return false;
   if (s.big2Players !== undefined && s.big2Players !== null &&
       [3,4].indexOf(s.big2Players) === -1) return false;
+  if (s.big2Last !== undefined && s.big2Last !== null &&
+      typeof s.big2Last !== "boolean") return false;
+  if (s.big2EndMode !== undefined && s.big2EndMode !== null &&
+      ["all","first"].indexOf(s.big2EndMode) === -1) return false;
   if (s.winLine !== null && s.winLine !== undefined){
     if (!Array.isArray(s.winLine) || s.winLine.length > 15) return false;
     for (i = 0; i < s.winLine.length; i++)
@@ -2761,7 +2793,9 @@ var noticeText = "";
 var selectedGame = "anqi";       /* lobby game type, see GAME_META */
 var gomokuFirstChoice = "black"; /* lobby choice: black | white */
 var goSizeChoice = 9;            /* lobby choice: 9 | 13 | 19 路 */
-var big2PlayerCountChoice = 4;   /* lobby choice for 大老二: 3 | 4 */
+var big2PlayerCountChoice = 3;   /* lobby choice for 大老二: 3 | 4（預設 3 人） */
+var big2LastChoice = false;      /* lobby choice: 喊 Last，預設不要 */
+var big2EndChoice = "all";       /* lobby choice: all=玩到全部結束（預設）| first=第一人出完就結束 */
 var joinAttempts = 0;            /* join retries while looking for the host */
 var everConnack = false;         /* broker reached at least once this entry */
 var roomStatusText = "";         /* status line while state is not loaded yet */
@@ -2869,9 +2903,9 @@ var GAME_META = {
       "手牌預設就是手動排列：初始照依點數排、方向預設右至左排成格子，按住牌直接拖（不必長按）可移到手牌區內任意位置、任意堆疊，最後拖的牌在最上層，點牌一樣選牌；按「重新排列」把牌整理回整齊格子，之後仍可繼續手動拖。只影響你自己的畫面，新的一局重置。"
     ]},
   big2: { name:"大老二", card:true, players:4,
-    desc:"三人或四人撲克牌（開房／開始前可選人數，不足由 AI 補）：4 人每人 13 張；3 人分 18／17／17 張，多出的 1 張隨機分配給其中一人。梅花 3 先出，牌型只有單張、對子、順子、葫蘆、鐵支、同花順（沒有同花）；鐵支與同花順是炸彈，可跨形式直接壓制，同花順＞鐵支，其他牌型只能同類別比大小，2 最大、黑桃最大花色。排名制：打到倒數第二人出完才結束，依出完順序排第 1 名到最後一名；剩最後 1 張的人會亮「Last!」標籤。",
+    desc:"三人或四人撲克牌（開房／開始前可選人數，不足由 AI 補）：4 人每人 13 張；3 人分 18／17／17 張，多出的 1 張隨機分配給其中一人。梅花 3 先出，牌型只有單張、對子、順子、葫蘆、鐵支、同花順（沒有同花）；鐵支與同花順是炸彈，可跨形式直接壓制，同花順＞鐵支，其他牌型只能同類別比大小，2 最大、黑桃最大花色。結束方式開局前可選：預設「玩到全部結束」排名制，打到倒數第二人出完才結束、依出完順序排第 1 名到最後一名；也可選「第一個人丟完牌就結束」。喊 Last 預設不要，開局前打開後，剩最後 1 張的人才會亮「Last!」標籤。",
     rules:[
-      "人數可在首頁選 3 人或 4 人。4 人每人 13 張；3 人 52 張分給 3 人，多出的 1 張隨機分配給其中一人，手牌是 18／17／17 張，其餘規則相同。",
+      "人數可在首頁選 3 人或 4 人，預設 3 人。4 人每人 13 張；3 人 52 張分給 3 人，多出的 1 張隨機分配給其中一人，手牌是 18／17／17 張，其餘規則相同。",
       "跟 AI 玩：3 人局是你加 2 位 AI、4 人局是你加 3 位 AI；連線時你和朋友再補 AI 湊滿人數，房主也可以不等朋友、直接補 AI 開局。",
       "拿到梅花 3 的人先出，第一手必須包含梅花 3（可以是單張、對子或五張組合）。",
       "牌型只有：單張、對子、順子、葫蘆（3 張同點＋1 對）、鐵支（四條加一張）、同花順。沒有「同花」：5 張同花色但不是順子不算合法組合，三張、四張也不是牌型。",
@@ -2880,8 +2914,8 @@ var GAME_META = {
       "點數大小：3＜4＜…＜K＜A＜2；花色大小：梅花＜方塊＜紅心＜黑桃。單張先比點數再比花色，對子比點數再比最大花色。",
       "順子最小 1-2-3-4-5、最大 2-3-4-5-6，大小依序 23456＞10-J-Q-K-A＞…＞3-4-5-6-7＞12345；沒有 J-Q-K-A-2、Q-K-A-2-3、K-A-2-3-4 這種排法。同點順比關鍵牌花色：23456 比 2 的花色、12345 比 5 的花色、10-J-Q-K-A 比 A 的花色，其餘比最大張花色。葫蘆比三張同點的點數，鐵支比四條點數，同花順的順子範圍與比法同順子。",
       "輪流出能壓過上一手的牌（同類別比大小，或出炸彈），或按「過」跳過。其他人都過（沒人壓得過）之後，那一手贏的人重新領出，這時可以改其他形式任意出；領出的人不能過，必須出牌。",
-      "排名制：第一個人出完不結束，他拿到第 1 名退出本局（不再出牌，回合跳過他），剩下的人繼續打，依出完順序排第 2、3 名，一直打到倒數第二人出完，最後剩的那位是最後一名，本局才結束，結算列出所有人名次。出完的人如果是該圈最後出牌者，其他人都過之後，領出權轉給下一位還在打的人。",
-      "喊 Last：任何人剩最後 1 張牌時，他的玩家磚上會自動亮紅色「Last!」標籤（AI 和連線玩家也一樣），提醒其他人要擋，不要讓他下一手就出完。",
+      "結束方式在首頁選，預設「玩到全部結束」排名制：第一個人出完不結束，他拿到第 1 名退出本局（不再出牌，回合跳過他），剩下的人繼續打，依出完順序排第 2、3 名，一直打到倒數第二人出完，最後剩的那位是最後一名，本局才結束，結算列出所有人名次。出完的人如果是該圈最後出牌者，其他人都過之後，領出權轉給下一位還在打的人。也可以選「第一個人丟完牌就結束」：第一個人出完立刻結算，他是第 1 名，其餘人依手上剩牌張數排（剩越少名次越前、剩最多最後一名）。連線時以房主開房選的為準，同步給對方。",
+      "喊 Last 在首頁選，預設不要：不要時剩 1 張不顯示標籤、AI 也不做 Last 防守。選「要」之後，任何人剩最後 1 張牌時，他的玩家磚上會自動亮紅色「Last!」標籤（AI 和連線玩家也一樣），提醒其他人要擋，不要讓他下一手就出完，AI 也會防守。連線時以房主開房選的為準，同步給對方。",
       "底部統計：第 1 名算勝、最後一名算負，中間名次不計勝負。",
       "點手牌選牌（可多選），按送出列中間的「出牌」打出（送出列在公共牌區下方、自己手牌上方，左邊是「過」、右邊是「提示」，過和提示一樣大小；依點數／依花色、方向、重新排列在最下面一排）；按「提示」會幫你選一手建議的牌。也可以用手指把牌拖到上方出牌區集牌：一張張拖、整組拖、或長按選好的一疊拖都可以。跟牌時該回合要出幾張已經確定（跟桌上同張數），集滿而且符合就自動送出，鐵支／同花順整組拖上去可以跨形式直接壓制；還沒集滿的牌先放在上方（點它可以拿回，集牌中點手牌也可以加入），集滿但不符合時不會出牌，會跳出「不符合」提示，拉過去的牌跳回原來的位置。領出是該回合第一次出牌，還不知道打算出幾張，所以拖上去的牌先集在上方，湊好後按「出牌」送出；集滿五張就不用再按，不會有五張以上的出牌，符合直接送出、不符合跳「不符合」並跳回。",
       "手牌預設就是手動排列：初始照依點數排、方向預設右至左排成格子（右上往左上排，排滿換到下一排也從右邊往左排，最後是右下到左下），依點數排照 A、2、3、4、5、6、7、8、9、10、J、Q、K 的順序。按住牌直接拖（不必長按，選好的多張整組一起拖）可移到任意位置、任意堆疊，例如把一組順子、一組鐵支先疊到一邊，零散牌放另一邊；還沒輪到你也能整理，只影響你自己的畫面、不會同步給別人，出牌後剩下的牌保持你排的位置，新的一局重置。把牌疊成一疊後，長按那一疊的任一張就會整疊選起來（再長按一次整疊取消；也可以長按另一疊或點別的牌加進來湊一手），選好直接按「出牌」。按「重新排列」把牌整理回整齊格子（照目前依點數／依花色與方向），之後仍可繼續手動拖；切換「依點數排／依花色排」或「方向：左至右／右至左」時也會先整理回格子。"
@@ -5331,11 +5365,21 @@ function sevensLegalMoves(card, hand){
 }
 
 /* ----- card game setup ----- */
-/* 大老二人數存在 state.big2Players（3 或 4，舊房間沒有就當 4）。 */
+/* 大老二人數存在 state.big2Players（3 或 4，預設 3 人；
+   舊房間沒有這個欄位時照舊當 4 人，不動進行中的局）。 */
 function cardPlayerCount(gt, g){
   if (gt === "fishing") return 2;
-  if (gt === "big2") return g && g.big2Players === 3 ? 3 : 4;
+  if (gt === "big2") return g && g.big2Players === 4 ? 4 :
+    g && g.big2Players === 3 ? 3 : 4;
   return 4;
+}
+/* 大老二規則選項（房主開房／開始前選，存在 state 同步給對方）：
+   big2Last 預設不要（false）；big2EndMode 預設 "all" 玩到全部
+   結束，"first" 是第一個人丟完牌就結束。舊房間沒有欄位時
+   照預設：不要 Last、玩到全部結束。 */
+function big2LastOf(g){ return !!(g && g.big2Last === true); }
+function big2EndModeOf(g){
+  return g && g.big2EndMode === "first" ? "first" : "all";
 }
 function buildCardPlayers(g, gt, prev){
   var players = [], count = cardPlayerCount(gt, g), i;
@@ -5691,6 +5735,31 @@ function applyBig2Action(draft, idx, action){
     card.finishedOrder.push(idx);
     pl.finished = card.finishedOrder.length;
     text += "，" + name + " 出完了，第 " + pl.finished + " 名！";
+    if (big2EndModeOf(draft) === "first"){
+      /* 第一個人丟完牌就結束：立刻結算，其餘人依剩牌張數排
+         （剩越少名次越前，剩最多最後一名；同張數照座位序）。 */
+      var restOrder = card.players.map(function(p, i){ return i; })
+        .filter(function(i){ return i !== idx; })
+        .sort(function(a, b){
+          return card.players[a].hand.length -
+            card.players[b].hand.length || a - b;
+        });
+      card.finishedOrder = [idx].concat(restOrder);
+      card.finishedOrder.forEach(function(pi, i){
+        card.players[pi].finished = i + 1;
+      });
+      draft.phase = "finished";
+      draft.winner = pl.seat || null;
+      draft.winReason = cardRankingsText(draft, card.finishedOrder,
+        function(pi){
+          return pi === idx ? "出完" :
+            "剩 " + card.players[pi].hand.length + " 張";
+        }) + "（統計：第1名勝、最後一名負，中間名次不計）";
+      draft.lastAction = text + " 第一個人出完，本局結束，結算：" +
+        draft.winReason;
+      return {changed:true, sound:"win",
+        sys:"大老二結算：" + draft.winReason};
+    }
     if (card.finishedOrder.length >= card.players.length - 1){
       var last = card.players.map(function(p, i){ return i; })
         .filter(function(i){ return card.finishedOrder.indexOf(i) === -1; })[0];
@@ -7069,7 +7138,7 @@ function big2ComboCost(cards, hand, leading){
     cost += leading ? 72 : 58; /* save 鐵支/同花順 bombs for key moments */
   return cost;
 }
-function chooseBig2Ai(card, idx, diff){
+function chooseBig2Ai(card, idx, diff, lastOn){
   var pl = card.players[idx], hand = pl.hand;
   var combos = big2Combinations(hand);
   if (card.firstMove)
@@ -7096,7 +7165,7 @@ function chooseBig2Ai(card, idx, diff){
        有對子／五張組合可領就不要領單張（自己能直接出完除外）。 */
     var nextIdx = big2NextActive(card, idx);
     var leadPool = combos;
-    if (diff !== "easy" && nextIdx !== idx &&
+    if (lastOn && diff !== "easy" && nextIdx !== idx &&
         card.players[nextIdx].hand.length === 1 &&
         hand.length > 1){
       var nonSingle = combos.filter(function(c){ return c.length > 1; });
@@ -7135,7 +7204,8 @@ function chooseBig2Ai(card, idx, diff){
   var usesBomb = big2IsBomb(bestCombo);
   /* trickPlayerCards===1 才是喊 Last 要擋；===0 表示出這手的人
      已經出完拿到名次，壓不壓只關係領出權，不必硬擋。 */
-  var mustFight = hand.length <= 5 || trickPlayerCards === 1 ||
+  var mustFight = hand.length <= 5 ||
+    (lastOn && trickPlayerCards === 1) ||
     best.cards.length === hand.length;
   if (!mustFight){
     if (diff === "easy" && Math.random() < 0.32) return {type:"big2-pass"};
@@ -7213,7 +7283,8 @@ function chooseCardAiAction(){
   if (gt === "mahjong") return chooseMahjongAi(card, card.turn, diff);
   if (diff === "expert") diff = "hard"; /* 撲克牌大師 = 困難打法 */
   if (gt === "fishing") return chooseFishingAi(card, card.turn, diff);
-  if (gt === "big2") return chooseBig2Ai(card, card.turn, diff);
+  if (gt === "big2") return chooseBig2Ai(card, card.turn, diff,
+    big2LastOf(state));
   return chooseSevensAi(card, card.turn, diff);
 }
 /* Suggestion for the human 提示 button (same logic as the AI). */
@@ -7222,7 +7293,8 @@ function cardHintAction(){
   if (gt === "mahjong")
     return chooseMahjongAi(card, myCardPlayerIndex(), "expert");
   if (gt === "fishing") return chooseFishingAi(card, card.turn, "hard");
-  if (gt === "big2") return chooseBig2Ai(card, card.turn, "hard");
+  if (gt === "big2") return chooseBig2Ai(card, card.turn, "hard",
+    big2LastOf(state));
   return chooseSevensAi(card, card.turn, "hard");
 }
 
@@ -7350,7 +7422,8 @@ function renderCardBoard(){
     if (isTurn && !stateText) stateText = "出牌中";
     /* 大老二喊 Last：剩最後 1 張就亮紅標籤（AI／連線玩家也一樣），
        提醒其他人要擋；已出完的人不亮。 */
-    var isLast = gt === "big2" && state.phase === "playing" &&
+    var isLast = gt === "big2" && big2LastOf(state) &&
+      state.phase === "playing" &&
       !pl.finished && pl.hand.length === 1;
     html += cardPlayerChipHtml(
       esc(pl.name) + (i === myIdx && mode !== "local" ? "（你）" : ""),
@@ -10487,7 +10560,8 @@ function finishInitialSync(){
     pendingRemote = null;
     state = freshGame({id:CLIENT_ID, name:myName, color:null}, Date.now(),
       selectedGame, {gomokuFirst:gomokuFirstChoice, goSize:goSizeChoice,
-        big2Players:big2PlayerCountChoice});
+        big2Players:big2PlayerCountChoice,
+      big2Last:big2LastChoice, big2EndMode:big2EndChoice});
     chatMsgs = [];
     publishState();
     publishChat();
@@ -10565,7 +10639,8 @@ function startLocal(){
   mode = "local"; intent = null;
   state = freshGame({id:"localA", name:myName || "玩家一", color:null}, Date.now(),
     selectedGame, {gomokuFirst:gomokuFirstChoice, goSize:goSizeChoice, aiDifficulty:aiDifficulty,
-      big2Players:big2PlayerCountChoice});
+      big2Players:big2PlayerCountChoice,
+      big2Last:big2LastChoice, big2EndMode:big2EndChoice});
   if (lobbyPlayerCount() > 2)
     state.seats.B = {id:"ai", name:AI_CARD_NAMES[0], color:null};
   else
@@ -10592,7 +10667,8 @@ function startAI(){
   mode = "ai"; intent = null;
   state = freshGame({id:CLIENT_ID, name:myName || "玩家", color:null}, Date.now(),
     selectedGame, {gomokuFirst:gomokuFirstChoice, goSize:goSizeChoice, aiDifficulty:aiDifficulty,
-      big2Players:big2PlayerCountChoice});
+      big2Players:big2PlayerCountChoice,
+      big2Last:big2LastChoice, big2EndMode:big2EndChoice});
   state.seats.B = {id:"ai",
     name: GAME_META[selectedGame].card ? AI_CARD_NAMES[0]
       : "AI（" + aiDiffLabel(aiDifficulty) + "）", color:null};
@@ -10725,7 +10801,8 @@ function playerCard(seat){
         else if (gt === "big2")
           html += "<span>" + (cpl.finished ? "第" + cpl.finished + "名"
             : cpl.hand.length + "張牌" +
-              (state.phase === "playing" && cpl.hand.length === 1
+              (big2LastOf(state) && state.phase === "playing" &&
+                cpl.hand.length === 1
                 ? "・Last!" : "")) + "</span>";
         else if (gt === "mahjong")
           html += "<span>總分" + state.card.scores[seat === "A" ? 0 : 1] +
@@ -11826,6 +11903,17 @@ function updateLobbyGame(){
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-pressed", active ? "true" : "false");
   });
+  document.getElementById("big2RuleRow").classList.toggle("hidden", selectedGame !== "big2");
+  document.querySelectorAll("#big2LastSeg button").forEach(function(btn){
+    var active = (btn.getAttribute("data-last") === "on") === big2LastChoice;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  document.querySelectorAll("#big2EndSeg button").forEach(function(btn){
+    var active = btn.getAttribute("data-end") === big2EndChoice;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
   var firstBtns = document.querySelectorAll("#gomokuFirstSeg button");
   firstBtns.forEach(function(btn){
     var active = btn.getAttribute("data-first") === gomokuFirstChoice;
@@ -11891,6 +11979,18 @@ document.getElementById("big2PlayersSeg").addEventListener("click", function(e){
   var btn = e.target.closest("[data-players]");
   if (!btn) return;
   big2PlayerCountChoice = Number(btn.getAttribute("data-players")) === 3 ? 3 : 4;
+  updateLobbyGame();
+});
+document.getElementById("big2LastSeg").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-last]");
+  if (!btn) return;
+  big2LastChoice = btn.getAttribute("data-last") === "on";
+  updateLobbyGame();
+});
+document.getElementById("big2EndSeg").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-end]");
+  if (!btn) return;
+  big2EndChoice = btn.getAttribute("data-end") === "first" ? "first" : "all";
   updateLobbyGame();
 });
 document.getElementById("createBtn").addEventListener("click", function(){
